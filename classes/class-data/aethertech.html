@@ -57,27 +57,55 @@
   </section>
   <section class="content-section" id="mechanics">
     <h2>Core Mechanics &amp; Resources</h2>
-    <details class="feature"><summary>[Signature Resource]</summary><div class="feature-body">
-      <p><strong>Generation:</strong> [How the resource is gained.]</p>
-      <p><strong>Capacity:</strong> [Maximum and scaling.]</p>
-      <p><strong>Expenditure:</strong> [What spends it.]</p>
-      <p><strong>Recovery:</strong> [When it recovers.]</p>
-    </div></details>
-    <details class="feature"><summary>[Signature Mechanic]</summary><div class="feature-body"><p>[Full explanation of the class's unique mechanic.]</p></div></details>
+    <details class="feature"><summary>Aether Core and Heat</summary><div class="feature-body">
+    <p>Maximum Aether Core equals your Proficiency Bonus + your INT modifier, at minimum of 3. Once your Aethertech reaches level 9, your maximum is increased by 1.</p>
+    <p><strong>Expenditure:</strong> Core powers up Bastion systems rather than ordinary movement or basic cannont attacks. Core Cycling later rewards making attacks without spending Core on the attack itself.</p>
+    <p><strong>Recovery:</strong> Long Rest restores all Aether Core. Short Rest restores Core equal to Proficiency Bonus, up to maximum. Core Cycling, Flux Engineer, and later features can explicitly restore Core during play.</p>
+    <p><strong>Heat</strong> returns to 0 after 1 minute outside genuine combat without intensive Bastion operation and is produced only by systems or features that explicitlysay they gain Heat. Heat maximum increases at certain levels. Stable Heat is 0-2. At 3+ Heat, the reactor is Pressurized and your Bastion weapon damage gains the class's Pressurized bonus of +1 force damage at early levels, and +2 damage from Level 9 onward. Once Heat reaches maximum, you cannot voluntarily activate a system that would generate more Heat unless a feature explicitly permits it. If an allowed effect raises Heat above maximum, resolve that effect and then Overheat.</p>
+<p>Heat rises when a feature explicitly say they gain Heat. Heat is an operating-pressure track, not a spendable point pool.</p>
+<p><ul>
+<li>Vent: is a Bonus Action that reduces Heat by 2. At level 15, Vent reduces Heat by 3; Cooling Fins increases the amount by 1.</li>
+<li>Overheat: take 2d6 Force damage to the Bastion at level 1, 2d8 beginning Level 9, then reset Heat to 3; from Level 15 reset to 4. Your own Emergency Plating cannot reduce Overheat damage.</li>
+<li>Controlled Critical at Level 9: if you start your turn at maximum Heat, the first Bastion weapon hit that turn adds damage equivalent to your Proficiency Bonus.</li>
+<li>Heat reduction from "preventing Heat gain" is not the same as Venting/cooling for features that care about cooling.</li>
+</li>Ordinary noncombat cooling returns Heat to 0 after 1 minute without intensive Bastion operation.<li>
+</ul></p>
+       </div></details>
+  <details class="feature"><summary>Bastion Targeting and Chassis</summary><div class="feature-body">
+  <p>The Bastion is of futuristic Danuar technology in the world of Atreia. This is a Large unit mount solely for Aethertechs that are able to manipulate Aether to control these machines.</p>
+<p><ul>
+<li>The pilot and Bastion have separate HP and temporary HP. Only repairs from the Aethertech restores Bastion HP, not healing.</li>
+<li>While occupied, ordinary phyisical attacks targeting the Aethertech generally strike the Bastion first. Mental, emotional, biological, and similar effects target the pilot when appropriate. One area effect normally does not double-hit both pilot and Bastion.</li>
+<li>Bastion physical STR/DEX/CON saves use pilot Proficiency Bonus + INT modifier. Mental saves use the pilot's relevant save.</li>
+<li>When the Bastion reaches 0 HP it is Disabled. The pilot is ejected to the nearest legal space, takes 1d8 Force damage, and does not provoke Opportunity Attacks from the ejection. A disabled Bastion retains its current Core and Heat; a fresh chassis does not replace it.</li>
+<li>A Short Rest repairs a Disabled or damaged Bastion by half its maximum HP. A Long Rest repairs the Bastion to its maximum HP. These restorations are repairs, not healing.</li>
+<li>Once the Bastion has at least 1 HP, it is operational. Entering or re-entering a deployed Bastion uses an Action when otherwise legal.</li>
+<li>A defeated or voluntarily replaced Bastion never functions as a companion or second PC.</li>
+<li>Contesting STR checks with the Bastion e.g Grapple, pushing, pulling, except for skill or ability effects, will have the PC use this formula: 1d20+8+INT modifier+PB considering that a Bastion is a Large entity. Target must contest with their choice of Strength (Athletics) or Dexterity (Acrobatics).</li>
+<li>Whenever a chassis improvement raises maximum HP, increase current Bastion HP by the same amount; this is a maximum-HP adjustment rather than healing.</li>
+</ul></p>
+<p><strong>Bastion Weapons</strong> switch for the Bastion while the pilot is not incapacitated and has a Bonus Action to switch between Aether Cannon or Aether Lancer.</p>
+<p>A Bastion weapon is different from the weapon that is being equipped by the pilot. The pilot can still fight while mounted on a Bastion without equipping his/her own weapon. The Bastion attack roll is 1d20 + PB + INT modifier to Hit. Only that quality bonus transfers. The Bastion does not inherit the carried weapon's damage dice, damage type, properties, Critical Edge, reload mechanics, critical effects, or other traits. Bonuses from multiple weapons never stack. Targeting Array remains a separate once-per-turn +1 class-feature bonus and applies normally.</p>
+  </div></details>
   </section>
   <section class="content-section" id="ultimate">
     <h2>Ultimate Ability</h2>
-    <details class="feature"><summary><span class="feature-heading">[Ultimate Ability Name] <span class="type-tag ultimate">Ultimate</span></span></summary><div class="feature-body">
-      <div class="feature-meta"><span><b>Activation:</b> [Action type]</span><span><b>Cost:</b> [DP / resource]</span><span><b>Recovery:</b> [Recovery timing]</span></div>
-      <p><strong>Trigger / Requirements:</strong> [Requirements to activate.]</p><p><strong>Effect:</strong> [Complete effect.]</p><p><strong>Scaling:</strong> [Level scaling.]</p><p><strong>Recovery:</strong> [Full recovery rules and restrictions.]</p>
+      <details class="feature"><summary><span class="feature-heading">Aethercore Annihilation<span class="type-tag ultimate">Ultimate</span></span></summary><div class="feature-body">
+      <p><strong>Ultimate Activation: Costs 100 Daeva Points (DP).</strong></p>
+      <p>As your Action and Bonus Action, activate this feature while piloting an operational Bastion or while within 5 feet of your Disabled Bastion. If the Bastion is Disabled, you immediately enter it without an additional Action; this entry does not provoke Opportunity Attacks. After this Ultimate resolves, you enter Ultimate Recovery during your next turn.</p>
+      <p><strong>Primary Damage:</strong> The Bastion makes one Ultimate Bastion weapon attack with either Aether Cannon or Aether Lancer; you may use either armament without Reconfiguring, and this does not change the configured weapon after resolution. You may make this attack through a Disabled Bastion as though it were operational solely for resolving Aethercore Annihilation. The attack deals its normal Bastion weapon damage plus fixed additional Force damage of the ability.</p>
+      <p><strong>System Ascendance.</strong> The target is pushed up to 10 feet if it is Huge or smaller. If the Bastion was Disabled, it becomes operational with HP equal to half its maximum HP; if it was operational but below half HP, its HP becomes half maximum plus HP equivalent to your INT modifier instead. If its HP is more than half, it will only repair HP equivalent to your Proficiency Bonus + INT modifier up to the maximum Bastion HP. These restorations are repairs, not healing, and your Heat becomes 0.</p>
+      <p><strong>Rules, Recovery and Restrictions:</strong></p>
+      <p><strong>Ultimate Attack Ability.</strong> Activating an Ultimate consumes both the character's Action and Bonus Action. The character cannot activate it unless both are available, but may still move and take Reactions normally. The Ultimate Ability is not an Attack action and cannot be duplicated by Extra Attack, Quick Shot, Akimbo, additional-action effects, reactions, or similar features.</p>
+      <p><strong>Fixed Ultimate Output.</strong> Damage printed on the corresponding level as the Ultimate's own direct numerical output are not rolled; use the maximum value of those die. Normal weapon damage and damage dice from other features remain rolled normally.</p>
     </div></details>
   </section>
   <section class="content-section" id="specializations">
     <h2>Specializations</h2><p class="muted">Three distinct paths, with advancement features at the established specialization levels.</p>
     <div class="spec-grid">
-      <article class="spec-card"><h3>[SIEGE ENGINEER]</h3><p>[Identity and playstyle summary.]</p><p><strong>Advancement:</strong> Levels 3, 6, 10, 14.</p></article>
-      <article class="spec-card"><h3>[BULWARK PILOT]</h3><p>[Identity and playstyle summary.]</p><p><strong>Advancement:</strong> Levels 3, 6, 10, 14.</p></article>
-      <article class="spec-card"><h3>[FLUX ENGINEER]</h3><p>[Identity and playstyle summary.]</p><p><strong>Advancement:</strong> Levels 3, 6, 10, 14.</p></article>
+      <article class="spec-card"><h3>[SIEGE ENGINEER]</h3><p>The Siege Engineer transforms the Bastion into a formidable ranged artillery platform, specializing in powerful Aether Cannon attacks. It develops stronger cannon fire, explosive ammunition effects, and techniques that reward careful positioning and deliberate resource expenditure.</p></article>
+      <article class="spec-card"><h3>[BULWARK PILOT]</h3><p>The Bulwark Pilot focuses on maximizing the Bastion's durability and protective capabilities. It strengthens the combat platform, improves its ability to absorb incoming damage, and provides additional ways to intercept attacks directed at nearby allies.</p></article>
+      <article class="spec-card"><h3>[FLUX ENGINEER]</h3><p>The Flux Engineer specializes in manipulating the Aether Core and Heat systems to maintain greater operational flexibility. It improves resource conversion and develops techniques that exploit accumulated Heat while managing the dangers of Overheat.</p></article>
     </div>
     <h3>Choose a Specialization</h3><p class="muted">Select a path to preview its entries in the level progression. Replace the sample names with this class's approved specialization names and abilities.</p>
     <div class="feature-meta" role="group" aria-label="Choose specialization">
