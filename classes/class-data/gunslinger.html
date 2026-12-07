@@ -1,17 +1,29 @@
 <div id="classData" data-class="Gunslinger" data-spellcaster="false">
-  <p id="classDescription" class="hero-description">[Enter the Gunslinger class description here.]</p>
+<p class="class-quote"><em>“A bullet sounds the same to everybody.”</em></p>
+<p class="class-tagline">The premier marksman • who controls the pace of battle, filling the arena with gunfire as they manage their Tempo and ammo reserves.</p>
+  <p id="classDescription" class="hero-description"></p>
   <section class="class-overview-panel" id="overview" aria-label="Gunslinger class overview">
+<p>The Gunslinger is a mobile firearm martial whose power comes from maintaining Tempo through successful firearm play. Firearms are class-supported Gunslinger weapons; carrying two firearms does not itself grant extra attacks. Fire. Move. Reload. Keep the rhythm alive long enough to turn Tempo into control, defense, and lethal pressure.</p>
+<h2 id="class-identity">Class Identity</h2>
+<p>Gunslingers are technist marksmen who turn Aether-assisted firearms into speed, precision, and controlled ranged pressure. Pistols support rapid, mobile sequences through Quick Shot and flexible dual-Pistol handling, while Muskets provide deliberate two-handed fire that concentrates Tempo into stronger individual hits through Deliberate Shot. Tempo represents the Gunslinger’s ability to build combat rhythm through successful action rather than treating every shot as an isolated event.</p>
+<h2 id="tradition-outlook">Tradition &amp; Outlook</h2>
+<p>Gunslingers belong to Atreia’s newer technological traditions. The wider Aion tradition describes early firearm research being dismissed as technist tinkering until battlefield success forced major institutions to recognize the discipline. Wings of Atreia keeps that identity of innovation earning legitimacy through results while using Pistols and Muskets as the class’s only firearm categories. Gunslingers often value nerve, technical familiarity, accuracy, independence, and adaptability.</p>
+<h2 id="appearance-adventuring">Appearance &amp; Adventuring</h2>
+<p>Gunslingers favor mobile equipment, ammunition management, firearm maintenance, and a practical awareness of range and firing position. Their weapons can make them look strikingly modern beside older martial traditions, but their discipline remains Aetheric and distinctly Atreian. They adventure to test new techniques, serve as ranged specialists, hunt dangerous targets, protect expeditions from positions others cannot exploit, or demonstrate that innovation has earned its place in the war for Atreia.</p>
+  </section>
     <h2>CLASS OVERVIEW</h2>
     <table class="class-overview-table"><tbody id="classOverviewPanel">
-      <tr><th>Armor</th><td>[Armor]</td></tr>
-      <tr><th>Weapons</th><td>[Weapons]</td></tr>
-      <tr><th>Implements</th><td>[Implements]</td></tr>
-      <tr><th>Hit Die</th><td>[Hit Die]</td></tr>
-      <tr><th>Class Save DC</th><td>[Class Save DC]</td></tr>
-      <tr><th>Primary Ability</th><td>[Primary Ability]</td></tr>
-      <tr><th>Saving Throws</th><td>[Saving Throws]</td></tr>
-      <tr><th>Skills</th><td>[Skills]</td></tr>
-      <tr><th>Class Resource</th><td>[Class Resource]</td></tr>
+      <tr><th>Armor</th><td>Leather Armor</td></tr>
+      <tr><th>Weapons</th><td>Pistols, Muskets</td></tr>
+      <tr><th>Implements</th><td>None</td></tr>
+      <tr><th>Hit Die</th><td>d8</td></tr>
+	  <tr><th>Hit Points at Level 1</th><td>8 + CON modifier</td></tr>
+	  <tr><th>Hit Points at Higher Levels</th><td>Roll d8 or use 5, add CON modifier for each Gunslinger level after 1.</td></tr>
+      <tr><th>Class Save DC</th><td>8 + PB + DEX modifier</td></tr>
+      <tr><th>Primary Ability</th><td>Dexterity</td></tr>
+      <tr><th>Saving Throws</th><td>Dexterity, Intelligence</td></tr>
+      <tr><th>Skills</th><td>Choose 2 from 6: Acrobatics, Deception, Investigation, Perception, Sleight of Hand, Survival</td></tr>
+      <tr><th>Class Resource</th><td>Tempo</td></tr>
     </tbody></table>
   </section>
   <nav class="content-nav" aria-label="Class sections">
@@ -19,9 +31,9 @@
   </nav>
   <section class="content-section" id="progression">
     <h2>Class Progression</h2>
-    <p class="muted">A compact overview of all 20 levels. Edit the table cells directly; keep the header and body columns in the same order.</p>
-    <div class="table-wrap"><table class="progression-table"><thead><tr><th>Level</th><th>Proficiency</th><th>Flight Slots</th><th class="col-abilities">Class Abilities</th><th class="col-resource">Class Resources</th></tr></thead><tbody id="progressionRows">
-      <tr><td>1</td><td>[PB]</td><td>[Flight Slots]</td><td>[Class feature(s), if any]</td><td>[Resource value]</td></tr>
+    <p class="muted">A compact overview of all 20 levels.</p>
+<div class="table-wrap"><table class="progression-table"><thead><tr><th>Level</th><th>Proficiency</th><th>Flight Slots</th><th class="col-abilities">Tempo</th><th class="col-resource">Unique Abilities</th></tr></thead><tbody id="progressionRows">
+<tr><td>1</td><td>[PB]</td><td>[Flight Slots]</td><td>[Class feature(s), if any]</td><td>[Resource value]</td></tr>
 <tr><td>2</td><td>[PB]</td><td>[Flight Slots]</td><td>[Class feature(s), if any]</td><td>[Resource value]</td></tr>
 <tr><td>3</td><td>[PB]</td><td>[Flight Slots]</td><td>[Class feature(s), if any]</td><td>[Resource value]</td></tr>
 <tr><td>4</td><td>[PB]</td><td>[Flight Slots]</td><td>[Class feature(s), if any]</td><td>[Resource value]</td></tr>
@@ -63,38 +75,39 @@
   <section class="content-section" id="specializations">
     <h2>Specializations</h2><p class="muted">Three distinct paths, with advancement features at the established specialization levels.</p>
     <div class="spec-grid">
-      <article class="spec-card"><h3>[Specialization One]</h3><p>[Identity and playstyle summary.]</p><p><strong>Advancement:</strong> Levels 3, 6, 10, 14.</p></article>
-      <article class="spec-card"><h3>[Specialization Two]</h3><p>[Identity and playstyle summary.]</p><p><strong>Advancement:</strong> Levels 3, 6, 10, 14.</p></article>
-      <article class="spec-card"><h3>[Specialization Three]</h3><p>[Identity and playstyle summary.]</p><p><strong>Advancement:</strong> Levels 3, 6, 10, 14.</p></article>
+      <article class="spec-card"><h3>MAVERICK</h3><p>[Identity and playstyle summary.]</p></article>
+      <article class="spec-card"><h3>[Specialization Two]</h3><p>[Identity and playstyle summary.]</p></article>
+      <article class="spec-card"><h3>[Specialization Three]</h3><p>[Identity and playstyle summary.]</p></article>
     </div>
     <h3>Choose a Specialization</h3><p class="muted">Select a path to preview its entries in the level progression. Replace the sample names with this class's approved specialization names and abilities.</p>
     <div class="feature-meta" role="group" aria-label="Choose specialization">
-      <button type="button" class="spec-select active" data-spec="0">[Specialization One]</button>
+      <button type="button" class="spec-select active" data-spec="0">MAVERICK</button>
       <button type="button" class="spec-select" data-spec="1">[Specialization Two]</button>
       <button type="button" class="spec-select" data-spec="2">[Specialization Three]</button>
     </div>
     <div class="callout" id="selectedSpecSummary">Selected path: [Specialization One].</div>
   </section>
   
-  <section class="content-section" id="levelDetails"><h2>Level Details</h2><ol class="level-list"><li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 1: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 1 feature description here.]</p></div></details></li>
+<section class="content-section" id="levelDetails"><h2>Level Details</h2><ol class="level-list">
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 1: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 1 feature description here.]</p></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 2: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 2 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 3: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 3 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 4: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 4 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 3: Specialization Decision / Advancement</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 3 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">[Specialization One] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">[Specialization Two] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">[Specialization Three] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 4: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 5: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 5 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 6: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 6 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 6: Specialization Decision / Advancement</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 6 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">[Specialization One] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">[Specialization Two] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">[Specialization Three] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 7: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 7 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 8: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 8 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 8: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 9: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 9 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 10: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 10 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 10: Specialization Decision / Advancement</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 10 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">[Specialization One] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">[Specialization Two] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">[Specialization Three] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 11: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 11 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 12: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 12 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 12: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 13: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 13 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 14: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 14 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 14: Final Specialization Decision / Advancement</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 14 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">[Specialization One] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">[Specialization Two] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">[Specialization Three] — [Feature Name]</span></summary><p>Enter the Specialization feature here.</p></details></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 15: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 15 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 16: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 16 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 16: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 17: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 17 feature description here.]</p></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 18: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 18 feature description here.]</p></div></details></li>
-<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 19: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 19 feature description here.]</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 19: Empyrean Boon</span></summary><div class="level-content"><p>Gain the universal Empyrean Boon available at Level 19.</p></div></details></li>
 <li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 20: [Feature name]</span></summary><div class="level-content"><p>[Enter the Level 20 feature description here.]</p></div></details></li></ol></section>
   <section class="content-section" id="glossary"><h2>Class Glossary</h2><div class="table-wrap"><table><thead><tr><th>Term</th><th>Definition</th><th>Related Feature</th></tr></thead><tbody><tr><td>[Term]</td><td>[Concise definition.]</td><td>[Section or feature]</td></tr><tr><td>[Term]</td><td>[Concise definition.]</td><td>[Section or feature]</td></tr></tbody></table></div></section>
   <section class="content-section" id="clarifications"><h2>Rules &amp; Clarifications</h2><details class="feature"><summary>[Topic or interaction]</summary><div class="feature-body"><p>[Precise clarification and relevant examples.]</p></div></details></section>
