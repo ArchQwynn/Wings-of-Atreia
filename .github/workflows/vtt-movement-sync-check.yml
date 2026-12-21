@@ -1,0 +1,48 @@
+name: VTT movement synchronization check
+on:
+  push:
+    branches: [feature/vtt-peerjs-integration]
+  workflow_dispatch:
+jobs:
+  movement:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check vtt-prototype/app.js
+          node --check vtt-prototype/multiplayer/vtt-adapter.js
+      - name: Verify movement approval ordering and authoritative coordinate restoration
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const app = fs.readFileSync('vtt-prototype/app.js','utf8');
+          const adapter = fs.readFileSync('vtt-prototype/multiplayer/vtt-adapter.js','utf8');
+          const queue = adapter.split('function movementQueueRender()')[1].split('function queueRender()')[0];
+          const approval = queue.split('yes.onclick=()=>{')[1].split('const no=')[0];
+          assert(approval.indexOf('sendSnapshot(conn,snapshot(') >= 0);
+          assert(approval.indexOf('sendSnapshot(conn,snapshot(') < approval.indexOf("ok:true,message:'Movement approved.'"));
+          const result = app.split('function receiveMovementResult(result)')[1].split('function buildPlayerSceneSnapshot')[0];
+          for (const type of ['token','asset']) {
+            const obj = {x:8,y:9,z:10,_dragX:8,_dragY:9};
+            const state = {movementIndicator:{}};
+            let pendingMoveProposal = {requestId:'r',objectType:type,objectId:'a',authoritative:{x:3,y:4,z:5}};
+            const objectKey = (t,id) => {assert.equal(t,type);return id};
+            const objectFromKey = () => obj;
+            const movementRequestUi = null;
+            const movementRequestStatus = () => {};
+            let rejected = false;
+            const clearMovementProposal = () => {rejected=true};
+            eval('(function(result)'+result.trim()+')')({requestId:'r',ok:true});
+            assert.deepEqual(obj,{x:3,y:4,z:5});
+            assert.equal(pendingMoveProposal,null);
+            assert.equal(state.movementIndicator,null);
+            pendingMoveProposal = {requestId:'r'};
+            eval('(function(result)'+result.trim()+')')({requestId:'r',ok:false});
+            assert.equal(rejected,true);
+          }
+          console.log('Targeted movement checks passed');
+          JS
