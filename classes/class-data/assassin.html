@@ -1,0 +1,384 @@
+<div id="classData" data-class="Assassin" data-spellcaster="false">
+<p class="class-quote"><em>“You'll know I'm there when you're dead.”</em></p>
+<p class="class-tagline"A precision close-range fighter that stacks target-locked Rune Marks to trigger an Assassination Sequence, dealing the highest burst damage of any class.</p>
+  <p id="classDescription" class="hero-description"></p>
+ <section id="overview">
+<p>The Assassin is a precision melee striker that builds target-bound Rune Marks, converts them into burst damage or execution riders, and uses Shadow Step to remain difficult to pin down. Unlike a conventional Extra Attack martial, its Level 5 Assassination Sequence is a conditional follow-up attack tied to a successful Sneak Attack.</p>
+<h2 id="class-identity">Class Identity</h2>
+p>Assassins are precision predators who win through positioning, timing, concealment, and carefully prepared execution. Their art is not simply “attacking from stealth.” An Assassin studies a target, creates the right opening, carves Rune Marks, and converts preparation into a sudden lethal advantage. Their greatest strength is the ability to decide where and when a close-range confrontation becomes dangerous.</p>
+<h2 id="tradition-outlook">Tradition &amp; Outlook</h2>
+<p>The Assassin tradition descends from Atreia’s scout disciplines and is practiced by infiltrators, covert operatives, hunters of dangerous individuals, intelligence agents, and Daevas who favor certainty over spectacle. Assassins often prize patience, awareness, self-control, and economy of motion. Their motives vary widely: service to a faction, revenge, professional duty, protection through preemptive action, or the pursuit of perfect technique.</p>
+<h2 id="appearance-adventuring">Appearance &amp; Adventuring</h2>
+<p>Assassins favor equipment that permits mobility and unobstructed movement, with Shortswords and Daggers forming the class’s approved weapon identity in Wings of Atreia. Their appearance may be subdued or ceremonial, but practical Assassins avoid anything that compromises movement or control. They adventure when a threat must be found before it strikes, a route must be infiltrated, an enemy leader must be neutralized, or a mystery demands someone comfortable operating unseen.</p>
+</section>
+  <section class="class-overview-panel" id="overview" aria-label="Assassin class overview">
+    <h2>CLASS OVERVIEW</h2>
+    <table class="class-overview-table"><tbody id="classOverviewPanel">
+      <tr><th>Armor</th><td>Leather Armor</td></tr>
+      <tr><th>Weapons</th><td>Shortswords, Daggers</td></tr>
+      <tr><th>Implements</th><td>None</td></tr>
+      <tr><th>Hit Die</th><td>d8</td></tr>
+	  <tr><th>Hit Points at Level 1</th><td>8 + CON modifier</td></tr>
+	  <tr><th>Hit Points at Higher Levels</th><td>Roll d8 or use fixed 5, add CON modifier for each Assassin level after 1.</td></tr>
+      <tr><th>Class Save DC</th><td>8 + PB + DEX modifier</td></tr>
+      <tr><th>Primary Ability</th><td>Dexterity</td></tr>
+      <tr><th>Saving Throws</th><td>Dexterity, Intelligence</td></tr>
+      <tr><th>Skills</th><td>Choose 2 from 6: Acrobatics, Deception, Investigation, Perception, Sleight of Hand, Stealth</td></tr>
+      <tr><th>Class Resource</th><td>Rune Marks placed on enemy targets</td></tr>
+    </tbody></table>
+  </section>
+  <nav class="content-nav" aria-label="Class sections">
+    <a href="#progression">Progression</a><a href="#mechanics">Mechanics</a><a href="#ultimate">Ultimate</a><a href="#specializations">Specializations</a><a href="#glossary">Glossary</a><a href="#clarifications">Clarifications</a><a href="#howToPlay">How to Play</a>
+  </nav>
+  <section class="content-section" id="progression">
+    <h2>Class Progression</h2>
+    <p class="muted">A compact overview of all 20 levels.</p>
+<div class="table-wrap"><table class="progression-table"><thead><tr><th>Level</th><th>Proficiency</th><th>Flight Slots</th><th class="col-abilities">Sneak Attack</th><th class="col-resource">Rune Die</th><th class="col-resource">Marked Targets</th><th class="col-resource">Unique Abilities</th></tr></thead><tbody id="progressionRows">
+<tr><td>1</td><td>+2</td><td>2</td><td>1d6</td><td>d4</td><td>1</td><td>Sneak Attack, Rune Carving, Rune Burst, Shadow Step</td></tr>
+<tr><td>2</td><td>+2</td><td>2</td><td>1d6</td><td>d4</td><td>1</td><td>Predator's Senses, Blinding Feint</td></tr>
+<tr><td>3</td><td>+2</td><td>3</td><td>2d6</td><td>d4</td><td>1</td><td>Executioner, Phantom, Nightstalker</td></tr>
+<tr><td>4</td><td>+2</td><td>3</td><td>2d6</td><td>d4</td><td>1</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>5</td><td>+3</td><td>3</td><td>3d6</td><td>d6</td><td>1</td><td>Assassination Sequence, Improved Runes</td></tr>
+<tr><td>6</td><td>+3</td><td>4</td><td>3d6</td><td>d6</td><td>1</td><td>Specialization Decision / Advancement</td></tr>
+<tr><td>7</td><td>+3</td><td>4</td><td>4d6</td><td>d6</td><td>1</td><td>Improved Shadow Step, Tactical Disengagement</td></tr>
+<tr><td>8</td><td>+3</td><td>4</td><td>4d6</td><td>d6</td><td>1</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>9</td><td>+4</td><td>5</td><td>5d6</td><td>d6</td><td>2</td><td>Rune Mastery</td></tr>
+<tr><td>10</td><td>+4</td><td>5</td><td>5d6</td><td>d6</td><td>2</td><td>Specialization Decision / Advancement, Death's Eclipse</td></tr>
+<tr><td>11</td><td>+4</td><td>5</td><td>6d6</td><td>d8</td><td>2</td><td>Greater Rune Execution, Execution Strike</td></tr>
+<tr><td>12</td><td>+4</td><td>5</td><td>6d6</td><td>d8</td><td>2</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>13</td><td>+5</td><td>6</td><td>7d6</td><td>d8</td><td>2</td><td>Ghostwalk</td></tr>
+<tr><td>14</td><td>+5</td><td>6</td><td>7d6</td><td>d8</td><td>2</td><td>Final Specialization Decision / Advancement</td></tr>
+<tr><td>15</td><td>+5</td><td>6</td><td>8d6</td><td>d8</td><td>2</td><td>Relentless Execution, Defensive Reflexes</td></tr>
+<tr><td>16</td><td>+5</td><td>6</td><td>8d6</td><td>d8</td><td>2</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>17</td><td>+6</td><td>7</td><td>9d6</td><td>d10</td><td>3</td><td>Apex Rune Execution, Perfect Marking</td></tr>
+<tr><td>18</td><td>+6</td><td>7</td><td>9d6</td><td>d10</td><td>3</td><td>Unseen Predator, Exposed Weakness</td></tr>
+<tr><td>19</td><td>+6</td><td>7</td><td>10d6</td><td>d10</td><td>3</td><td>Empyrean Boon</td></tr>
+<tr><td>20</td><td>+6</td><td>8</td><td>10d6</td><td>d12</td><td>3</td><td>Perfect Assassin</td></tr>
+    </tbody></table></div>
+  </section>
+  <section class="content-section" id="mechanics">
+    <h2>Core Mechanics &amp; Resources</h2>
+    <details class="feature"><summary>Rune Marks</summary><div class="feature-body">
+      <p><strong>Rune Mark Mechanics:</strong> While every Assassin tracks their own individual limit, a single creature can never hold more than the specified number of Rune Marks in total, even if multiple Assassins are applying them. Additionally, you can trigger your own specific Rune Burst using the marks left by another Assassin to finish off the target.</p>
+      <p><strong>Rune Mark limit:</strong> A target creature can only carry up to 3 of your Rune Marks.</p>
+      <p>Marks disappear when consumed, when the marked creature is defeated, or when the encounter ends.</p>
+    </div></details>
+    <details class="feature"><summary>Sneak Attack and Rune Mark Carving and Bursting</summary><div class="feature-body">
+      <p><strong>Sneak Attack:</strong> A Sneak Attack applies once on each of your own turns. Sneak Attack damage scales per level. To trigger a Sneak Attack, you must satisfy one of the following two conditions on your attack:</p>
+      <p><ul>
+  <li>You have advantage on the attack roll. Any effect, spell, or abilities that granted you advantage on your attack roll qualifies. Attacking while Invisible counts as granting Advantage to the attack roll.</li>
+  <li>An ally or another enemy of the target is within 5 ft of the target of your attack, and that creature is not incapacitated. The other creature does not need to be within your melee reach.</li>
+      </ul></p>
+      <p><strong>Rune Carving:</strong>  Once on your turn, a qualifying melee hit that actually deals Sneak Attack places 1 Rune Mark after that hit resolves. In the event that you are able to attack and hit twice, only place the Rune Mark after the second hit resolves.</p>
+      <p><strong>Rune Mark Capacity:</strong> Whenever a feature would place Rune Marks on a creature that already has 3 Rune Marks, place only enough Marks to reach 3; any excess Marks are lost. This limit applies regardless of how the Marks are generated, including Rune Carving, Masterful Carving, Perfect Marking, Relentless Execution, Perfect Preparation, Perfect Transition, and any Specialization feature.</p>
+      <p>Newly created Rune Marks cannot be consumed by the same hit that created them. You will have to wait for the next turn to Burst the Rune Mark.</p>
+      <p>If you exceed your current marked-target limit, choose one previously marked creature and remove all of your Marks from it. If you did not hit that creature to remove the Rune Marks, it does not deal any Rune Burst damage.</p>
+      <p>You can also detonate a Rune Mark immediately after landing a hit on a marked target. This does not require a Sneak Attack; instead, you can spend your Bonus Action to expend your chosen Marks and roll the corresponding Rune Dice for extra damage.</p>
+      <p>Missing, merely targeting, off-turn staged attacks, or hitting a creature without satisfying Rune Carving do not place Marks unless an explicit Assassin feature says otherwise.</p>
+      <p><strong>Rune Burst and Critical Hits</strong> When you hit a creature bearing your Rune Marks, you may use your Bonus Action to consume 1, 2, or 3 Marks to add the same number of Rune Dice to that weapon attack. Rune Dice added directly to the attack double on a critical hit. Secondary status riders of an Execution are not doubled. A Rune Burst resolves only the Marks placed on the previous turns, not on the same turn this ability is executed.</p>
+</div></details></section>
+  <section class="content-section" id="ultimate">
+    <h2>Ultimate Ability</h2>
+    <details class="feature"><summary><span class="feature-heading">Death's Eclipse <span class="type-tag ultimate">Ultimate</span></span></summary><div class="feature-body">
+<p><strong>Ultimate Activation: Costs 100 Daeva Points (DP).</strong></p>
+      <p>As your Action and Bonus Action, choose one creature you can see within 60 ft and teleport to a legal unoccupied space within 5 ft of it. If no such space exists, you cannot choose that creature. Make one Ultimate attack against it with your melee weapon. After this Ultimate attempt resolves, you enter Ultimate Recovery during your next turn.</p>
+      <p><strong>Execution Damage:</strong> The attack deals its normal weapon damage plus fixed additional damage of the ability.</p>
+	  <p><strong>Rune Mark Interaction:</strong>When Death’s Eclipse hits a creature bearing your Rune Marks, you may choose to consume Marks on that hit using Rune Burst or an applicable Greater or Apex Execution. All normal requirements, Rune Dice, and additional effects of the chosen option apply. You may also choose not to consume any Marks.</p>
+      <p><strong>Eclipsed Response.</strong> The target cannot take Reactions until the end of your next turn. Death's Eclipse has no area-damage or allied-support component; its power is concentrated into the primary target.</p>
+      <p><strong>Rules, Recovery and Restrictions:</strong></p>
+      <p><strong>Ultimate Attack Ability.</strong> Activating an Ultimate consumes both the character's Action and Bonus Action. The character cannot activate it unless both are available, but may still move and take Reactions normally. The Ultimate Ability is not an Attack action and cannot be duplicated by Extra Attack, Quick Shot, additional-action effects, reactions, or similar features.</p>
+      <p><strong>Fixed Ultimate Output.</strong> Damage printed on the corresponding level as the Ultimate's own direct numerical output are not rolled; use the maximum value of those die. Normal weapon damage and damage dice from other features remain rolled normally.</p>
+    </div></details>
+  </section>
+  <section class="content-section" id="specializations">
+    <h2>Specializations</h2><p class="muted">Three distinct paths, with advancement features at the established specialization levels.</p>
+    <div class="spec-grid">
+      <article class="spec-card"><h3>EXECUTIONER</h3><p>The Executioner focuses on converting accumulated Rune Marks into devastating finishing attacks. It strengthens full-mark executions, improves critical-hit opportunities, and becomes especially dangerous against weakened targets.</p></article>
+      <article class="spec-card"><h3>PHANTOM</h3><p>The Phantom specializes in disappearing, repositioning, and striking from advantageous positions. Its improved Shadow Step and concealment abilities allow it to evade retaliation, manipulate its positioning, and create opportunities for repeated precision attacks.</p></article>
+      <article class="spec-card"><h3>NIGHTSTALKER</h3><p>The Nightstalker is an expert hunter who identifies a target and relentlessly pursues it. Its abilities improve tracking, expose concealed opponents, and make escaping its pursuit increasingly difficult, making it particularly effective against priority targets.</p></article>
+    </div>
+    <h3>Choose a Specialization</h3><p class="muted">Select a path to preview its entries in the level progression. Replace the sample names with this class's approved specialization names and abilities.</p>
+    <div class="feature-meta" role="group" aria-label="Choose specialization">
+      <button type="button" class="spec-select active" data-spec="0">EXECUTIONER</button>
+      <button type="button" class="spec-select" data-spec="1">PHANTOM</button>
+      <button type="button" class="spec-select" data-spec="2">NIGHTSTALKER</button>
+    </div>
+    <div class="callout" id="selectedSpecSummary">Selected path: [Specialization One].</div>
+  </section>
+  
+  <section class="content-section" id="levelDetails"><h2>Level Details</h2><ol class="level-list"><li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 1: Sneak Attack, Rune Carving, Rune Burst, Shadow Step</span></summary><div class="level-content">
+<p><strong>Sneak Attack</strong></p>
+<p>Once on each of your own turns, add 1d6 damage to your melee weapon hit.</p>
+<p><strong>Rune Carving and Rune Burst</strong></p>
+<p>Your Rune Die is d4 and you may maintain Marks on one creature. After a qualifying Sneak Attack hit, place 1 Rune Mark.</p>
+<p><strong>Rune Burst</strong></p>
+<p>You can activate the Rune Burst effect as a Bonus Action to detonate your active Rune Marks for damage. For every mark you consume in this process, you also add an equal number of d4 Rune Dice to the attack.</p>
+<p><strong>Shadow Step</strong></p>
+<p>Once per turn, after landing a qualifying Sneak Attack, you can move up to 10 feet without triggering Opportunity Attacks from the target you struck. Because this is standard movement rather than teleportation, and it does not grant extra speed, you must have at least 10 feet of movement left on your turn to use it.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 2: Predator's Senses, Blinding Feint</span></summary><div class="level-content">
+<p><strong>Predator's Senses</strong></p>
+<p>You sense an Invisible creature within 10 feet if it is not behind Full Cover. You know the space it occupies, it cannot become Hidden from you solely because it is Invisible, and you do not suffer Disadvantage on attacks against it solely from that invisibility. When you make a Perception or Investigation check specifically to find Hidden creatures, tracks, ambushes, or deliberate concealment, add your PB if you are not already proficient in the check. This does not stack with proficiency.</p>
+<p><strong>Blinding Feint</strong></p>
+<p>As a Bonus Action, choose one creature within 10 feet that can see you and has not suffered any damage during the current encounter. It must make a Wisdom saving throw against your Assassin Class Save DC. On a failure, it cannot see you until the start of your next turn, and any attack roll it makes against you automatically misses. It can still see and interact with other creatures and objects normally. On a success, it resists the feint and can still see you. You may use this feature repeatedly against the same creature as long as it continues to meet the requirements, even after it succeeds on a save. This does not apply the Blinded condition.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 3: Specialization Advancement</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 3 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">EXECUTIONER — Deep Carving</span></summary><p>When you consume all 3 Rune Marks through a full three-Mark Rune Burst, add 1 additional current Rune Die to the triggering attack’s damage. At Level 3 this is an extra d4; it scales automatically when your Rune Die improves.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">PHANTOM — Vanishing Step</span></summary><p>Shadow Step becomes 15 feet. Once on each of your turns after using Shadow Step, if you end somewhere you could normally Hide, you may take the Hide action as part of Shadow Step with no additional action. Normal hiding requirements still apply.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">NIGHTSTALKER — Hunter’s Rune</span></summary><p><strong>Marked Quarry:</strong> Whenever you place at least one Rune Mark on a creature, it becomes your Marked Quarry while it retains at least one of your Rune Marks. Within 60 feet and not behind Full Cover, you know its direction, whether it is moving, and whether it remains in range. Aether Trace becomes 30 feet against it. If it attempts to Hide, resolve its Stealth against your Passive Perception + its current Rune Marks.</p><p><strong>Hunter’s Pressure: </strong>Once on each of your turns, when you hit your Marked Quarry with a melee weapon attack, choose one:</p> <p><ul><li><strong>Predator’s Strike</strong> adds damage equal to your Proficiency Bonus to the triggering attack;</li><li><strong>Hamstringing Strike </strong>reduces its Speed by 10 feet until the start of your next turn.</li><p>This applies to ordinary melee attacks and attacks that trigger Sneak Attack. It requires no Rune Mark expenditure or additional action.</p></ul></p><p>Your Sneak Die becomes a 2d6.</p>
+</details></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 4: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 5: Assassination Sequence, Improved Runes</span></summary><div class="level-content"><p><strong>Assassination Sequence</strong></p>
+<p>Once on each of your turns, immediately after a melee weapon hit that actually deals Sneak Attack damage, make one additional eligible melee attack. It requires no Action or Bonus Action. This follow-up attack cannot deal Sneak Attack and cannot trigger another Assassination Sequence.</p>
+<p><strong>Improved Runes</strong></p>
+<p>Your Rune Die becomes d6 and Sneak Attack becomes 3d6. Because the Sequence creates a second melee hit, you now have a reliable route to the two-hit Rune Carving condition on the same target. Only one Rune Mark must still be placed on the target creature in this turn.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 6: Specialization Decision / Advancement</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 6 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">EXECUTIONER — Execution Window</span></summary><p>When a melee weapon attack against a creature bearing 3 Rune Marks consumes all 3 Marks, that execution attack scores a critical hit on a roll of 19 or 20.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">PHANTOM — Fleeting Shadow</span></summary><p>When Assassination Sequence triggers, you may use Shadow Step before or after the follow-up attack. This does not grant a second Shadow Step. If you successfully Hid with Vanishing Step that turn, Shadow Step movement does not automatically end Hidden unless it places you where you can plainly be seen.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">NIGHTSTALKER — Relentless Quarry</span></summary><p>When your Marked Quarry that you can perceive willingly moves, you may use your Reaction to move up to half your Speed toward it, ending closer to it. The quarry cannot make Opportunity Attacks against you during this movement. If you end within melee reach, you may make one melee weapon attack against it as part of the same Reaction. This additional attack cannot trigger Sneak Attack, Assassination Sequence, or Rune Marks through Rune Carving. It cannot trigger itself and can be used only once per round.</p></details></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 7: Improved Shadow Step, Tactical Disengagement</span></summary><div class="level-content"><p><strong>Improved Shadow Step</strong></p>
+<p>Base Shadow Step becomes 20 feet instead of 15 ft. Sneak Attack becomes 4d6.</p>
+<p><strong>Tactical Disengagement</strong></p>
+<p>When you use Shadow Step, you do not provoke Opportunity Attacks from any creature whose reach you leave during that Shadow Step movement. This protection applies only to the movement made as part of Shadow Step; other movement can still provoke Opportunity Attacks normally. It does not prevent other Reactions or attacks.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 8: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 9: Rune Mastery</span></summary><div class="level-content"><p><p><strong>Rune Mastery</strong></p>
+<p>Your marked-target limit increases from 1 to 2. Sneak Attack becomes 5d6.</p>
+<p>When the Sneak Attack hit and the Assassination Sequence follow-up both hit the same creature during your turn, place one additional Rune Mark on that creature after the follow-up resolves. Combined with normal Rune Carving, this can place up to 2 Marks from the sequence. Newly placed Marks still cannot be consumed by the hit that created them; subject to maximum Rune Mark limit per creature.</p>
+</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 10: Specialization Decision / Advancement, Death's Eclipse</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 10 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">EXECUTIONER — Lingering Ruin</span></summary><p>Once on each of your turns when you consume all 3 Rune Marks from a creature and it remains alive after the attack resolves, place 1 Rune Mark on it after all execution effects resolve.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">PHANTOM — Veiled Passage</span></summary><p>Whenever you successfully Hide using Vanishing Step, become Invisible until the earliest of the start of your next turn, making an attack, forcing a saving throw, or dealing damage. Invisible does not by itself make you Hidden.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">NIGHTSTALKER — True Quarry</span></summary><p>Your Hunter’s Rune directional tracking range becomes 120 feet and Aether Trace against your Marked Quarry becomes 60 feet. Your Marked Quarry cannot gain Advantage on attacks against you solely because it is unseen while within your tracking range. Your directional tracking can persist through Full Cover, but it does not reveal the quarry’s exact occupied space through Full Cover. In addition, once on each of your turns when you hit your Marked Quarry with a melee weapon attack, Hunter’s Pressure gains a third option:</p><p><strong> Suppressing Strike.</strong></p><p>The quarry cannot take Reactions until the start of your next turn. You may still choose only one Hunter’s Pressure option on that turn.</p></details>
+<p><strong>Death's Eclipse</strong></p>
+<p>Your Assassin makes an ultimate move. The attack deals its normal weapon damage plus fixed 130 damage of the weapon's type.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 11: Greater Rune Execution, Execution Strike</span></summary><div class="level-content"><p><strong>Greater Executions</strong></p>
+<p>Your Rune Die becomes d8 and Sneak Attack becomes 6d6. When you consume all 3 Marks on a melee hit, you may choose a Greater Execution instead of ordinary Rune Burst:</p><p><ul><li>Rupture adds 4 Rune Dice;</li><li>Crippling adds 3 Rune Dice and forces a CON save, with failure setting Speed to 0 and preventing Reactions until the start of your next turn;</li><li>Aether Severance adds 2 Rune Dice and forces a CON save, with failure preventing spellcasting until the start of your next turn.</li></ul></p><p>Save DC is your Assassin Class Save DC. These hard-edged effects are brief and save-dependent.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 12: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 13: Ghostwalk</span></summary><div class="level-content"><p>Shadow Step reaches 30 feet. When you use it, you may treat the movement as a short teleport to a visible legal unoccupied space within range instead of normal movement. It cannot cross a barrier that explicitly prevents teleportation or Aetheric movement, and it cannot place you into an unseen or illegal space. Aether Trace improves to 20 feet for non-Nightstalker targets. Sneak Attack becomes 7d6.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 14: Final Specialization Decision / Advancement</span></summary><div class="level-content"><p>Choose one specialization path to view its Level 14 feature.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">EXECUTIONER — Death Sentence</span></summary><p>When an execution attack consumes all 3 Rune Marks from a creature that had half its maximum HP or fewer before the attack, the attack’s critical range becomes 18–20, replacing the 19–20 range from Execution Window.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">PHANTOM — Perfect Vanishing</span></summary><p>Once on each of your turns when you consume all 3 Rune Marks with Rune Burst or an Execution, immediately become Invisible until the same ending conditions as Veiled Passage. You do not need to Hide first, but Invisible still does not automatically mean Hidden.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">NIGHTSTALKER — No Escape</span></summary><p><strong>Greater Executions</strong></p><p>When your Marked Quarry, which you can perceive or track, willingly moves or teleports while within 60 feet of you, you may use your Reaction to choose one option.</p><p><ul><li><strong>Relentless Pursuit:</strong> Move up to half your Speed toward the quarry; it cannot make Opportunity Attacks against you during this movement. If you end within melee reach, you may make one melee weapon attack against it.;</li><li><strong>Ghost Pursuit</strong> Teleport to an unoccupied space within 5 feet of the quarry, provided you can perceive or determine its occupied space. You and the quarry must be on the same plane, and the quarry must be within 60 feet when it triggers this feature. If you end within melee reach, you may make one melee weapon attack against it.;</li></ul></p><p>Either additional attack cannot trigger Sneak Attack, Assassination Sequence, or Rune Marks through Rune Carving; it cannot trigger itself. No Escape can be used only once per round and requires your Reaction. Ghost Pursuit does not consume your normal Shadow Step use and cannot cross an effect or barrier that prevents teleportation.</p></details></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 15: Relentless Execution, Defensive Reflexes</span></summary><div class="level-content"><p><strong>Relentless Execution</strong></p>
+<p>When a melee attack that consumes at least one Rune Mark reduces its target to 0 HP, choose another hostile creature within 30 ft of you. You can place 1 Mark on the new creature. As a free action, you may use Shadow Step/Ghostwalk movement for 15 ft toward the new target. This must let you end closer to the new target, not away. Sneak Attack becomes 8d6.</p>
+<p><strong>Defensive Reflexes</strong></p>
+<p>When you take damage from an attack roll, you may use your Reaction after the damage is determined but before it is applied to reduce that damage by an amount equal to your total Dexterity score. This applies to melee and ranged attack rolls, including weapon and spell attacks, but not to damage from saving throws or effects that do not use attack rolls. The damage cannot be reduced below 0. You must have your Reaction available to use this feature.</p>
+<p><strong>Death's Eclipse</strong></p>
+<p>Your Death's Eclipse now deals its normal weapon damage plus fixed 150 damage of the weapon's type.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 16: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 17: Apex Rune Execution, Perfect Marking</span></summary><div class="level-content"><p><strong>Apex Rune Execution</strong></p>
+<p>Your Rune Die becomes d10, your marked-target limit increases to 3, and Sneak Attack becomes 9d6. You can now capitalize on your Rune Burst when you spend a Bonus Action:</p>
+<p><ul><li><strong>Oblivion</strong> adds 6 Rune Dice when consuming all 3 Marks, creating a total of Rune damage of 9d10.</li><li><strong>Binding Execution</strong> adds 5 Rune Die when target has less than 3 Rune Marks and forces it to do a CON save; failure sets Speed to 0, prevents Reactions, and prevents becoming Invisible, teleporting, or using Aetheric-displacement movement until the start of your next turn. Success takes no effect;</li><li><strong>Null Aether</strong> adds 4 Rune Die when target has less than 3 Rune Marks and forces it to do a CON save; failure prevents more than 1 attack from that creature until the start of your next turn. These effects remain one-turn, save-dependent apex control rather than indefinite lockdown.</li></ul></p>
+<p><strong>Perfect Marking</strong></p>
+<p>When your qualifying Sneak Attack and Assassination Sequence both hit the same creature, place 2 additional Rune Marks after the follow-up resolves instead of the 1 additional Mark from Masterful Carving. Combined with normal Rune Carving, a clean two-hit sequence can prepare all 3 Marks, but those Marks still cannot be consumed by either hit that created them.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 18: Unseen Predator, Exposed Weakness</span></summary><div class="level-content"><p><p><strong>Unseen Predator</strong></p>
+<p>Aether Trace range becomes 30 feet against ordinary targets. An unseen creature cannot gain Advantage on attacks against you solely because it is unseen. You may attempt to Hide while only lightly obscured. If you begin your turn Hidden or Invisible, your first eligible melee attack that turn has Advantage. Nightstalker retains its larger quarry-specific Aether Trace distance.</p>
+<p><strong>Exposed Weakness</strong></p>
+<p>After you successfully hit a creature with a melee weapon attack, you may use a Bonus Action to exploit its opening. Reduce that creature’s AC by an amount equal to your Wisdom modifier (minimum 1) for a number of turns equal to your Dexterity modifier. This reduction benefits attacks made by everyone, including your allies. You may use Exposed Weakness once per Long Rest. You cannot use it against a creature whose AC has already been reduced by another ability during the current encounter. Once a creature becomes ineligible this way, it remains ineligible for Exposed Weakness for the rest of that encounter, even if the other AC reduction ends. The GM does not reveal the creature’s AC or its modified AC.</p>
+</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 19: Empyrean Boon</span></summary><div class="level-content"><p>Gain the universal Empyrean Boon. Sneak Attack reaches its final 10d6.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 20: Perfect Assassin</span></summary><div class="level-content"><p><strong>Perfect Preparation</strong></p>
+<p>When you roll Initiative for genuine combat, choose up to three hostile creatures you can perceive within 60 feet. Place 1 Rune Mark on each. This cannot exceed your marked-target limit.</p>
+<p><strong>Flawless Setup</strong></p>
+<p>The first time on each of your turns that a qualifying Sneak Attack hits a creature bearing none of your Rune Marks before the hit, normal Rune Carving places 2 Marks instead of 1 after the hit.</p>
+<p><strong>Perfect Transition</strong></p>
+<p>After you consume all 3 Marks with a Greater or Apex Execution, choose one hostile creature within 30 feet of you or the executed target. If the executed target survives, place 1 Mark on the chosen creature; if it is reduced to 0 HP, place 2 instead. You may then Shadow Step/Ghostwalk toward the new target if legal. This does not recursively create another execution.</p>
+<p><strong>Death's Eclipse</strong></p>
+<p>Your Death's Eclipse now deals normal weapon damage plus fixed 185 damage of the weapon's type.</p>
+<p><strong>Rune Explosion</strong></p>
+<p>Your Rune Die becomes d12.</p>
+</div></details></li></ol></section>
+  <section class="content-section" id="glossary"><h2>Class Glossary</h2><div class="table-wrap"><table><thead><tr><th>Term</th><th>Definition</th><th>Related Feature</th></tr></thead><tbody><tr><td><strong>Aether Severance</strong></td><td>A Greater Execution that adds 2 Rune Dice and forces a Constitution saving throw. On a failure, the target cannot cast spells until the start of your next turn.</td><td>Greater Rune Execution</td></tr><tr><td><strong>Aether Trace</strong></td><td>The Assassin’s ability to sense Invisible creatures within a limited range, subject to Full Cover. Its range improves for ordinary targets and is greater against a Nightstalker’s Marked Quarry.</td><td>Predator’s Senses; Ghostwalk; True Quarry</td></tr><tr><td><strong>Aetheric-Displacement Movement</strong></td><td>Movement that uses Aetheric displacement rather than ordinary movement. Certain Apex Execution effects can prevent it temporarily.</td><td>Binding Execution</td></tr><tr><td><strong>Apex Rune Execution</strong></td><td>The Level 17 advancement that improves the Rune Die to d10, increases the marked-target limit to 3, and unlocks Apex Executions.</td><td>Level 17 Progression</td></tr><tr><td><strong>Assassination Sequence</strong></td><td>Once on each of your turns, immediately after a melee weapon hit that actually deals Sneak Attack damage, make one additional eligible melee attack. The follow-up cannot deal Sneak Attack or trigger another Assassination Sequence.</td><td>Level 5 Progression</td></tr><tr><td><strong>Assassin Class Save DC</strong></td><td>The saving throw DC used by Assassin features. It equals 8 + Proficiency Bonus + Dexterity modifier.</td><td>Class Overview; Blinding Feint; Greater and Apex Executions</td></tr><tr><td><strong>Binding Execution</strong></td><td>An Apex Execution that adds 5 Rune Dice and forces a Constitution saving throw. On a failure, the target’s Speed becomes 0 and it cannot take Reactions, become Invisible, teleport, or use Aetheric-displacement movement until the start of your next turn.</td><td>Apex Rune Execution</td></tr><tr><td><strong>Blinding Feint</strong></td><td>As a Bonus Action, target a creature within 10 feet that can see you and has not suffered damage during the encounter. On a failed Wisdom save, it cannot see you until the start of your next turn, and its attack rolls against you automatically miss. This does not apply the Blinded condition.</td><td>Level 2 Progression</td></tr><tr><td><strong>Critical Rune Damage</strong></td><td>Rune Dice added directly to an attack by Rune Burst are doubled on a critical hit. Secondary status riders from an Execution are not doubled.</td><td>Rune Burst</td></tr><tr><td><strong>Death Sentence</strong></td><td>The Executioner’s Level 14 feature. When an execution consumes all 3 Rune Marks from a creature that had half its maximum HP or fewer before the attack, the attack’s critical range becomes 18–20, replacing Execution Window’s 19–20 range.</td><td>Executioner</td></tr><tr><td><strong>Death’s Eclipse</strong></td><td>The Assassin’s Ultimate Ability. For 100 Daeva Points, use your Action and Bonus Action to teleport next to a creature you can see within 60 feet and make one Ultimate attack. On a hit, the target cannot take Reactions until the end of your next turn.</td><td>Ultimate Ability</td></tr><tr><td><strong>Defensive Reflexes</strong></td><td>When an attack roll deals damage to you, use your Reaction after the damage is determined but before it is applied to reduce that damage by an amount equal to your total Dexterity score. It cannot reduce the damage below 0.</td><td>Level 15 Progression</td></tr><tr><td><strong>Deep Carving</strong></td><td>The Executioner’s Level 3 feature. When you consume all 3 Rune Marks through a full three-Mark Rune Burst, add 1 additional current Rune Die to the triggering attack’s damage.</td><td>Executioner</td></tr><tr><td><strong>Daeva Points (DP)</strong></td><td>The resource spent to activate an Ultimate Ability. Death’s Eclipse costs 100 DP.</td><td>Death’s Eclipse</td></tr><tr><td><strong>Eclipsed Response</strong></td><td>On a hit with Death’s Eclipse, the target cannot take Reactions until the end of your next turn.</td><td>Death’s Eclipse</td></tr><tr><td><strong>Empyrean Boon</strong></td><td>The universal Level 19 advancement gained by the Assassin. Sneak Attack also reaches its final 10d6 at this level.</td><td>Level 19 Progression</td></tr><tr><td><strong>Executioner</strong></td><td>An Assassin specialization focused on converting accumulated Rune Marks into powerful finishing attacks, improving critical-hit opportunities, and exploiting weakened targets.</td><td>Specializations</td></tr><tr><td><strong>Execution Strike</strong></td><td>At Level 11, after Masterful Carving brings a creature to 3 Rune Marks, use your Bonus Action to make one melee weapon attack against it. This attack cannot deal Sneak Attack or trigger Assassination Sequence, but it may consume the Marks with Rune Burst or an Execution.</td><td>Level 11 Progression</td></tr><tr><td><strong>Execution Window</strong></td><td>The Executioner’s Level 6 feature. When a melee weapon attack against a creature bearing 3 Rune Marks consumes all 3 Marks, that execution attack scores a critical hit on a roll of 19 or 20.</td><td>Executioner</td></tr><tr><td><strong>Executions</strong></td><td>Special Rune Mark-consuming options that add Rune Dice and may impose a brief status effect or restriction. Greater and Apex Executions become available at higher levels.</td><td>Greater Rune Execution; Apex Rune Execution</td></tr><tr><td><strong>Exposed Weakness</strong></td><td>Once per Long Rest, after hitting a creature with a melee weapon attack, use a Bonus Action to reduce its AC by your Wisdom modifier (minimum 1) for a number of turns equal to your Dexterity modifier. It cannot be used on a creature whose AC has already been reduced during the encounter.</td><td>Level 18 Progression</td></tr><tr><td><strong>Flawless Setup</strong></td><td>The first time on each of your turns that a qualifying Sneak Attack hits a creature bearing none of your Rune Marks before the hit, Rune Carving places 2 Marks instead of 1 after the hit.</td><td>Perfect Assassin</td></tr><tr><td><strong>Fleeting Shadow</strong></td><td>The Phantom’s Level 6 feature. When Assassination Sequence triggers, you may use Shadow Step before or after its follow-up attack. It does not grant a second Shadow Step.</td><td>Phantom</td></tr><tr><td><strong>Ghost Pursuit</strong></td><td>The teleportation option of No Escape. Teleport to an unoccupied space within 5 feet of your Marked Quarry if you can perceive or determine its occupied space, subject to the feature’s range, plane, and anti-teleport restrictions.</td><td>No Escape</td></tr><tr><td><strong>Ghostwalk</strong></td><td>The Level 13 improvement to Shadow Step. Shadow Step reaches 30 feet and may be treated as a short teleport to a visible, legal, unoccupied space within range. It cannot cross barriers that prevent teleportation or Aetheric movement.</td><td>Level 13 Progression</td></tr><tr><td><strong>Greater Rune Execution</strong></td><td>The Level 11 advancement that lets the Assassin consume all 3 Rune Marks on a melee hit to choose a Greater Execution instead of ordinary Rune Burst.</td><td>Level 11 Progression</td></tr><tr><td><strong>Hamstringing Strike</strong></td><td>A Hunter’s Pressure option. When you hit your Marked Quarry with a melee weapon attack, reduce its Speed by 10 feet until the start of your next turn.</td><td>Hunter’s Rune</td></tr><tr><td><strong>Hunter’s Pressure</strong></td><td>A Nightstalker feature usable once on each of your turns when you hit your Marked Quarry with a melee weapon attack. Choose Predator’s Strike or Hamstringing Strike at Level 3; True Quarry later adds Suppressing Strike.</td><td>Hunter’s Rune; True Quarry</td></tr><tr><td><strong>Hunter’s Rune</strong></td><td>The Nightstalker’s Level 3 feature. It establishes a Marked Quarry when you place Rune Marks on a creature, improves tracking and Aether Trace against it, and grants Hunter’s Pressure.</td><td>Nightstalker</td></tr><tr><td><strong>Improved Runes</strong></td><td>The Level 5 advancement that increases the Rune Die to d6 and Sneak Attack to 3d6.</td><td>Level 5 Progression</td></tr><tr><td><strong>Improved Shadow Step</strong></td><td>The Level 7 advancement that increases base Shadow Step distance to 20 feet.</td><td>Level 7 Progression</td></tr><tr><td><strong>Lingering Ruin</strong></td><td>The Executioner’s Level 10 feature. Once on each of your turns when you consume all 3 Rune Marks from a creature and it remains alive after the attack resolves, place 1 Rune Mark on it after the execution effects resolve.</td><td>Executioner</td></tr><tr><td><strong>Marked Quarry</strong></td><td>The creature designated by a Nightstalker’s Hunter’s Rune. It remains the quarry while it retains at least one of that Assassin’s Rune Marks; Nightstalker features use it as the target for tracking and pursuit effects.</td><td>Hunter’s Rune</td></tr><tr><td><strong>Marked-Target Limit</strong></td><td>The maximum number of creatures on which an Assassin may maintain their Rune Marks. It increases from 1 to 2 at Level 9 and to 3 at Level 17.</td><td>Rune Mastery; Apex Rune Execution</td></tr><tr><td><strong>Masterful Carving</strong></td><td>At Level 9, when the Sneak Attack hit and Assassination Sequence follow-up both hit the same creature during your turn, place one additional Rune Mark on it after the follow-up resolves.</td><td>Rune Mastery</td></tr><tr><td><strong>Nightstalker</strong></td><td>An Assassin specialization focused on identifying a priority quarry, applying sustained combat pressure, restricting its options, and pursuing it when it tries to escape.</td><td>Specializations</td></tr><tr><td><strong>No Escape</strong></td><td>The Nightstalker’s Level 14 feature. When your Marked Quarry within 60 feet willingly moves or teleports, use your Reaction to choose Relentless Pursuit or Ghost Pursuit. Either option can include a restricted melee attack if you end within melee reach. Usable once per round.</td><td>Nightstalker</td></tr><tr><td><strong>Null Aether</strong></td><td>An Apex Execution that adds 4 Rune Dice and forces a Constitution saving throw. On a failure, the target cannot make more than 1 attack until the start of your next turn, as described in the Class Browser Assassin source.</td><td>Apex Rune Execution</td></tr><tr><td><strong>Oblivion</strong></td><td>An Apex Execution that adds 6 Rune Dice when consuming all 3 Rune Marks. The Class Browser Assassin source describes this as a total of 9d10 Rune damage at the listed progression.</td><td>Apex Rune Execution</td></tr><tr><td><strong>Phantom</strong></td><td>An Assassin specialization focused on stealth, evasion, repositioning, and striking from advantageous positions through improvements to Shadow Step and concealment.</td><td>Specializations</td></tr><tr><td><strong>Perfect Assassin</strong></td><td>The Level 20 capstone advancement. It includes Perfect Preparation, Flawless Setup, and Perfect Transition, alongside the Level 20 Death’s Eclipse improvement and Rune Die increase.</td><td>Level 20 Progression</td></tr><tr><td><strong>Perfect Marking</strong></td><td>At Level 17, when your qualifying Sneak Attack and Assassination Sequence both hit the same creature, place 2 additional Rune Marks after the follow-up resolves instead of the 1 additional Mark from Masterful Carving.</td><td>Level 17 Progression</td></tr><tr><td><strong>Perfect Preparation</strong></td><td>When you roll Initiative for genuine combat, choose up to three hostile creatures you can perceive within 60 feet and place 1 Rune Mark on each, without exceeding your marked-target limit.</td><td>Perfect Assassin</td></tr><tr><td><strong>Perfect Transition</strong></td><td>After consuming all 3 Rune Marks with a Greater or Apex Execution, choose a hostile creature within 30 feet of you or the executed target. If the executed target survives, place 1 Mark on the chosen creature; if it is reduced to 0 HP, place 2 instead. You may then Shadow Step/Ghostwalk toward the new target if legal.</td><td>Perfect Assassin</td></tr><tr><td><strong>Perfect Vanishing</strong></td><td>The Phantom’s Level 14 feature. Once on each of your turns when you consume all 3 Rune Marks with Rune Burst or an Execution, become Invisible until the same ending conditions as Veiled Passage. You do not need to Hide first.</td><td>Phantom</td></tr><tr><td><strong>Predator’s Search</strong></td><td>When making a Perception or Investigation check specifically to find Hidden creatures, tracks, ambushes, or deliberate concealment, add your Proficiency Bonus if you are not already proficient. It does not stack with proficiency.</td><td>Predator’s Senses</td></tr><tr><td><strong>Predator’s Senses</strong></td><td>The Level 2 feature that combines Aether Trace against nearby Invisible creatures with Predator’s Search for finding Hidden creatures, tracks, ambushes, and deliberate concealment.</td><td>Level 2 Progression</td></tr><tr><td><strong>Predator’s Strike</strong></td><td>A Hunter’s Pressure option. When you hit your Marked Quarry with a melee weapon attack, add damage equal to your Proficiency Bonus to the triggering attack.</td><td>Hunter’s Rune</td></tr><tr><td><strong>Relentless Execution</strong></td><td>At Level 15, when a melee attack that consumes at least one Rune Mark reduces its target to 0 HP, choose another hostile creature within 30 feet, place 1 Mark on it, and optionally use 15 feet of Shadow Step/Ghostwalk movement toward it.</td><td>Level 15 Progression</td></tr><tr><td><strong>Relentless Pursuit</strong></td><td>The movement option of No Escape. Move up to half your Speed toward your Marked Quarry; it cannot make Opportunity Attacks against you during this movement. If you end within melee reach, you may make one restricted melee weapon attack.</td><td>No Escape</td></tr><tr><td><strong>Relentless Quarry</strong></td><td>The Nightstalker’s Level 6 feature. When your Marked Quarry that you can perceive willingly moves, use your Reaction to move up to half your Speed toward it. If you end within melee reach, you may make one melee weapon attack with the feature’s restrictions. Usable once per round.</td><td>Nightstalker</td></tr><tr><td><strong>Rupture</strong></td><td>A Greater Execution that adds 4 Rune Dice when consuming all 3 Rune Marks.</td><td>Greater Rune Execution</td></tr><tr><td><strong>Rune Burst</strong></td><td>As a Bonus Action after hitting a creature bearing your Rune Marks, consume 1, 2, or 3 Marks to add the same number of Rune Dice to that weapon attack. Marks created by the triggering hit cannot be consumed by that same hit.</td><td>Core Mechanics</td></tr><tr><td><strong>Rune Carving</strong></td><td>Once on your turn, a qualifying melee hit that actually deals Sneak Attack places 1 Rune Mark after that hit resolves. The Assassin’s source also describes a two-hit route in which the Mark is placed after the second hit resolves.</td><td>Core Mechanics</td></tr><tr><td><strong>Rune Die</strong></td><td>The die rolled for Rune Burst and related Rune Mark-consuming effects. Its progression is d4, d6, d8, d10, and d12 at the listed Assassin levels.</td><td>Class Progression</td></tr><tr><td><strong>Rune Explosion</strong></td><td>The Level 20 progression entry that increases the Assassin’s Rune Die to d12.</td><td>Perfect Assassin</td></tr><tr><td><strong>Rune Mark</strong></td><td>A target-bound mark placed by Assassin features. Marks fuel Rune Burst and Executions, are subject to the per-target capacity, and are removed when consumed, the marked creature is defeated, or the encounter ends.</td><td>Core Mechanics</td></tr><tr><td><strong>Rune Mark Capacity</strong></td><td>A creature can hold no more than 3 Rune Marks from an Assassin. If an effect would place more, place only enough to reach 3 and lose any excess.</td><td>Rune Marks</td></tr><tr><td><strong>Rune Mastery</strong></td><td>The Level 9 advancement that increases the marked-target limit from 1 to 2 and grants Masterful Carving.</td><td>Level 9 Progression</td></tr><tr><td><strong>Shadow Step</strong></td><td>Once per turn after a qualifying Sneak Attack, move up to the current Shadow Step distance without provoking Opportunity Attacks from the creature you struck. It is ordinary movement until Ghostwalk improves it.</td><td>Core Mechanics</td></tr><tr><td><strong>Sneak Attack</strong></td><td>Once on each of your own turns, add the listed Sneak Attack damage to an eligible melee weapon hit when you have Advantage on the attack roll or an eligible ally/enemy of the target is within 5 feet of it and is not Incapacitated.</td><td>Core Mechanics</td></tr><tr><td><strong>Suppressing Strike</strong></td><td>The third Hunter’s Pressure option added by True Quarry. When you hit your Marked Quarry with a melee weapon attack, it cannot take Reactions until the start of your next turn.</td><td>True Quarry</td></tr><tr><td><strong>Tactical Disengagement</strong></td><td>When you use Shadow Step, you do not provoke Opportunity Attacks from any creature whose reach you leave during that Shadow Step movement. It does not prevent other Reactions or attacks.</td><td>Level 7 Progression</td></tr><tr><td><strong>True Quarry</strong></td><td>The Nightstalker’s Level 10 feature. It increases quarry tracking to 120 feet and Aether Trace to 60 feet, protects against Advantage solely from being unseen within tracking range, permits directional tracking through Full Cover without revealing the exact space, and adds Suppressing Strike to Hunter’s Pressure.</td><td>Nightstalker</td></tr><tr><td><strong>Ultimate Recovery</strong></td><td>The recovery period entered during the Assassin’s next turn after Death’s Eclipse resolves. The class source identifies this as the Ultimate’s recovery state.</td><td>Death’s Eclipse</td></tr><tr><td><strong>Unseen Predator</strong></td><td>The Level 18 advancement that increases Aether Trace against ordinary targets to 30 feet, prevents unseen creatures from gaining Advantage against you solely for being unseen, permits hiding while lightly obscured, and grants Advantage on your first eligible melee attack if you begin your turn Hidden or Invisible.</td><td>Level 18 Progression</td></tr><tr><td><strong>Vanishing Step</strong></td><td>The Phantom’s Level 3 feature. Shadow Step becomes 15 feet, and once on each of your turns after using it, you may take the Hide action as part of Shadow Step if you end somewhere you could normally Hide.</td><td>Phantom</td></tr><tr><td><strong>Veiled Passage</strong></td><td>The Phantom’s Level 10 feature. Whenever you successfully Hide using Vanishing Step, become Invisible until the earliest of the start of your next turn, making an attack, forcing a saving throw, or dealing damage. Invisible does not by itself make you Hidden.</td><td>Phantom</td></tr></tbody></table></div></section>
+  <section class="content-section" id="clarifications"><h2>Rules &amp; Clarifications</h2><details class="feature"><summary>[Topic or interaction]</summary><div class="feature-body"><p>[Precise clarification and relevant examples.]</p></div></details></section>
+  <section class="content-section" id="howToPlay">
+    <h2>How to Play Assassin</h2>
+    <h3>1. Your Role and Gameplay Loop</h3>
+    <h4>Your Role as an Assassin</h4>
+    <p>The Assassin is a precision melee striker who eliminates or weakens important enemies through concentrated melee damage. Rather than relying on simply making as many attacks as possible, you create an opening, land a Sneak Attack, build Rune Marks on a priority target, and decide when to convert those Marks into burst damage or an Execution.</p>
+    <p>Your effectiveness comes from choosing the right target, understanding when to commit your Bonus Action, and knowing when to reposition rather than remain in danger. You are especially effective when you can isolate a target, coordinate with allies, or exploit an enemy already engaged by your party.</p>
+    <p>Your primary objectives are to:</p>
+    <ul>
+      <li>Identify a valuable target whose removal or disruption will help your party.</li>
+      <li>Create a Sneak Attack opportunity and establish Rune Marks.</li>
+      <li>Build and protect your opening through Assassination Sequence and other features.</li>
+      <li>Choose when to convert Rune Marks into Rune Burst damage or an Execution.</li>
+      <li>Reposition or pursue your target to avoid retaliation and maintain pressure.</li>
+    </ul>
+    <p>An Assassin should make each successful opening count. Your objective is to finish or disable a priority target before it can recover.</p>
+    <h4>Your Core Gameplay Loop</h4>
+    <ol>
+      <li><strong>Identify your target.</strong> Choose a creature whose removal or disruption will help your party most.</li>
+      <li><strong>Create a Sneak Attack opportunity.</strong> Gain Advantage on your attack roll, or attack a creature that has an eligible ally or another enemy within 5 feet of it.</li>
+      <li><strong>Carve Rune Marks.</strong> Land a qualifying melee hit that deals Sneak Attack damage. Rune Carving places Marks after the hit resolves, following the class's two-hit timing rule when applicable.</li>
+      <li><strong>Build and protect your opening.</strong> Use Assassination Sequence and later Rune Mastery or Perfect Marking to prepare additional Marks when their requirements are met.</li>
+      <li><strong>Choose your payoff.</strong> Use Rune Burst for direct damage, or choose an available Execution when its requirements are satisfied.</li>
+      <li><strong>Reposition or pursue.</strong> Use Shadow Step, Ghostwalk, or specialization features to avoid retaliation, maintain pressure, or follow a fleeing target.</li>
+    </ol>
+    <table class="class-overview-table"><tbody>
+      <tr><th>Your Job</th><td>Concentrate damage and pressure on priority enemies.</td></tr>
+      <tr><th>Your Resource</th><td>Rune Marks are placed on creatures and spent to fuel Rune Burst and Executions.</td></tr>
+      <tr><th>Your Position</th><td>Get into melee range when you have an opening, but preserve a route to escape or reposition.</td></tr>
+          </tbody></table>
+    <p>Do not treat every enemy as an equal priority. Concentrating your Marks on the right target is usually more useful than spreading your attacks without a plan.</p>
+
+    <h3>2. Rune Marks and Your Attack Sequence</h3>
+    <p>Rune Marks are the foundation of the Assassin's damage engine. They are attached to individual creatures, not held as a general pool that you can freely transfer between targets.</p>
+    <h4>Establishing Sneak Attack</h4>
+    <p>You can deal Sneak Attack damage once on each of your own turns when you hit with an eligible melee weapon attack and meet at least one of these conditions:</p>
+    <ul>
+      <li>You have Advantage on the attack roll.</li>
+      <li>An ally or another enemy of your target is within 5 feet of that target and is not Incapacitated.</li>
+    </ul>
+    <p>The nearby creature does not need to be within your melee reach. This means you can benefit from an ally engaging your target even if that ally is attacking from a different position.</p>
+    <h4>Carving Your Marks</h4>
+    <p>After a qualifying melee hit actually deals Sneak Attack damage, Rune Carving places a Rune Mark.</p>
+    <ul>
+      <li>Rune Carving normally places 1 Rune Mark.</li>
+      <li>The Class Browser specifies that when you are able to attack and hit twice, the Rune Mark is placed after the second hit resolves.</li>
+      <li>Marks created by a hit cannot be consumed by that same hit.</li>
+      <li>A creature can hold no more than 3 of your Rune Marks.</li>
+      <li>If a feature would place Marks beyond that capacity, only enough Marks to reach 3 are placed; the excess is lost.</li>
+    </ul>
+    <p>At Level 1, you can maintain Marks on one creature. Rune Mastery increases this to two creatures at Level 9, and Apex Rune Execution increases it to three at Level 17.</p>
+    <h4>Using Assassination Sequence</h4>
+    <p>At Level 5, Assassination Sequence gives you an additional eligible melee attack immediately after a melee weapon hit that actually deals Sneak Attack damage.</p>
+    <ul>
+      <li>It requires no Action or Bonus Action.</li>
+      <li>Its follow-up cannot deal Sneak Attack damage.</li>
+      <li>It cannot trigger another Assassination Sequence.</li>
+    </ul>
+    <p>This gives you another opportunity to hit your target during the same turn. At Level 9, Rune Mastery rewards a successful two-hit sequence against the same creature by placing an additional Rune Mark after the follow-up resolves. At Level 17, Perfect Marking improves that additional placement to 2 Marks instead of 1.</p>
+    <p><strong>Practical advice:</strong> prioritize landing the Sneak Attack hit first. Assassination Sequence is a follow-up to that success, not a separate attack sequence you can initiate on its own.</p>
+
+    <h3>3. Rune Burst and Executions</h3>
+    <p>Once a creature has Rune Marks, you can convert them into additional damage. Your main decision is whether to use an ordinary Rune Burst or an available Execution.</p>
+    <h4>Rune Burst</h4>
+    <p>After hitting a creature bearing your Rune Marks, you can use your Bonus Action to consume 1, 2, or 3 Marks. Add the same number of Rune Dice to that weapon attack.</p>
+    <p>For example, if your Rune Die is a d6:</p>
+    <table class="class-overview-table"><thead><tr><th>Marks Consumed</th><th>Additional Damage</th></tr></thead><tbody>
+      <tr><td>1</td><td>1d6</td></tr><tr><td>2</td><td>2d6</td></tr><tr><td>3</td><td>3d6</td></tr>
+    </tbody></table>
+    <p>Rune Dice added directly to the attack are doubled on a critical hit. Secondary status effects from Executions are not doubled.</p>
+    <p>Remember that Rune Burst uses your Bonus Action. Consider whether you need that Bonus Action for another feature before committing to it.</p>
+    <h4>Greater and Apex Executions</h4>
+    <p>At Level 11, Greater Rune Execution gives you special options when consuming all 3 Rune Marks on a melee hit.</p>
+    <table class="class-overview-table"><thead><tr><th>Execution</th><th>Effect</th></tr></thead><tbody>
+      <tr><th>Rupture</th><td>Adds 4 Rune Dice.</td></tr>
+      <tr><th>Crippling</th><td>Adds 3 Rune Dice and can reduce the target's Speed to 0 and prevent Reactions on a failed Constitution save.</td></tr>
+      <tr><th>Aether Severance</th><td>Adds 2 Rune Dice and can prevent spellcasting on a failed Constitution save.</td></tr>
+    </tbody></table>
+    <p>At Level 17, Apex Rune Execution adds more powerful options:</p>
+    <table class="class-overview-table"><thead><tr><th>Execution</th><th>Effect</th></tr></thead><tbody>
+      <tr><th>Oblivion</th><td>Adds 6 Rune Dice when consuming all 3 Marks.</td></tr>
+      <tr><th>Binding Execution</th><td>Adds 5 Rune Dice when the target has fewer than 3 Marks; can restrict movement, Reactions, invisibility, teleportation, and Aetheric displacement on a failed Constitution save.</td></tr>
+      <tr><th>Null Aether</th><td>Adds 4 Rune Dice when the target has fewer than 3 Marks; can limit the target to no more than 1 attack until the start of your next turn on a failed Constitution save.</td></tr>
+    </tbody></table>
+    <p>These choices give you different ways to handle a dangerous opponent. Use direct damage when removing the target is your priority. Choose a control effect when restricting the enemy's next turn would benefit your party more.</p>
+    <p><strong>Important:</strong> Executions have their own Rune Mark and saving throw requirements. Check the specific Execution before choosing it; do not assume that every option works with every number of Marks.</p>
+
+    <h3>4. Positioning, Concealment, and Aerial Combat</h3>
+    <p>An Assassin is dangerous when positioned correctly, but entering melee range without considering how you will leave can expose you to unnecessary attacks.</p>
+    <h4>Shadow Step Is Part of Your Attack Rhythm</h4>
+    <p>At Level 1, Shadow Step lets you move up to 10 feet after landing a qualifying Sneak Attack without provoking Opportunity Attacks from the creature you struck. This is ordinary movement, not teleportation, and you must have at least 10 feet of movement remaining.</p>
+    <ul>
+      <li><strong>Level 7 — Improved Shadow Step:</strong> its base distance increases to 20 feet, and Tactical Disengagement protects the movement from Opportunity Attacks by any creature whose reach you leave during that movement.</li>
+      <li><strong>Level 13 — Ghostwalk:</strong> Shadow Step reaches 30 feet and can be used as a short teleport to a visible, legal, unoccupied space within range. It cannot cross barriers that prevent teleportation or Aetheric movement.</li>
+    </ul>
+    <p>Use Shadow Step to create distance, reach a better angle, or move toward cover. It is not simply a bonus movement option to spend automatically every turn.</p>
+    <h4>Use Concealment and Awareness</h4>
+    <ul>
+      <li><strong>Predator's Senses (Level 2):</strong> helps detect nearby Invisible creatures and find Hidden creatures, tracks, ambushes, and deliberate concealment.</li>
+      <li><strong>Blinding Feint (Level 2):</strong> can prevent one eligible creature from seeing you until the start of your next turn. It does not apply the Blinded condition.</li>
+      <li><strong>Phantom features:</strong> improve your ability to Hide and become Invisible through Vanishing Step and Veiled Passage.</li>
+      <li><strong>Unseen Predator (Level 18):</strong> improves your Aether Trace against ordinary targets, helps you operate while lightly obscured, and rewards beginning your turn Hidden or Invisible.</li>
+    </ul>
+    <p>Remember the distinction: being Invisible does not automatically make you Hidden. You still need to satisfy the requirements for hiding.</p>
+    <h4>Aerial Combat</h4>
+    <p>When combat takes place in the air, think about your approach and escape route before committing to a melee attack.</p>
+    <ul>
+      <li>Use your flight and positioning to approach a priority target without unnecessarily exposing yourself to several enemies.</li>
+      <li>Consider your altitude and the position of nearby allies before committing to melee range.</li>
+      <li>After a successful attack, use Shadow Step or an applicable specialization feature to improve your position when its requirements allow.</li>
+      <li>Do not assume Shadow Step or Ghostwalk can bypass a barrier that prevents teleportation or Aetheric movement.</li>
+      <li>When pursuing an airborne enemy, distinguish between ordinary movement, teleportation, and a feature that specifically permits pursuit. They are not interchangeable.</li>
+    </ul>
+    <p>Your goal is to maintain a useful attack position without sacrificing your ability to survive the enemy's response.</p>
+
+    <h3>5. Higher-Level Features and Specializations</h3>
+    <p>The Assassin's combat loop becomes more flexible as its features improve. You gain more ways to prepare Rune Marks, improve your movement, and punish enemies that attempt to escape.</p>
+    <h4>Important Level Milestones</h4>
+    <table class="class-overview-table"><thead><tr><th>Level</th><th>What Changes in Your Play</th></tr></thead><tbody>
+      <tr><th>1</th><td>Establish the core loop: Sneak Attack, Rune Carving, Rune Burst, and Shadow Step.</td></tr>
+      <tr><th>2</th><td>Gain tools for detecting concealed threats and disrupting an eligible creature with Blinding Feint.</td></tr>
+      <tr><th>5</th><td>Assassination Sequence gives you a follow-up melee attack after a qualifying Sneak Attack hit.</td></tr>
+      <tr><th>7</th><td>Shadow Step becomes longer, and Tactical Disengagement improves your ability to leave threatened spaces.</td></tr>
+      <tr><th>9</th><td>Rune Mastery lets you maintain Marks on two creatures and rewards a successful two-hit sequence against one target.</td></tr>
+      <tr><th>11</th><td>Greater Rune Executions let you choose between stronger damage and short-lived control effects.</td></tr>
+      <tr><th>13</th><td>Ghostwalk makes Shadow Step a short teleport when used that way.</td></tr>
+      <tr><th>15</th><td>Relentless Execution helps you transition pressure to another enemy after defeating a marked target; Defensive Reflexes improves your survivability.</td></tr>
+      <tr><th>17</th><td>Apex Executions, three marked targets, and Perfect Marking substantially improve your Rune Mark options.</td></tr>
+      <tr><th>18</th><td>Unseen Predator and Exposed Weakness strengthen your ability to exploit openings and operate against concealed enemies.</td></tr>
+      <tr><th>20</th><td>Perfect Assassin can prepare Marks at Initiative, improve initial Rune Carving, and transition between targets after an Execution.</td></tr>
+    </tbody></table>
+    <h4>Choose Your Specialization's Approach</h4>
+    <div class="spec-grid">
+      <article class="spec-card"><h4>EXECUTIONER — Finish the Target</h4>
+        <p>The Executioner focuses on converting Rune Marks into devastating finishing attacks.</p>
+        <ul><li>Deep Carving improves a full three-Mark Rune Burst.</li><li>Execution Window and Death Sentence improve critical-hit opportunities.</li><li>Lingering Ruin can place a Mark again after a full execution if the target survives.</li></ul>
+        <p><strong>Playstyle:</strong> prepare the Marks, wait for the right opening, and commit to a powerful finishing attack.</p>
+      </article>
+      <article class="spec-card"><h4>PHANTOM — Control Your Position</h4>
+        <p>The Phantom specializes in concealment, evasion, and repositioning.</p>
+        <ul><li>Vanishing Step improves Shadow Step and lets you Hide as part of it when eligible.</li><li>Fleeting Shadow lets you use Shadow Step around Assassination Sequence.</li><li>Veiled Passage and Perfect Vanishing improve access to Invisibility.</li></ul>
+        <p><strong>Playstyle:</strong> strike from advantageous positions, disappear when possible, and make it difficult for enemies to retaliate effectively.</p>
+      </article>
+      <article class="spec-card"><h4>NIGHTSTALKER — Pursue the Priority Target</h4>
+        <p>The Nightstalker identifies a quarry and makes escape increasingly difficult.</p>
+        <ul><li>Hunter's Rune establishes your Marked Quarry and grants Hunter's Pressure.</li><li>Relentless Quarry lets you react to the quarry's movement.</li><li>True Quarry improves tracking and adds Suppressing Strike.</li><li>No Escape gives you a choice between Relentless Pursuit and Ghost Pursuit.</li></ul>
+        <p><strong>Playstyle:</strong> choose a priority enemy, maintain pressure, restrict its options, and follow it when it tries to escape.</p>
+      </article>
+    </div>
+    <h4>Choosing Your Specialization in Combat</h4>
+    <ul>
+      <li>Choose <strong>Executioner</strong> if you want to maximize the payoff from prepared Rune Marks.</li>
+      <li>Choose <strong>Phantom</strong> if you prefer concealment, evasive movement, and controlling where engagements happen.</li>
+      <li>Choose <strong>Nightstalker</strong> if you want to focus on one important enemy and keep it from escaping your pressure.</li>
+    </ul>
+    <p>Your specialization should influence how you approach an encounter, but it does not replace the core Assassin loop.</p>
+
+    <h3>6. Combat Examples and Common Mistakes</h3>
+    <h4>Example A — Establishing Your First Rune Marks</h4>
+    <p>You are fighting an enemy that is already engaged by one of your allies.</p>
+    <ol>
+      <li>Move into a legal melee position.</li>
+      <li>Attack the enemy. Your ally is within 5 feet of it and is not Incapacitated, so you qualify for Sneak Attack if the attack hits.</li>
+      <li>Add your Sneak Attack damage.</li>
+      <li>Resolve Rune Carving and place your Rune Mark at the appropriate point in the attack sequence.</li>
+      <li>If you have Assassination Sequence, make its additional eligible melee attack after the Sneak Attack hit.</li>
+      <li>Consider whether to use your Bonus Action for Rune Burst if the target already had Marks that can be consumed.</li>
+    </ol>
+    <p>The important lesson is that a successful Sneak Attack establishes your Rune Mark engine. You do not need to begin every encounter with a full three-Mark Burst.</p>
+    <h4>Example B — Building Toward a Three-Mark Execution</h4>
+    <p>You are a Level 17 Assassin with a target that can survive another exchange.</p>
+    <ol>
+      <li>Make a qualifying Sneak Attack hit.</li>
+      <li>Resolve Assassination Sequence if it triggers.</li>
+      <li>Apply Rune Carving and Perfect Marking according to their timing and the target's Rune Mark capacity.</li>
+      <li>If the target reaches three Rune Marks, prepare to use a Greater or Apex Execution on a later eligible hit.</li>
+      <li>Choose the Execution that best suits the situation: Oblivion for concentrated damage, Binding Execution for movement and escape restrictions, or Null Aether to limit the target's attacks.</li>
+    </ol>
+    <p>Do not try to consume Marks created by the same hit that placed them. Your prepared Marks are for a later hit.</p>
+    <h4>Example C — An Enemy Tries to Escape</h4>
+    <p>You are a Level 14 Nightstalker and your Marked Quarry attempts to move or teleport away while within 60 feet.</p>
+    <ol>
+      <li>Check whether the quarry's movement triggers No Escape.</li>
+      <li>Use your Reaction and choose Relentless Pursuit or Ghost Pursuit.</li>
+      <li>Relentless Pursuit moves you up to half your Speed toward the quarry.</li>
+      <li>Ghost Pursuit teleports you to an unoccupied space within 5 feet of it, provided you can perceive or determine its occupied space and the other restrictions are satisfied.</li>
+      <li>If you end within melee reach, you may make the feature's additional melee weapon attack.</li>
+    </ol>
+    <p>That additional attack cannot deal Sneak Attack, trigger Assassination Sequence, or place Rune Marks through Rune Carving. It also cannot trigger No Escape again.</p>
+    <h4>Common Assassin Mistakes</h4>
+    <ol>
+      <li><strong>Treating Rune Marks as a freely transferable resource.</strong> Marks belong to the creatures on which you placed them.</li>
+      <li><strong>Trying to Burst Marks on the same hit that created them.</strong> Newly created Marks cannot be consumed by that hit.</li>
+      <li><strong>Forgetting the Bonus Action cost of Rune Burst.</strong> Plan your Bonus Action before committing to the turn.</li>
+      <li><strong>Assuming Assassination Sequence can deal Sneak Attack.</strong> Its follow-up attack cannot deal Sneak Attack or trigger another Sequence.</li>
+      <li><strong>Assuming every melee hit places a Rune Mark.</strong> Rune Carving requires a qualifying melee hit that actually deals Sneak Attack, unless another feature says otherwise.</li>
+      <li><strong>Treating Invisibility as automatically Hidden.</strong> You must still meet the normal requirements to Hide.</li>
+      <li><strong>Using Shadow Step as though it were always teleportation.</strong> It is ordinary movement until Ghostwalk allows the teleport option.</li>
+      <li><strong>Spending every Reaction immediately.</strong> Higher-level features such as Defensive Reflexes, Relentless Quarry, and No Escape can compete for your Reaction.</li>
+      <li><strong>Pursuing an enemy without considering the restrictions.</strong> Check range, perception, legal spaces, and anti-teleport effects before using a pursuit feature.</li>
+    </ol>
+  </section>
+</div>

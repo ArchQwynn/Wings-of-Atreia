@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <title>Wings of Atreia VTT — Prototype</title>
-  <link rel="stylesheet" href="style.css?v=20261109-peerjs-mainline-1">
+  <link rel="stylesheet" href="style.css?v=20261222-consolidated-1">
+<style>.multiplayer-panel{border:1px solid var(--line,#354150);border-radius:10px;padding:12px;margin:12px 0}.multiplayer-panel input{width:100%;max-width:100%}.multiplayer-join-queue{display:grid;gap:8px;margin:10px 0}.multiplayer-request{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line,#354150);border-radius:8px}.multiplayer-request span{flex:1 1 100%}.multiplayer-panel [hidden]{display:none!important}#multiplayer-status[data-state="good"]{color:#248b54}#multiplayer-status[data-state="error"]{color:#b44}</style>
 </head>
 <body>
   <div id="object-context-menu" class="object-context-menu" role="menu" hidden>
@@ -42,7 +43,7 @@
             <input type="text" data-token-players placeholder="e.g. Player 1, Player 2" maxlength="1000" aria-label="Specific player names">
           </label>
           <div class="context-menu-row"><span>Altitude</span><strong data-token-altitude>— ft</strong></div>
-          <label class="context-menu-label player-altitude-control">Height above terrain
+          <label class="context-menu-label">Height above terrain
             <input type="range" min="0" max="120" step="5" value="0" data-token-altitude-slider aria-label="Token altitude in 5-foot increments">
           </label>
           <label class="context-menu-label">Size
@@ -80,19 +81,23 @@
       <button type="button" class="context-submenu-trigger" data-submenu-trigger="status">Status <span>›</span></button>
       <div class="context-submenu-panel" data-submenu-panel="status">
         <div class="context-menu-heading">PLAYER SCREEN INFORMATION</div>
+        <small class="context-status-note">These display options apply when the token is Unassigned. All Players and Specific Player tokens show their full information to everyone.</small>
         <label class="context-menu-label"><span><input type="checkbox" data-player-info="name" checked> Show token name</span></label>
+        <label class="context-menu-label"><span><input type="checkbox" data-player-info="appearance" checked> Show image / appearance</span></label>
+        <label class="context-menu-label"><span><input type="checkbox" data-player-info="description" checked> Show description</span></label>
         <label class="context-menu-label"><span><input type="checkbox" data-player-info="hp"> Show HP / Temp HP</span></label>
         <label class="context-menu-label"><span><input type="checkbox" data-player-info="ac"> Show Armor Class</span></label>
         <label class="context-menu-label"><span><input type="checkbox" data-player-info="conditions"> Show Conditions</span></label>
         <label class="context-menu-label"><span><input type="checkbox" data-player-info="classResource"> Show Class Resources</span></label>
         <label class="context-menu-label"><span><input type="checkbox" data-player-info="altitude"> Show Altitude</span></label>
+        <label class="context-menu-label"><span><input type="checkbox" data-player-info="size"> Show Size</span></label>
         <div class="context-menu-heading">TOKEN STATUS · GM EDITING</div>
         <label class="context-menu-label">HP (current)<input type="number" min="0" max="9999" step="1" data-token-hp-current></label>
         <label class="context-menu-label">HP (maximum)<input type="number" min="0" max="9999" step="1" data-token-hp-maximum></label>
         <label class="context-menu-label">Temporary HP<input type="number" min="0" max="9999" step="1" data-token-temp-hp></label>
         <label class="context-menu-label">Armor Class (AC)<input type="number" min="0" max="999" step="1" data-token-ac></label>
         <label class="context-menu-label">Life Status<select data-token-life-status><option>Alive</option><option>Unconscious</option><option>Dead</option></select></label>
-        <small class="context-status-note">The GM edits these values. Players can view them only on tokens assigned to them; unassigned-token values remain GM-only.</small>
+        <small class="context-status-note">The GM edits these values. Display options apply only to Unassigned tokens; All Players and Specific Player tokens share full information.</small>
       </div>
     </div>
     <div class="context-menu-divider"></div>
@@ -157,7 +162,13 @@
     </section>
 
     <aside class="panel">
-      <section>
+      <section class="multiplayer-panel" id="multiplayer-panel">
+<div class="eyebrow">REMOTE MULTIPLAYER</div><p class="note" id="multiplayer-status" role="status">Multiplayer is inactive. The local VTT works normally.</p>
+<div id="multiplayer-host"><button type="button" id="multiplayer-start-host">Start Multiplayer Session</button>
+<label for="multiplayer-invite">Player invitation link</label><input id="multiplayer-invite" type="text" readonly placeholder="Start a session to generate an invitation">
+<button type="button" id="multiplayer-copy-invite">Copy Invitation Link</button><div id="multiplayer-join-queue" class="multiplayer-join-queue">No pending join requests.</div><div class="eyebrow" style="margin-top:12px">MOVEMENT REQUESTS</div><div id="multiplayer-movement-queue" class="multiplayer-join-queue">No pending movement requests.</div><button type="button" id="multiplayer-end-session" hidden>End Multiplayer Session</button></div>
+<div id="multiplayer-join" hidden></div></section>
+<section>
         <div class="eyebrow">LOCAL PLAYER / GM PREVIEW</div>
         <label class="identity-label">View as
           <select id="session-role">
@@ -169,22 +180,6 @@
           <input id="session-player-name" type="text" value="Clark" placeholder="Enter player name">
         </label>
         <p class="note" id="permission-status">GM view: all tokens and controls available.</p>
-      </section>
-
-      <section class="multiplayer-panel" id="multiplayer-panel">
-        <div class="eyebrow">REMOTE MULTIPLAYER</div>
-        <p class="note" id="multiplayer-status" role="status">Multiplayer is inactive. The local VTT works normally.</p>
-        <div id="multiplayer-host">
-          <button type="button" id="multiplayer-start-host">Start Multiplayer Session</button>
-          <label for="multiplayer-invite">Player invitation link</label>
-          <input id="multiplayer-invite" type="text" readonly placeholder="Start a session to generate an invitation">
-          <button type="button" id="multiplayer-copy-invite">Copy Invitation Link</button>
-          <div id="multiplayer-join-queue" class="multiplayer-join-queue">No pending join requests.</div>
-          <div class="eyebrow" style="margin-top:12px">MOVEMENT REQUESTS</div>
-          <div id="multiplayer-movement-queue" class="multiplayer-join-queue">No pending movement requests.</div>
-          <button type="button" id="multiplayer-end-session" hidden>End Multiplayer Session</button>
-        </div>
-        <div id="multiplayer-join" hidden></div>
       </section>
 
       <section>
@@ -318,6 +313,7 @@
         <div class="eyebrow">PROPS & ASSETS · GM</div>
         <div class="token-editor asset-editor">
           <label>Asset name<input id="asset-name" type="text" value="Prop" maxlength="120" placeholder="Crate, tree, statue..."></label>
+          <label>Description<textarea id="asset-description" rows="2" maxlength="1000" placeholder="Optional description for players..."></textarea></label>
           <label class="token-image-label">Asset image (PNG, WebP, or JPG)
             <input id="asset-image-file" type="file" accept="image/png,image/webp,image/jpeg,.png,.webp,.jpg,.jpeg" aria-label="Upload prop or asset image">
           </label>
@@ -344,7 +340,17 @@
             <div class="image-framing-row"><span>Vertical <strong data-image-value="y">0.00</strong></span><div class="image-arrow-pair"><button type="button" data-image-adjust-object="asset" data-image-adjust-axis="y" data-image-adjust-delta="-0.02" aria-label="Move image up" title="Move up" disabled>↑</button><button type="button" data-image-adjust-object="asset" data-image-adjust-axis="y" data-image-adjust-delta="0.02" aria-label="Move image down" title="Move down" disabled>↓</button></div></div>
           </div>
           <div class="editor-row"><label>Display style<select id="asset-display-style"><option value="standee" selected>Standee · upright</option><option value="flat">Flat 2D · ground overlay</option></select></label><label>Image sizing<select id="asset-size-mode"><option value="grid" selected>Follow grid footprint</option><option value="pixel">Fixed pixel size</option></select></label><label>Image width (px)<input id="asset-image-width-px" type="number" min="16" max="1200" step="8" value="180"></label><label>Image height (px)<input id="asset-image-height-px" type="number" min="16" max="1200" step="8" value="180"></label><label>Height (px)<input id="asset-height-px" type="number" min="16" max="2000" step="8" value="240"></label></div>
-          <div class="editor-row"><label>Visibility<select id="asset-visibility"><option value="players" selected>Visible to Players</option><option value="gm">GM Only</option></select></label></div>
+          <div class="editor-row"><label>Assignment<select id="asset-visibility"><option value="all">All Players</option><option value="unassigned">Unassigned</option><option value="gm">GM Only</option><option value="specific">Specific Player(s)</option></select></label></div>
+          <input id="asset-players" type="text" placeholder="Player name(s), comma separated" hidden>
+          <div class="eyebrow">PLAYER SCREEN INFORMATION</div>
+          <p class="note">These individual display options apply when Assignment is Unassigned. All Players and Specific Player objects show their full information to everyone.</p>
+          <div class="player-info-settings">
+            <label><input type="checkbox" data-asset-player-info="name" checked> Show name</label>
+            <label><input type="checkbox" data-asset-player-info="appearance" checked> Show image / appearance</label>
+            <label><input type="checkbox" data-asset-player-info="description" checked> Show description</label>
+            <label><input type="checkbox" data-asset-player-info="size"> Show footprint size</label>
+            <label><input type="checkbox" data-asset-player-info="altitude"> Show altitude</label>
+          </div>
           <p class="note">Width and Depth set the ground footprint. Height (px) sets the artwork height independently and scales with map zoom. Existing assets retain their previous height until you change this value.</p>
           <div class="editor-row"><label>Width (squares)<select id="asset-width"><option value="1">1 square</option><option value="2" selected>2 squares</option><option value="3">3 squares</option><option value="4">4 squares</option><option value="6">6 squares</option><option value="8">8 squares</option><option value="12">12 squares</option></select></label><label>Depth (squares)<select id="asset-depth"><option value="1">1 square</option><option value="2" selected>2 squares</option><option value="3">3 squares</option><option value="4">4 squares</option><option value="6">6 squares</option><option value="8">8 squares</option><option value="12">12 squares</option></select></label></div>
           <div class="editor-row"><label>Rotation<select id="asset-rotation"><option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="135">135°</option><option value="180">180°</option><option value="225">225°</option><option value="270">270°</option><option value="315">315°</option></select></label><label>Height above terrain<select id="asset-altitude"><option value="0">0 ft</option><option value="5">5 ft</option><option value="10">10 ft</option><option value="15">15 ft</option><option value="20">20 ft</option><option value="30">30 ft</option><option value="40">40 ft</option><option value="60">60 ft</option><option value="90">90 ft</option><option value="120">120 ft</option></select></label></div>
@@ -362,6 +368,7 @@
         <div class="eyebrow">TOKEN MANAGEMENT</div>
         <div class="token-editor">
           <input id="token-name" type="text" placeholder="Token name">
+          <label>Description<textarea id="token-description" rows="2" maxlength="1000" placeholder="Optional description for players..."></textarea></label>
           <div class="editor-row">
             <input id="token-glyph" type="text" maxlength="2" placeholder="Glyph fallback">
             <input id="token-color" type="color" value="#65d6a1" aria-label="Token color">
@@ -579,8 +586,8 @@
   <script src="multiplayer/protocol.js?v=20261109-live-scene-sync-1"></script>
   <script src="multiplayer/authority.js?v=20261109-live-scene-sync-1"></script>
   <script src="multiplayer/lifecycle.js?v=20261109-live-scene-sync-1"></script>
-  <script src="multiplayer/vtt-adapter.js?v=20261109-movement-arrows-1"></script>
-  <script src="app.js?v=20261109-peerjs-mainline-1"></script>
+  <script src="multiplayer/vtt-adapter.js?v=20261221-movement-sync-1"></script>
+  <script src="app.js?v=20261222-consolidated-1"></script>
   <script src="multi-scenes.js?v=20261108-storage-usage-1"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
