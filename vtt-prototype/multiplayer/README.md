@@ -1,6 +1,6 @@
 # Wings of Atreia VTT — PeerJS Integration
 
-This directory is an isolated integration workspace on `feature/vtt-peerjs-integration`. The branch now carries the current VTT entry files from `main`, plus an opt-in remote multiplayer layer. Nothing has been merged into or deployed from `main`.
+This directory contains the opt-in remote multiplayer adapter for the VTT on the authoritative `main` branch. The foundation notes below describe the original integration milestones.
 
 ## Current integration milestone
 
@@ -12,6 +12,14 @@ This directory is an isolated integration workspace on `feature/vtt-peerjs-integ
 - Player camera state remains local when the initial scene is applied.
 - The adapter is opt-in. Normal VTT use does not create a PeerJS connection.
 - The existing same-device BroadcastChannel Player Screen remains available.
+
+## Connection and retry behavior
+
+- Starting a GM session or establishing a player's signaling/data connection has a 30-second deadline.
+- Once a join request reaches the GM, the player waits for manual approval without a connection deadline. They can cancel the request and retry with the same invitation and character name.
+- After approval, the initial scene must arrive within 45 seconds.
+- A timeout, rejected request, transport error, or disconnected session releases the old peer and displays a retryable message on the Player Screen. Retry creates a fresh connection; a new GM session still requires its new invitation.
+- Local Player Screen mode does not require a remote invitation. These safeguards do not provide TURN relays or guarantee a connection across all networks.
 
 ## Current limitations
 

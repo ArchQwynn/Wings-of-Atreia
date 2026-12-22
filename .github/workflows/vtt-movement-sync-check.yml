@@ -15,6 +15,8 @@ jobs:
       - run: |
           node --check vtt-prototype/app.js
           node --check vtt-prototype/multiplayer/vtt-adapter.js
+      - name: Run multiplayer foundation and retry tests
+        run: node --test vtt-prototype/multiplayer/tests/*.test.js
       - name: Verify movement approval ordering and authoritative coordinate restoration
         run: |
           node <<'JS'
