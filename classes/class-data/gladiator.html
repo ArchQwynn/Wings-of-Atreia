@@ -1,0 +1,590 @@
+<div id="classData" data-class="Gladiator" data-spellcaster="false">
+<p class="class-quote"><em>“Nothing can stand in my way!”</em></p>
+<p class="class-tagline">The premier sustained melee damage class, built around deliberate attack sequences, Momentum, Chain Links, and Finishers.</p>
+  <p id="classDescription" class="hero-description"></p>
+  <section id="overview">
+  <p>The <strong>Gladiator</strong> is the premier sustained melee damage class. It wins through sequences rather than single isolated attacks: open a Chain, spend Momentum on Links that alter the battlefield, then cash the sequence out with a Finisher. Polearms provide the highest sustained weapon output, while weapon discipline and specialization determine whether the Gladiator emphasizes execution, cleaving pressure, or relentless pursuit.</p>
+  <h3>Class Identity</h3>
+  <p>Gladiators are Daevas who turn martial mastery into relentless battlefield pressure. They are not defined by a single weapon or one decisive blow, but by the ability to seize momentum, force an opening, and keep an enemy under pressure until the fight breaks in their favor. In Wings of Atreia, this identity is expressed through Momentum and Chain Attacks: the Gladiator becomes more dangerous when attacks, movement, and finishers are linked into a deliberate sequence.</p>
+  <h3>Tradition &amp; Outlook</h3>
+  <p>The Gladiator tradition descends from the broad warrior disciplines of Atreia and is associated with soldiers, arena fighters, legion veterans, weapon masters, and Daevas who believe that skill must survive contact with a real battlefield. Gladiators commonly value courage, physical discipline, adaptability, and decisive action. Some fight for glory or personal mastery; others see themselves as the hard edge of a legion, the Daeva who advances when everyone else needs the line to move.</p>
+  <h3>Appearance &amp; Adventuring</h3>
+  <p>Gladiators usually present themselves as practical combatants: heavy armor, battle-worn weapons, and equipment chosen for reach, leverage, or sustained close combat. Polearms and other approved Gladiator weapons may suggest very different fighting schools, but the class is recognized by an aggressive, forward-driving presence. A Gladiator adventures to test mastery, protect comrades through offensive pressure, earn renown, serve a military cause, or become strong enough to face the threats of the Abyss and Balaurea directly.</p>
+  </section>
+  <section class="class-overview-panel" id="overview" aria-label="Gladiator class overview">
+    <h2>CLASS OVERVIEW</h2>
+    <table class="class-overview-table"><tbody id="classOverviewPanel">
+      <tr><th>Armor</th><td>Chain Armor, Plate Armor</td></tr>
+      <tr><th>Weapons</th><td>Shortswords, Longswords, Polearms, Spears</td></tr>
+      <tr><th>Implements</th><td>None</td></tr>
+      <tr><th>Hit Die</th><td>d12</td></tr>
+	  <tr><th>Hit Points at Level 1</th><td>12 + CON modifier</td></tr>
+	  <tr><th>Hit Points at Higher Levels</th><td>Roll d12 or use fixed 7, add CON modifier for each Gladiator level after 1.</td></tr>
+      <tr><th>Class Save DC</th><td>8 + PB + STR modifier</td></tr>
+      <tr><th>Primary Ability</th><td>Strength</td></tr>
+      <tr><th>Saving Throws</th><td>Strength, Constitution</td></tr>
+      <tr><th>Skills</th><td>Choose 2 from 6: Acrobatics, Athletics, History, Intimidation, Perception, Survival</td></tr>
+      <tr><th>Class Resource</th><td>Momentum</td></tr>
+    </tbody></table>
+  </section>
+  <nav class="content-nav" aria-label="Class sections">
+    <a href="#progression">Progression</a><a href="#mechanics">Mechanics</a><a href="#ultimate">Ultimate</a><a href="#specializations">Specializations</a><a href="#glossary">Glossary</a><a href="#clarifications">Clarifications</a><a href="#howToPlay">How to Play</a>
+  </nav>
+  <section class="content-section" id="progression">
+    <h2>Class Progression</h2>
+    <p class="muted">A compact overview of all 20 levels.</p>
+<div class="table-wrap"><table class="progression-table"><thead><tr><th>Level</th><th>Proficiency</th><th>Flight Slots</th><th class="col-abilities">Max Momentum</th><th class="col-resource">Chain Die</th><th class="col-resource">Damage per Chain Link</th><th class="col-resource">Unique Abilities</th></tr></thead><tbody id="progressionRows">
+<tr><td>1</td><td>+2</td><td>2</td><td>3</td><td>d6</td><td>+1</td><td>Momentum, Chain Techniques, Aggressive Momentum, Crushing Finisher, Driving Strike, Sweeping Strike</td></tr>
+<tr><td>2</td><td>+2</td><td>2</td><td>3</td><td>d6</td><td>+1</td><td>Combat Discipline</td></tr>
+<tr><td>3</td><td>+2</td><td>3</td><td>3</td><td>d6</td><td>+1</td><td>Destroyer, Tempest, Warpath</td></tr>
+<tr><td>4</td><td>+2</td><td>3</td><td>3</td><td>d6</td><td>+1</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>5</td><td>+3</td><td>3</td><td>4</td><td>d8</td><td>+1</td><td>Extra Attack, Improved Momentum, Hamstring Strike</td></tr>
+<tr><td>6</td><td>+3</td><td>4</td><td>4</td><td>d8</td><td>+1</td><td>Specialization Decision / Advancement</td></tr>
+<tr><td>7</td><td>+3</td><td>4</td><td>4</td><td>d8</td><td>+2</td><td>Relentless Advance</td></tr>
+<tr><td>8</td><td>+3</td><td>4</td><td>4</td><td>d8</td><td>+2</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>9</td><td>+4</td><td>5</td><td>5</td><td>d8</td><td>+2</td><td>Momentum Mastery</td></tr>
+<tr><td>10</td><td>+4</td><td>5</td><td>5</td><td>d8</td><td>+2</td><td>Specialization Decision / Advancement, Heavenbreaker</td></tr>
+<tr><td>11</td><td>+4</td><td>5</td><td>5</td><td>d10</td><td>+2</td><td>Greater Chains, Staggering Strike, Devastating Finisher</td></tr>
+<tr><td>12</td><td>+4</td><td>5</td><td>5</td><td>d10</td><td>+2</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>13</td><td>+5</td><td>6</td><td>6</td><td>d10</td><td>+2</td><td>Unbroken Momentum</td></tr>
+<tr><td>14</td><td>+5</td><td>6</td><td>6</td><td>d10</td><td>+2</td><td>Final Specialization Decision / Advancement</td></tr>
+<tr><td>15</td><td>+5</td><td>6</td><td>6</td><td>d10</td><td>+3</td><td>Endless Assault</td></tr>
+<tr><td>16</td><td>+5</td><td>6</td><td>6</td><td>d10</td><td>+3</td><td>Feat / Ability Score Improvement</td></tr>
+<tr><td>17</td><td>+6</td><td>7</td><td>7</td><td>d12</td><td>+3</td><td>Titanic Finisher, Perfect Chain Sequence</td></tr>
+<tr><td>18</td><td>+6</td><td>7</td><td>7</td><td>d12</td><td>+3</td><td>Master of the Frontline, Second Reaction</td></tr>
+<tr><td>19</td><td>+6</td><td>7</td><td>7</td><td>d12</td><td>+3</td><td>Empyrean Boon</td></tr>
+<tr><td>20</td><td>+6</td><td>8</td><td>7</td><td>d12</td><td>+3</td><td>Perfect Gladiator</td></tr>
+</tbody></table></div>
+  </section>
+  <section class="content-section" id="mechanics">
+    <h2>Core Mechanics &amp; Resources</h2>
+    <details class="feature"><summary>Momentum</summary><div class="feature-body">
+      <p><strong>Generation:</strong> Your first melee hit on your own turn grants 1 Momentum. Once on each of your turns, Aggressive Momentum grants 1 additional Momentum when one of the three rules are met:</p>
+      <p><ul>
+  <li>A melee hit follows at least 15 ft of movement toward that target.</li>
+  <li>You scored a critical hit</li>
+  <li>You reduced a hostile creature to 0 HP.</li>
+      </ul></p>
+      <p><strong>Expenditure:</strong> Gained Momentum is used to spend specified Chain Links and Finishers.</p>
+      <p><strong>Recovery:</strong> Later features may refund or grant Momentum after a Link or Finisher resolves or at a stated timing. A refund is not a new Momentum-generation event unless the feature explicitly says otherwise.</p>
+    </div></details>
+    <details class="feature"><summary>Momentum and Chains and Chain Links</summary><div class="feature-body">
+    <p>Momentum represents the Gladiator forcing the battle forward. It exists only in genuine combat and resets to 0 when combat ends. Normal Momentum does not decay simply because you failed to spend it; later features care about maintaining an active Chain instead.</p>
+    <p><ul>
+    <li>A single attack cannot normally grant more than the Momentum allowed by the generation rules above.</li>
+    <li>A Chain begins when you declare a successful melee hit on your own turn to be an <strong>Opener</strong>. You can maintain only one Chain at a time. The Chain belongs to you, not to a particular enemy, so later Links may strike another legal target.</li>
+	<li>An active Chain remains in effect until the end of the Gladiator's next turn. If the Gladiator successfully hits at least one hostile creature with their own melee weapon attack during that turn, the Chain's duration refreshes until the end of the following turn. If the Gladiator fails to hit any hostile creature with their own melee weapon attack before the current duration expires, the Chain ends. A Chain also ends when the Gladiator uses a Finisher, voluntarily abandons it, or becomes unable to maintain it.</li>
+    <li>A Gladiator may apply a Chain Link to any successful melee weapon attack made on their own turn provided that the Gladiator can pay the Momentum cost and the specific Chain Link's requirements are satisfied.</li>
+    <li>A Finisher ends the Chain after it resolves.</li>
+    <li>Chain Dice added directly to the triggering weapon attack double on a critical hit. Independent secondary damage does not.</li>
+    <li>Chain Links occur when there is at least 1 link after the declared Opener is applied. This further strengthens the Finisher. The more links there are, the stronger the Finisher move is. Waiting for the right moment before cashing the links out with a Finisher rewards the Gladiator with additional damage modifiers after the Finisher move as shown in the Class Progression table under Damage per Chain Link column. Chain Links and damage modifiers of the Chain Links do not double on a critical hit.</li>
+	<li>When a Gladiator uses a Finisher, the Finisher gains an additional damage bonus based on the number of Chain Links accumulated before it. Each Chain Link contributes a bonus determined by the Gladiator's level: +1 damage per Chain Link at levels 1–6, +2 damage per Chain Link at levels 7–14, and +3 damage per Chain Link at levels 15–20. The Opener does not count as a Chain Link. Add the total bonus to the Finisher's Chain Dice damage.</li>
+    </ul></p>
+    </div></details>
+  <details class="feature"><summary>Universal Gladiator Chain Techniques</summary><div class="feature-body">
+  <p><strong>Driving Strike</strong>. Costs 1 Momentum. Requires a melee hit that can carry a Link. Add 1 Chain Die to the attack. If the target is no more than one size larger, push it 5 ft. Does not double on critical hit.</p>
+  <p><strong>Sweeping Strike</strong>. Costs 1 Momentum. Requires a melee hit and can only be done once per turn. You can choose another hostile within your reach and within 5 ft of the original target. It takes 1 Chain Die + STR modifier damage. Does not double on critical hit.</p>
+  <p><strong>Crushing Finisher</strong>. Costs 2 Momentum. Requires at least 1 prior Link. Add 2 Chain Die to the triggering attack. The Chain ends after resolution. This doubles on a critical hit.</p>
+  <p><strong>Hamstring Strike</strong>. Costs 1 Momentum. Level 5 ability. Requires at least 1 prior Link. Add 1 Chain Die and reduce the target's Speed by 10 ft until the start of your next turn. Does not double on a critical hit.</p>
+  <p><strong>Staggering Strike</strong>. Costs 2 Momentum. Level 11 ability. Requires at least 1 prior Link. Add 1 Chain Die. The target cannot take Reactions until the start of your next turn.</p>
+  <p><strong>Devastating Finisher</strong>. Costs 3 Momentum. Level 11 ability. Requires at least 2 prior Links. Add 3 Chain Die. The target makes a STR save against your Class Save DC. On a failure, the target falls prone. Creatures more than one size larger have Advantage on the Save. The Chain ends. This doubles on a critical hit.</p>
+  <p><strong>Titanic Finisher</strong>. Costs 4 Momentum. Level 17 ability. Requires at least 3 prior Links. Add 4 Chain Die. The target makes a STR save against your Class Save DC. On a failure, you can choose the target to become Prone and push 20 ft, Prone only, or push 30 ft and not prone. Creatures more than one size larger have Advantage. The Chain ends. This doubles on a critical hit.</p>
+  </div></details>
+  </section>
+  <section class="content-section" id="ultimate">
+    <h2>Ultimate Ability</h2>
+      <details class="feature"><summary><span class="feature-heading">Heavenbreaker<span class="type-tag ultimate">Ultimate</span></span></summary><div class="feature-body">
+      <p><strong>Ultimate Activation: Costs 100 Daeva Points (DP).</strong></p>
+      <p>As your Action and Bonus Action, move up to your Speed toward a creature you can see without provoking Opportunity Attacks. You must end within your melee reach, then make one Ultimate melee weapon attack against it. After this Ultimate resolves, you enter Ultimate Recovery during your next turn.</p>
+      <p><strong>Primary Damage:</strong> The attack deals its normal weapon damage plus fixed additional damage of the ability.</p>
+      <p><strong>Shockwave.</strong> Every other hostile creature within 10 feet of the primary target makes a DEX save against your Gladiator Class Save DC. Every affected creature takes fixed Force damage on a failure, or half that amount on a success.</p>
+      <p><strong>Rules, Recovery and Restrictions:</strong></p>
+      <p><strong>Ultimate Attack Ability.</strong> Activating an Ultimate consumes both the character's Action and Bonus Action. The character cannot activate it unless both are available, but may still move and take Reactions normally. The Ultimate Ability is not an Attack action and cannot be duplicated by Extra Attack, Quick Shot, additional-action effects, reactions, or similar features.</p>
+      <p><strong>Fixed Ultimate Output.</strong> Damage printed on the corresponding level as the Ultimate's own direct numerical output are not rolled; use the maximum value of those die. Normal weapon damage and damage dice from other features remain rolled normally.</p>
+    </div></details>
+  </section>
+  <section class="content-section" id="specializations">
+    <h2>Specializations</h2><p class="muted">Three distinct paths, with advancement features at the established specialization levels.</p>
+    <div class="spec-grid">
+      <article class="spec-card"><h3>DESTROYER</h3><p>The Destroyer specializes in devastating single-target attacks, turning carefully built Chains into increasingly lethal finishing blows. Its abilities reward targeting weakened enemies, making it ideal for players who enjoy setting up powerful executions and delivering decisive damage.</p></article>
+      <article class="spec-card"><h3>TEMPEST</h3><p>The Tempest expands the Gladiator's Chain Attacks into powerful multi-target assaults. It excels at pressuring groups of nearby enemies, striking multiple opponents with increasingly destructive sweeping attacks and controlling the flow of melee combat.</p></article>
+      <article class="spec-card"><h3>WARPATH</h3><p>The Warpath is a relentless frontline pursuer that thrives on movement and aggressive engagement. It improves the Gladiator's ability to charge, break through enemy positions, and maintain pressure while moving from one opponent to another.</p></article>
+    </div>
+    <h3>Choose a Specialization</h3><p class="muted">Select a path to preview its entries in the level progression.</p>
+    <p><strong>Initial Choice begins at Level 3.</strong> Choose one Specialization available to your class.</p>
+    <p><strong>Reassignment checkpoints — Levels 6, 10, and 14.</strong> When gaining one of these levels, you may either continue your current Specialization or change to another Specialization available to your class.</p>
+    <p>If you change Specialization, remove <strong>every feature granted by the previous Specialization</strong> and replace it with the <strong>complete feature package of the newly selected Specialization through your current checkpoint.</strong> Features from different Specializations cannot be mixed, retained, or combined.</p>
+    <p>When newly entering a Specialization, make any choices required by the features you now gain. Continuing the same Specialization does not reset earlier internal choices unless an explicit feature says otherwise.</p>
+    <p>If the removed Specialization granted extra known options, selections, capacities, or Specialization-dependent maxima, remove, reselect, or recalculate them as necessary to satisfy the new path. Reassignment itself does <strong>not </strong>restore HP or class resources, and current values cannot remain above any new maximum.</p>
+    <p>Reassignment occurs only as part of gaining <strong>Level 6, Level 10, or Level 14.</strong> It cannot be performed through a rest, downtime, training, ordinary retraining, or between adventures. The <strong>Level 14 decision is final normal Specialization choice</strong> and remains locked through Level 20 unless a later explicit rule says otherwise.</p>
+    <div class="feature-meta" role="group" aria-label="Choose specialization">
+      <button type="button" class="spec-select active" data-spec="0">DESTROYER</button>
+      <button type="button" class="spec-select" data-spec="1">TEMPEST</button>
+      <button type="button" class="spec-select" data-spec="2">WARPATH</button>
+    </div>
+    <div class="callout" id="selectedSpecSummary">Selected path: [Specialization One].</div></section>
+  <section class="content-section" id="levelDetails"><h2>Level Details</h2><ol class="level-list"><li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 1: Momentum, Chain Techniques, Aggressive Momentum, Crushing Finisher, Driving Strike, Sweeping Strike</span></summary><div class="level-content">
+<p><strong>Momentum</strong></p>
+<p>Your maximum Momentum is 3. Your first melee hit on your turn grants 1 Momentum.</p>
+<p><strong>Chain Techniques</strong></p>
+<p>You gain the Chain rules and the Chain techniques Driving Strike, Sweeping Strike, and Crushing Finisher. At this level your Chain Die is d6 and a Chain may contain one or more Links before the Finisher, subject to available attacks and Momentum. Each Chain Link would get a +1 to your damage roll.</p>
+<p><strong>Aggressive Momentum</strong></p>
+<p>Moving at least 15 ft toward a creature regardless whether ground or aerial — on the same altitude or not — before hitting it with a melee weapon attack will grant you 1 additional Momentum. This is done only once on your turn. The movement must be actual movement through legal spaces; forced movement does not count.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 2: Combat Discipline</span></summary><div class="level-content">
+<p>Choose one discipline. You may retrain this choice when you gain a class Feat/ASI</p>
+<p><ul>
+<li><strong>Heavy Weapon</strong> lets you reroll one weapon damage die showing 1 or 2 once per attack if you are equipped with either a Polearm or a Longsword. This does not reroll a Chain Die.</li>
+<li><strong>Polearm Discipline</strong> increases the reach of your polearm melee attacks by 5 feet during your own turn.</li>
+<li><strong>Twin Blade</strong> adds your STR modifier to the damage of your additional weapon attack; two Shortswords are explicitly a valid Twin Blade setup. Valid equipments are: Dagger, Shortsword, Longsword or Spear.</li>
+<li><strong>Defensive Weapon Discipline</strong> grants +1 AC while wielding a melee weapon and not using a shield.</li>
+</ul></p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 3: Specialization Advancement</span></summary><div class="level-content">
+<p>Choose one specialization path to view its Level 3 feature.</p>
+<details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">DESTROYER — Relentless Finisher</span></summary><p>Once on each of your turns, when Crushing Finisher hits a creature that had half its maximum HP or fewer before the attack, regain 1 Momentum after the Finisher resolves.</p></details>
+<details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">TEMPEST — Widening Sweep</span></summary><p>When you use Sweeping Strike, choose one additional eligible secondary creature bringing to a total of 2 targets of the Sweeping Strike. That second creature takes one Chain Die without adding STR.</p></details>
+<details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">WARPATH — Charging Assault</span></summary><p>Aggressive Momentum requires only 10 feet of movement toward the target. After the qualifying hit resolves, you may move up to 10 feet more without provoking an Opportunity Attack from that creature; you must end closer to another hostile creature you can perceive. Maximum movement speed still applies.</p></details></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 4: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level. A class retraining opportunity may also be used to change your Combat Discipline.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 5: Extra Attack, Improved Momentum, Hamstring Strike</span></summary><div class="level-content">
+<p><strong>Extra Attack</strong></p>
+<p>When you take the Attack action on your turn, make two attacks instead of one. This is the Gladiator's standard attack ceiling: the class does not later gain a third ordinary Attack-action attack. This extra attack does not grant an additional Momentum if the first attack hits. If Gladiator receives Advantage to the attack roll, these two attacks will get the benefit.</p>
+<p><strong>Improved Momentum and Chain Die</strong></p>
+<p>Maximum Momentum increases to 4 and your Chain Die becomes d8. You can now more reliably create an Opener with the first attack and advance the Chain with the second.</p>
+<p><strong>Hamstring Strike</strong></p>
+<p>You unlock Hamstring Strike for 1 Momentum. On a qualifying melee hit, add 1d8 Chain damage and reduce Speed by 10 feet until the start of your next turn. The Speed reduction follows the class non-stacking rule.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 6: Specialization Decision / Advancement</span></summary><div class="level-content"><p>Continue your current Specialization or reassign under the universal rule, then gain the chosen path’s Level 6 advancement.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">DESTROYER — Executioner's Weight</span></summary><p>When Crushing Finisher hits a creature that had half its maximum HP or fewer before the attack, add 1 additional current Chain Die to the attack.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">TEMPEST — Storm of Steel</span></summary><p>Every secondary creature damaged by Sweeping Strike now takes one current Chain Die + your STR modifier, including the additional creature from Widening Sweep.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">WARPATH — Relentless Charge</span></summary><p>When moving toward a creature for Aggressive Momentum, ignore nonmagical difficult terrain. Opportunity Attacks made against you during that qualifying approach have Disadvantage.</p></details></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 7: Relentless Advance</span></summary><div class="level-content"><p>When a hostile creature within your melee reach willingly moves away from you, use your Reaction to move up to half your Speed. You must end closer to that creature than where you started and cannot end farther from it. This movement does not itself provoke an Opportunity Attack from the triggering creature and grants no attack.</p>
+<p>Each Chain Link would get a +2 to your damage roll.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 8: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level. A class retraining opportunity may also be used to change your Combat Discipline.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 9: Momentum Mastery</span></summary><div class="level-content">
+<p><strong>Greater Momentum</strong></p>
+<p>Your maximum Momentum increases to 5. Once on each of your turns when you spend Momentum on a Chain Link that advances an already active Chain, regain 1 Momentum after that Link resolves. The refund cannot exceed your maximum and cannot recursively trigger another Gladiator rider.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 10: Specialization Decision / Advancement, Heavenbreaker</span></summary><div class="level-content"><p>Continue your current Specialization or reassign under the universal rule, then gain the chosen path’s Level 10 advancement.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">DESTROYER — Execution Window</span></summary><p>When a Finisher attack hits a creature that had half its maximum HP or fewer before the attack, that Finisher scores a critical hit on a roll of 19 or 20.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">TEMPEST — Cyclone Sweep</span></summary><p>Sweeping Strike secondary targets no longer need to be within 5 feet of the original target; each only needs to be within your melee reach.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">WARPATH — Overrun</span></summary><p>When you make at least 20 ft movement toward your target and make an attack using Aggressive Momentum, the target makes a STR save. On a failure, choose to push it 10 feet or knock it Prone. Creatures more than one size larger have Advantage on the save.</p></details>
+<p><strong>Heavenbreaker</strong></p>
+<p><p>Your Gladiator makes an ultimate move. The Primary Damage is a fixed amount of 100 Slashing Damage. Secondary damage is fixed Force damage of 40 if every other hostile creature within 10 ft of the primary target fails a DEX save against your Gladiator Class Save DC. Success only suffers 20.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 11: Greater Chains, Staggering Strike, Devastating Finisher</span></summary><div class="level-content">
+<p><strong>Greater Chain Die</strong></p>
+<p>Your Chain Die becomes d10.</p>
+<p><strong>Staggering Strike</strong></p>
+<p>Spend 2 Momentum on a qualifying Link to add 1d10 and prevent the target from taking Reactions until the start of your next turn.</p>
+<p><strong>Devastating Finisher</strong></p>
+<p>After at least two prior successful Links in the current Chain, spend 3 Momentum on a melee hit to add 3d10. The target makes a STR save; on a failure it falls Prone. A creature more than one size larger has Advantage. The Chain then ends.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 12: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level. A class retraining opportunity may also be used to change your Combat Discipline.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 13: Unbroken Momentum</span></summary><div class="level-content">
+<p><strong>Greater Momentum</strong></p>
+<p>Your Maximum Momentum increases to 6.</p>
+<p><strong>Unbroken Momentum</strong></p>
+<p>A successful Chain Link refreshes the duration of your active Chain. In addition, if you begin your turn with an active Chain and 0 Momentum, gain 1 Momentum. This start-turn recovery can occur only once per turn and cannot exceed your maximum.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 14: Final Specialization Decision / Advancement</span></summary><div class="level-content"><p>Continue your current Specialization or reassign under the universal rule, then gain the chosen path’s Level 14 advancement. This is the final normal Specialization decision.</p><details class="level-specialization-entry" data-spec="0"><summary><span class="specialization-entry-title">DESTROYER — Perfect Execution</span></summary><p>Executioner’s Weight is replaced by Perfect Execution. Any Finisher that hits a creature at half maximum HP or fewer adds 1 current Chain Die. If that Finisher reduces the target to 0 HP, regain 2 Momentum instead of the 1 Momentum refund from Relentless Finisher, once per turn.</p></details><details class="level-specialization-entry" data-spec="1" hidden><summary><span class="specialization-entry-title">TEMPEST — Maelstrom Sweep</span></summary><p>Sweeping Strike may now damage up to three eligible secondary creatures, each for one current Chain Die + STR. If at least two secondary creatures actually take damage, regain 1 Momentum after the Sweep resolves, once per turn.</p></details><details class="level-specialization-entry" data-spec="2" hidden><summary><span class="specialization-entry-title">WARPATH — Breakthrough</span></summary><p>After a creature fails the save against Overrun, you may move up to 10 feet. You may pass through the space of the affected creature if it is no more than one size larger, but cannot end there. This movement does not provoke Opportunity Attacks from that creature and should end closer to another hostile creature when one is reasonably reachable.</p></details></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 15: Endless Assault</span></summary><div class="level-content"><p><strong>Endless Assault</strong></p>
+<p>Once on each of your turns after a Finisher hits and fully resolves, you may spend 1 Momentum to make one melee weapon attack as a Bonus Action. This attack cannot carry a Chain Link or Finisher, but it may be declared the Opener of a new Chain after the previous Chain has ended.</p>
+<p>Each Chain Link would get a +3 to your damage roll. This is the highest ceiling for extra damage modifiers for your Chain links.</p>
+<p><strong>Heavenbreaker</strong></p>
+<p>Your Heavenbreaker now deals normal weapon damage plus fixed amount of 120 Slashing damage to the Primary target. Radius of Secondary damage is now at 15 ft of the primary target with a fixed Force damage of 50 if hostile creatures within this area fail a DEX save against your Gladiator Class Save DC. Success only suffers 25.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 16: Feat / Ability Score Improvement</span></summary><div class="level-content"><p>Gain the universal Feat / Ability Score Improvement for this level. A class retraining opportunity may also be used to change your Combat Discipline. This is the last level you can change your Combat Discipline.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 17: Titanic Finisher, Perfect Chain Sequence</span></summary><div class="level-content">
+<p><strong>Apex Momentum and Chain Die</strong></p>
+<p>Maximum Momentum increases to 7 and your Chain Die becomes d12. Your active Chain may contain up to four successful Links before you use a Finisher.</p>
+<p><strong>Perfect Chain Sequence</strong></p>
+<p>After you successfully resolve three different Chain Links within the same Chain, reduce the Momentum cost of the next Finisher in that Chain by 1, minimum 1. The reduction is consumed when that Finisher is used or the Chain ends.</p>
+<p><strong>Titanic Finisher</strong></p>
+<p>After at least three prior Links, spend 4 Momentum on a melee hit to add 4d12. The target makes a STR save. On a failure choose: knock it Prone and push it 20 feet; knock it Prone without pushing; or push it 30 feet. Creatures more than one size larger have Advantage. The Chain ends after resolution.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 18: Master of the Frontline, Second Reaction</span></summary><div class="level-content">
+<p><strong>Master of the Frontline</strong></p>
+<p>You have Advantage on checks and saving throws made to resist being knocked Prone, shoved, or forcibly moved.</p>
+<p><strong>Second Reaction</strong></p>
+<p>You gain one additional Reaction each round. This extra Reaction can be used only for an Opportunity Attack or Relentless Advance. You cannot spend both Reactions on the same triggering event, and both refresh at the start of your turn.</p>
+</div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 19: Empyrean Boon</span></summary><div class="level-content"><p>Gain the universal Empyrean Boon available at Level 19.</p></div></details></li>
+<li class="level-item"><details class="level level-entry"><summary><span class="level-entry-title">Level 20: Perfect Gladiator</span></summary><div class="level-content">
+<p><strong>Battle Ready Momentum</strong></p>
+<p>When you roll Initiative for genuine combat, you gain 3 Momentum.</p>
+<p><strong>Perfect Finisher Flow</strong></p>
+<p>Once on each of your turns after a Finisher successfully hits and resolves, regain 2 Momentum. This is a refund, not Momentum generation, and cannot recursively trigger itself.</p>
+<p><strong>Perfect Endless Assault</strong></p>
+<p>Endless Assault no longer costs Momentum. It still grants only one Bonus Action melee attack, still cannot carry a Link or Finisher, and still does not grant another Attack action.</p>
+<p><strong>Heavenbreaker</strong></p>
+<p>Your Heavenbreaker now deals normal weapon damage plus a flat 140 Slashing damage on the primary target and knocks it Prone if its size is Large or smaller. Additionally, hostile creatures within 20 feet of the primary target must make a Dexterity saving throw against your Gladiator Class Save DC, taking a fixed 60 Force damage on a failure, or 30 damage on a success.</p>
+<p><strong>Your Flight Slots increases to 8</strong></p>
+</div></details></li></ol></section>
+<section class="content-section" id="glossary">
+<h2>Class Glossary</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Term</th><th>Definition</th><th>Related Feature</th></tr></thead>
+<tbody>
+<tr><td>Momentum</td><td>The Gladiator's class resource. It is generated by qualifying melee hits and Aggressive Momentum, and spent to activate Chain Links and Finishers. It exists only in genuine combat and resets to 0 when combat ends.</td><td>Core Mechanics &amp; Resources</td></tr>
+<tr><td>Active Chain</td><td>A Chain that has begun with an Opener and has not ended through expiration, a Finisher, voluntary abandonment, or another stated ending condition.</td><td>Chain Duration</td></tr>
+<tr><td>Aggressive Momentum</td><td>Once on each of your turns, gain 1 additional Momentum when you hit with a melee attack after moving at least 15 feet toward the target, score a critical hit, or reduce a hostile creature to 0 HP. The movement must be actual legal movement, not forced movement.</td><td>Momentum; Level 1</td></tr>
+<tr><td>Apex Momentum and Chain Die</td><td>At Level 17, maximum Momentum increases to 7 and your Chain Die becomes d12. Your active Chain may contain up to four successful Links before you use a Finisher.</td><td>Level 17</td></tr>
+<tr><td>Battle Ready Momentum</td><td>At Level 20, when you roll Initiative for genuine combat, you gain 3 Momentum.</td><td>Perfect Gladiator; Level 20</td></tr>
+<tr><td>Breakthrough</td><td>Warpath Level 14 feature. After a creature fails the save against Overrun, you may move up to 10 feet. You may pass through the affected creature's space if it is no more than one size larger, but cannot end there. This movement does not provoke Opportunity Attacks from that creature and should end closer to another hostile creature when one is reasonably reachable.</td><td>Warpath; Level 14</td></tr>
+<tr><td>Chain</td><td>A sequence that begins with an Opener and can be advanced by Chain Links before ending with a Finisher or another listed ending condition. You can maintain only one Chain at a time.</td><td>Momentum and Chains and Chain Links</td></tr>
+<tr><td>Chain Die</td><td>The damage die used by Chain techniques. It is d6 at Levels 1–4, d8 at Levels 5–10, d10 at Levels 11–16, and d12 from Level 17 onward.</td><td>Class Progression</td></tr>
+<tr><td>Chain Duration</td><td>An active Chain lasts until the end of your next turn. If you hit a hostile creature with your own melee weapon attack during that turn, its duration refreshes until the end of the following turn. Otherwise, it ends when the current duration expires.</td><td>Chain Mechanics</td></tr>
+<tr><td>Chain Link</td><td>A qualifying technique applied to a successful melee weapon attack on your own turn, provided you can pay its Momentum cost and meet its requirements. Chain Links accumulate after the Opener and strengthen a later Finisher.</td><td>Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Chain Link Damage Bonus</td><td>Each accumulated Chain Link adds flat damage to a Finisher's Chain Dice damage: +1 per Link at Levels 1–6, +2 at Levels 7–14, and +3 at Levels 15–20. The Opener does not count. These flat bonuses do not double on a critical hit.</td><td>Class Progression; Finisher</td></tr>
+<tr><td>Chain Link Requirement</td><td>A Chain Link may be applied to a successful melee weapon attack made on your own turn when its specific requirements are satisfied and its Momentum cost can be paid.</td><td>Chain Mechanics</td></tr>
+<tr><td>Chain Maintenance</td><td>To maintain an active Chain, you must successfully hit at least one hostile creature with your own melee weapon attack during the turn before the Chain expires. The Chain belongs to you, not to one particular enemy.</td><td>Chain Duration</td></tr>
+<tr><td>Charging Assault</td><td>Warpath Level 3 feature. Aggressive Momentum requires only 10 feet of movement toward the target. After the qualifying hit resolves, you may move up to 10 more feet without provoking an Opportunity Attack from that creature; you must end closer to another hostile creature you can perceive.</td><td>Warpath; Level 3</td></tr>
+<tr><td>Combat Discipline</td><td>At Level 2, choose one discipline: Heavy Weapon, Polearm Discipline, Twin Blade, or Defensive Weapon Discipline. You may retrain this choice when you gain a class Feat/ASI.</td><td>Level 2</td></tr>
+<tr><td>Critical Hit and Chain Damage</td><td>Chain Dice added directly to the triggering weapon attack double on a critical hit when the technique says they do. Independent secondary damage does not double. The per-Link flat damage bonus does not double on a critical hit.</td><td>Chain Mechanics; Chain Techniques</td></tr>
+<tr><td>Crushing Finisher</td><td>A universal Finisher costing 2 Momentum and requiring at least 1 prior Link. Add 2 Chain Dice to the triggering attack, then end the Chain. Its Chain Dice damage doubles on a critical hit.</td><td>Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Cyclone Sweep</td><td>Tempest Level 10 feature. Sweeping Strike secondary targets no longer need to be within 5 feet of the original target; each only needs to be within your melee reach.</td><td>Tempest; Level 10</td></tr>
+<tr><td>Daeva Points (DP)</td><td>The resource spent to activate the Gladiator's Ultimate Ability. Heavenbreaker costs 100 DP.</td><td>Ultimate Ability</td></tr>
+<tr><td>Defensive Weapon Discipline</td><td>A Level 2 Combat Discipline that grants +1 AC while you wield a melee weapon and do not use a shield.</td><td>Combat Discipline; Level 2</td></tr>
+<tr><td>Destroyer</td><td>A Gladiator Specialization focused on powerful single-target attacks and executing weakened enemies through enhanced Finishers.</td><td>Specializations</td></tr>
+<tr><td>Devastating Finisher</td><td>A Level 11 Finisher costing 3 Momentum and requiring at least 2 prior Links. Add 3 Chain Dice to the attack; the target makes a Strength save against your Class Save DC or falls Prone. A creature more than one size larger has Advantage. The Chain ends after resolution, and its Chain Dice double on a critical hit.</td><td>Level 11; Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Driving Strike</td><td>A universal Chain Link costing 1 Momentum. On a melee hit that can carry a Link, add 1 Chain Die to the attack. If the target is no more than one size larger than you, push it 5 feet. Its Chain Die damage does not double on a critical hit.</td><td>Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Endless Assault</td><td>At Level 15, once on each of your turns after a Finisher hits and fully resolves, you may spend 1 Momentum to make one melee weapon attack as a Bonus Action. This attack cannot carry a Chain Link or Finisher, but may be declared the Opener of a new Chain after the previous Chain has ended.</td><td>Level 15</td></tr>
+<tr><td>Execution Window</td><td>Destroyer Level 10 feature. When a Finisher attack hits a creature that had half its maximum HP or fewer before the attack, that Finisher scores a critical hit on a roll of 19 or 20.</td><td>Destroyer; Level 10</td></tr>
+<tr><td>Executioner's Weight</td><td>Destroyer Level 6 feature. When Crushing Finisher hits a creature that had half its maximum HP or fewer before the attack, add 1 additional current Chain Die to the attack.</td><td>Destroyer; Level 6</td></tr>
+<tr><td>Extra Attack</td><td>At Level 5, when you take the Attack action on your turn, you make two attacks instead of one. The class states this is its standard Attack-action ceiling and that the additional attack does not grant another Momentum when the first attack hits.</td><td>Level 5</td></tr>
+<tr><td>Feat / Ability Score Improvement (ASI)</td><td>A progression choice at specified class levels. Gaining one also allows you to retrain your Combat Discipline.</td><td>Class Progression; Combat Discipline</td></tr>
+<tr><td>Finisher</td><td>A powerful technique that ends the active Chain after resolving. Its Chain Dice damage gains an additional bonus based on the number of accumulated Links; the Opener is excluded.</td><td>Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Fixed Ultimate Output</td><td>The Ultimate's printed direct numerical damage is not rolled; use the maximum value of those dice. Normal weapon damage and damage dice from other features remain rolled normally.</td><td>Ultimate Ability</td></tr>
+<tr><td>Flight Slots</td><td>A progression resource listed for the Gladiator, increasing from 2 at Level 1 to 8 at Level 20.</td><td>Class Progression</td></tr>
+<tr><td>Greater Chain Die</td><td>At Level 11, your Chain Die becomes d10.</td><td>Level 11</td></tr>
+<tr><td>Greater Momentum</td><td>At Level 9, maximum Momentum increases to 5. Once on each of your turns when you spend Momentum on a Chain Link that advances an already active Chain, regain 1 Momentum after that Link resolves. The refund cannot exceed your maximum or recursively trigger another Gladiator rider.</td><td>Level 9</td></tr>
+<tr><td>Hamstring Strike</td><td>A Level 5 Chain Link costing 1 Momentum and requiring at least 1 prior Link. Add 1 Chain Die to the attack and reduce the target's Speed by 10 feet until the start of your next turn. Its Chain Die damage does not double on a critical hit.</td><td>Level 5; Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Hamstring Strike Speed Reduction</td><td>The Speed reduction from Hamstring Strike follows the class non-stacking rule.</td><td>Hamstring Strike; Level 5</td></tr>
+<tr><td>Heavenbreaker</td><td>The Gladiator's Ultimate Ability. It costs 100 Daeva Points, includes movement toward a visible creature without provoking Opportunity Attacks, and makes one Ultimate melee weapon attack. Its primary target takes normal weapon damage plus fixed damage that scales from 100 at Level 10 to 120 at Level 15 and 140 at Level 20. Its Shockwave deals fixed Force damage to other hostiles in the stated radius.</td><td>Ultimate Ability; Levels 10, 15, and 20</td></tr>
+<tr><td>Heavy Weapon</td><td>A Level 2 Combat Discipline. When equipped with a Polearm or Longsword, once per attack you may reroll one weapon damage die showing 1 or 2. This does not reroll a Chain Die.</td><td>Combat Discipline; Level 2</td></tr>
+<tr><td>Improved Momentum and Chain Die</td><td>At Level 5, maximum Momentum increases to 4 and your Chain Die becomes d8.</td><td>Level 5</td></tr>
+<tr><td>Maelstrom Sweep</td><td>Tempest Level 14 feature. Sweeping Strike may damage up to three eligible secondary creatures, each for one current Chain Die + STR. If at least two secondary creatures actually take damage, regain 1 Momentum after the Sweep resolves, once per turn.</td><td>Tempest; Level 14</td></tr>
+<tr><td>Master of the Frontline</td><td>At Level 18, you have Advantage on checks and saving throws made to resist being knocked Prone, shoved, or forcibly moved.</td><td>Level 18</td></tr>
+<tr><td>Maximum Momentum</td><td>The maximum Momentum you can hold. It is 3 at Levels 1–4, 4 at Levels 5–8, 5 at Level 9, 6 at Levels 13–16, and 7 from Level 17 onward.</td><td>Class Progression; Momentum</td></tr>
+<tr><td>Momentum Expenditure</td><td>Momentum is spent to activate specified Chain Links and Finishers. Each technique lists its cost and requirements.</td><td>Chain Techniques</td></tr>
+<tr><td>Momentum Generation</td><td>Your first melee hit on your own turn grants 1 Momentum. Aggressive Momentum can grant 1 additional Momentum once on each of your turns when one of its qualifying conditions is met.</td><td>Momentum</td></tr>
+<tr><td>Momentum Mastery</td><td>The Level 9 progression feature associated with Greater Momentum and the increase to maximum Momentum.</td><td>Level 9</td></tr>
+<tr><td>Momentum Recovery</td><td>Later class features can refund or grant Momentum after Links or Finishers resolve, or at the start of a turn. Each recovery feature follows its own timing and restrictions.</td><td>Momentum; Greater Momentum; Unbroken Momentum</td></tr>
+<tr><td>Momentum Refund</td><td>A feature may return Momentum after a Link or Finisher resolves, or at a stated timing. A refund is not a new Momentum-generation event unless the feature explicitly says otherwise.</td><td>Momentum Recovery; Greater Momentum; Perfect Finisher Flow</td></tr>
+<tr><td>Momentum Reset</td><td>Momentum resets to 0 when genuine combat ends. The class rules do not say that unspent Momentum decays during an ongoing combat merely because it was not spent.</td><td>Momentum and Chains</td></tr>
+<tr><td>Opener</td><td>A successful melee hit on your own turn that you declare to begin a Chain. The Opener does not count as a Chain Link for the Finisher's per-Link damage bonus.</td><td>Chain Mechanics</td></tr>
+<tr><td>Opportunity Attack</td><td>A reaction-based attack referenced by features including Charging Assault, Relentless Advance, Relentless Charge, Breakthrough, and Heavenbreaker's movement.</td><td>Class Features; Specializations</td></tr>
+<tr><td>Overrun</td><td>Warpath Level 10 feature. When you move at least 20 feet toward your target and make an attack using Aggressive Momentum, the target makes a Strength save. On a failure, choose to push it 10 feet or knock it Prone. A creature more than one size larger has Advantage on the save.</td><td>Warpath; Level 10</td></tr>
+<tr><td>Perfect Chain Sequence</td><td>At Level 17, after you successfully resolve three different Chain Links within the same Chain, reduce the Momentum cost of the next Finisher in that Chain by 1, minimum 1. The reduction is consumed when that Finisher is used or the Chain ends.</td><td>Level 17</td></tr>
+<tr><td>Perfect Endless Assault</td><td>At Level 20, Endless Assault no longer costs Momentum. It still grants only one Bonus Action melee attack, cannot carry a Link or Finisher, and does not grant another Attack action.</td><td>Perfect Gladiator; Level 20</td></tr>
+<tr><td>Perfect Execution</td><td>Destroyer Level 14 feature, replacing Executioner's Weight. Any Finisher that hits a creature at half its maximum HP or fewer adds 1 current Chain Die. If that Finisher reduces the target to 0 HP, regain 2 Momentum instead of the 1 Momentum refund from Relentless Finisher, once per turn.</td><td>Destroyer; Level 14</td></tr>
+<tr><td>Perfect Finisher Flow</td><td>At Level 20, once on each of your turns after a Finisher successfully hits and resolves, regain 2 Momentum. This is a refund, not Momentum generation, and cannot recursively trigger itself.</td><td>Perfect Gladiator; Level 20</td></tr>
+<tr><td>Perfect Gladiator</td><td>The Level 20 capstone group containing Battle Ready Momentum, Perfect Finisher Flow, Perfect Endless Assault, and the improved Heavenbreaker.</td><td>Level 20</td></tr>
+<tr><td>Polearm Discipline</td><td>A Level 2 Combat Discipline that increases the reach of your polearm melee attacks by 5 feet during your own turn.</td><td>Combat Discipline; Level 2</td></tr>
+<tr><td>Relentless Advance</td><td>At Level 7, when a hostile creature within your melee reach willingly moves away from you, use your Reaction to move up to half your Speed. You must end closer to that creature than where you started and cannot end farther away. This movement does not provoke an Opportunity Attack from the triggering creature and grants no attack.</td><td>Level 7</td></tr>
+<tr><td>Relentless Charge</td><td>Warpath Level 6 feature. When moving toward a creature for Aggressive Momentum, ignore nonmagical difficult terrain. Opportunity Attacks made against you during that qualifying approach have Disadvantage.</td><td>Warpath; Level 6</td></tr>
+<tr><td>Relentless Finisher</td><td>Destroyer Level 3 feature. Once on each of your turns, when Crushing Finisher hits a creature that had half its maximum HP or fewer before the attack, regain 1 Momentum after the Finisher resolves.</td><td>Destroyer; Level 3</td></tr>
+<tr><td>Second Reaction</td><td>At Level 18, you gain one additional Reaction each round. This extra Reaction can be used only for an Opportunity Attack or Relentless Advance. You cannot spend both Reactions on the same triggering event; both refresh at the start of your turn.</td><td>Level 18</td></tr>
+<tr><td>Secondary Damage</td><td>Damage dealt separately to a creature other than the primary target, such as the damage from Sweeping Strike or Heavenbreaker's Shockwave. Independent secondary damage does not double on a critical hit unless a rule says otherwise.</td><td>Sweeping Strike; Heavenbreaker</td></tr>
+<tr><td>Shockwave</td><td>Heavenbreaker's secondary effect. Every other hostile creature within 10 feet of the primary target makes a Dexterity save against your Gladiator Class Save DC, taking fixed Force damage on a failure or half on a success. Its radius and damage increase at higher levels.</td><td>Heavenbreaker</td></tr>
+<tr><td>Specialization Reassignment</td><td>At Levels 6, 10, and 14, you may continue your current Specialization or change to another. A change replaces the entire previous package with the new path's complete features through the current checkpoint; features cannot be mixed. Reassignment does not restore HP or class resources. Level 14 is the final normal choice through Level 20.</td><td>Specializations</td></tr>
+<tr><td>Staggering Strike</td><td>A Level 11 Chain Link costing 2 Momentum and requiring at least 1 prior Link. Add 1 Chain Die to the attack; the target cannot take Reactions until the start of your next turn.</td><td>Level 11; Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Storm of Steel</td><td>Tempest Level 6 feature. Every secondary creature damaged by Sweeping Strike takes one current Chain Die + your STR modifier, including the additional creature from Widening Sweep.</td><td>Tempest; Level 6</td></tr>
+<tr><td>Sweeping Strike</td><td>A universal Chain Link costing 1 Momentum, usable only once per turn. On a melee hit, choose another hostile creature within your reach and within 5 feet of the original target; it takes 1 Chain Die + STR modifier damage. This independent secondary damage does not double on a critical hit.</td><td>Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Tempest</td><td>A Gladiator Specialization focused on extending Chain attacks into multi-target assaults and applying pressure to groups of nearby enemies.</td><td>Specializations</td></tr>
+<tr><td>Titanic Finisher</td><td>A Level 17 Finisher costing 4 Momentum and requiring at least 3 prior Links. Add 4 Chain Dice; on a failed Strength save, choose to knock the target Prone and push it 20 feet, knock it Prone without pushing, or push it 30 feet. A creature more than one size larger has Advantage. The Chain ends after resolution, and its Chain Dice double on a critical hit.</td><td>Level 17; Universal Gladiator Chain Techniques</td></tr>
+<tr><td>Twin Blade</td><td>A Level 2 Combat Discipline that adds your STR modifier to the damage of your additional weapon attack. Two Shortswords are explicitly a valid setup; listed valid equipment includes Dagger, Shortsword, Longsword, or Spear.</td><td>Combat Discipline; Level 2</td></tr>
+<tr><td>Ultimate Activation</td><td>Heavenbreaker costs 100 DP and uses both your Action and Bonus Action. You cannot activate it unless both are available, but you may still move and take Reactions normally.</td><td>Ultimate Ability</td></tr>
+<tr><td>Ultimate Attack</td><td>The Ultimate includes one melee weapon attack. It is not an Attack action and cannot be duplicated by Extra Attack, Quick Shot, additional-action effects, Reactions, or similar features.</td><td>Ultimate Ability</td></tr>
+<tr><td>Ultimate Movement</td><td>As part of Heavenbreaker, move up to your Speed toward a creature you can see without provoking Opportunity Attacks. You must end within melee reach before making the Ultimate melee weapon attack.</td><td>Heavenbreaker</td></tr>
+<tr><td>Ultimate Recovery</td><td>After Heavenbreaker resolves, you enter Ultimate Recovery during your next turn. The Gladiator page names this state but does not define its restrictions further.</td><td>Ultimate Ability</td></tr>
+<tr><td>Unbroken Momentum</td><td>At Level 13, maximum Momentum increases to 6. A successful Chain Link refreshes your active Chain's duration. Also, if you begin your turn with an active Chain and 0 Momentum, gain 1 Momentum. This start-turn recovery occurs once per turn and cannot exceed your maximum.</td><td>Level 13</td></tr>
+<tr><td>Warpath</td><td>A Gladiator Specialization focused on movement, charging, pursuit, and maintaining aggressive frontline pressure.</td><td>Specializations</td></tr>
+<tr><td>Widening Sweep</td><td>Tempest Level 3 feature. When you use Sweeping Strike, choose one additional eligible secondary creature, for up to two secondary targets total. The additional creature takes one Chain Die without adding STR.</td><td>Tempest; Level 3</td></tr>
+        </tbody></table></div></section>
+  <section class="content-section" id="clarifications"><h2>Rules &amp; Clarifications</h2><details class="feature"><summary>[Topic or interaction]</summary><div class="feature-body"><p>[Precise clarification and relevant examples.]</p></div></details></section>
+  <section class="content-section" id="howToPlay">
+    <h2>How to Play Gladiator</h2>
+
+    <h3>1. Your Role and Gameplay Loop</h3>
+    <h4>Your Role as a Gladiator</h4>
+    <p>The Gladiator is a sustained melee damage dealer who excels at maintaining offensive pressure through deliberate attack sequences.</p>
+    <p>Rather than relying on a single powerful attack, you build Momentum through successful melee attacks, establish a Chain, apply Chain Links, and eventually unleash a Finisher.</p>
+    <p>Your primary objectives are to:</p>
+    <ul>
+      <li>Engage enemies and establish your Chain.</li>
+      <li>Generate and manage Momentum.</li>
+      <li>Apply Chain Links to strengthen your eventual Finisher.</li>
+      <li>Maintain your Chain by continuing to hit hostile creatures.</li>
+      <li>Choose the right moment to unleash your Finisher.</li>
+    </ul>
+    <p>A Gladiator should remain an active threat throughout combat. Your effectiveness depends on combining offensive pressure, resource management, and good positioning.</p>
+
+    <h4>Your Core Gameplay Loop</h4>
+    <ol>
+      <li><strong>Engage:</strong> Move into melee reach of a suitable enemy.</li>
+      <li><strong>Open:</strong> Land a successful melee hit and declare it as your Opener.</li>
+      <li><strong>Build:</strong> Apply Chain Links to subsequent successful melee weapon attacks when their requirements are met.</li>
+      <li><strong>Maintain:</strong> Hit at least one hostile creature with your own melee weapon attack during the required turn to refresh your Chain.</li>
+      <li><strong>Finish:</strong> Spend the required Momentum to unleash a Finisher.</li>
+      <li><strong>Continue:</strong> Look for another opportunity to establish a new Chain.</li>
+    </ol>
+    <p>You do not need to use a Finisher as soon as you accumulate your first Link. Building a longer Chain can increase your Finisher's damage bonus. However, do not wait so long that your Chain expires or your target becomes inaccessible.</p>
+
+    <table class="class-overview-table">
+      <tbody>
+        <tr><th>Your Job</th><td>Sustained melee damage and continuous offensive pressure.</td></tr>
+        <tr><th>Your Resource</th><td>Momentum, used to power Chain techniques and Finishers.</td></tr>
+        <tr><th>Your Position</th><td>Stay within melee reach, anticipate enemy movement, and look for opportunities to engage multiple targets.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2. Momentum and Chain Management</h3>
+    <h4>Generating Momentum</h4>
+    <p>Momentum fuels your Chain techniques and Finishers. Your first melee hit on your own turn grants 1 Momentum. Once on each of your turns, Aggressive Momentum can grant 1 additional Momentum when a qualifying condition is met:</p>
+    <ul>
+      <li>A melee hit follows at least 15 feet of movement toward that target.</li>
+      <li>You score a Critical Hit.</li>
+      <li>You reduce a hostile creature to 0 HP.</li>
+    </ul>
+    <p>Your maximum Momentum increases as you advance in level.</p>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>Keep track of your current Momentum and maximum capacity.</li>
+      <li>Consider the cost of your intended Chain technique or Finisher before spending.</li>
+      <li>Do not spend Momentum simply because you have it.</li>
+      <li>Unused Momentum does not normally decay.</li>
+      <li>Momentum resets to 0 when combat ends.</li>
+    </ul>
+
+    <h4>Establishing Your Chain</h4>
+    <p>A Chain begins when you declare a successful melee hit on your own turn as an Opener. You can maintain only one Chain at a time.</p>
+    <p>Your Chain belongs to you, not to a particular enemy. This means you can change targets without automatically losing your Chain.</p>
+    <p>Once your Chain is active, you may apply a Chain Link to any successful melee weapon attack made on your own turn, provided that you satisfy its requirements and can pay its Momentum cost.</p>
+
+    <h4>Maintaining Your Chain</h4>
+    <p>An active Chain remains in effect until the end of your next turn. During that turn, you must successfully hit at least one hostile creature with your own melee weapon attack. If you do, your Chain refreshes until the end of the following turn.</p>
+    <p>Your Chain ends when its duration expires without a qualifying hit, you use a Finisher and it resolves, you voluntarily abandon it, or you become unable to maintain it.</p>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>You do not need to attack the same enemy to maintain your Chain.</li>
+      <li>You do not need to apply a Chain Link to every successful attack.</li>
+      <li>If your original target moves away, look for another hostile creature within reach.</li>
+      <li>Remember that maintaining your Chain and generating Momentum are separate mechanics.</li>
+    </ul>
+
+    <h4>Building Toward a Finisher</h4>
+    <p>Every accumulated Chain Link contributes additional damage to your Finisher. The bonus per Link is +1 at levels 1–6, +2 at levels 7–14, and +3 at levels 15–20.</p>
+    <p>The Opener does not count as a Chain Link. The accumulated bonus is added to the Finisher's Chain Dice damage and does not double on a Critical Hit.</p>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>Build additional Links when the opportunity is available.</li>
+      <li>Consider your remaining Momentum before committing to a Finisher.</li>
+      <li>Do not risk losing an entire Chain just to gain one more Link.</li>
+      <li>Consider the enemy's position and ability to escape before deciding to continue building.</li>
+    </ul>
+
+    <h3>3. Chain Techniques and Finishers</h3>
+    <h4>Driving Strike</h4>
+    <p>Driving Strike costs 1 Momentum. It adds 1 Chain Die to the triggering attack and pushes the target 5 feet if the target is no more than one size larger than you.</p>
+    <p><strong>When to use it:</strong> When pushing an enemy away from an important position is useful, when you want to create space between an enemy and its allies, or when both the additional damage and forced movement are valuable. Consider where the enemy will end up before using the push.</p>
+
+    <h4>Sweeping Strike</h4>
+    <p>Sweeping Strike costs 1 Momentum and can be used once per turn. It allows you to damage another hostile creature within your reach and within 5 feet of the original target. The secondary target takes 1 Chain Die plus your Strength modifier in damage.</p>
+    <p><strong>When to use it:</strong> When multiple enemies are close together, when you can reach more than one enemy, or when spreading damage across a group is more valuable than focusing on one target. Look for opportunities to position yourself near groups of enemies.</p>
+
+    <h4>Hamstring Strike</h4>
+    <p>Hamstring Strike is available at Level 5 and costs 1 Momentum. It requires at least one prior Chain Link. It adds 1 Chain Die and reduces the target's Speed by 10 feet until the start of your next turn.</p>
+    <p><strong>When to use it:</strong> Against enemies that rely on movement, are attempting to escape, or whose ability to reposition would be troublesome for your party.</p>
+
+    <h4>Staggering Strike</h4>
+    <p>Staggering Strike is available at Level 11 and costs 2 Momentum. It requires at least one prior Chain Link. It adds 1 Chain Die and prevents the target from taking Reactions until the start of your next turn.</p>
+    <p><strong>When to use it:</strong> Against enemies that rely on Reactions, when your allies need an opportunity to reposition, or when preventing a particular enemy from using Reactions would benefit the party.</p>
+
+    <h4>Crushing Finisher</h4>
+    <p>Crushing Finisher costs 2 Momentum and requires at least one prior Chain Link. It adds 2 Chain Dice to the triggering attack and ends your Chain after resolution.</p>
+    <p>Use it when you want to convert your accumulated Links into additional damage without waiting for the higher-level Finishers.</p>
+
+    <h4>Devastating Finisher</h4>
+    <p>Devastating Finisher is available at Level 11. It costs 3 Momentum and requires at least two prior Chain Links. It adds 3 Chain Dice to the triggering attack.</p>
+    <p>The target must make a Strength saving throw against your Class Save DC. On a failure, it becomes Prone. Creatures more than one size larger than you have Advantage on this saving throw. The Chain ends after resolution.</p>
+    <p>Use this Finisher when both its damage and its potential knockdown are valuable.</p>
+
+    <h4>Titanic Finisher</h4>
+    <p>Titanic Finisher is available at Level 17. It costs 4 Momentum and requires at least three prior Chain Links. It adds 4 Chain Dice to the triggering attack.</p>
+    <p>The target makes a Strength saving throw against your Class Save DC. On a failure, choose one of the following:</p>
+    <ul>
+      <li>Knock the target Prone and push it 20 feet.</li>
+      <li>Knock the target Prone without pushing it.</li>
+      <li>Push the target 30 feet without knocking it Prone.</li>
+    </ul>
+    <p>Creatures more than one size larger than you have Advantage on the saving throw. The Chain ends after resolution.</p>
+    <p>Use this Finisher when you need a powerful attack that can also significantly alter an enemy's battlefield position.</p>
+
+    <h3>4. Positioning and Aerial Combat</h3>
+    <h4>Understanding Melee Positioning</h4>
+    <p>The Gladiator depends on melee attacks. Your position determines which enemies you can engage and whether you can maintain your Chain.</p>
+    <ul>
+      <li>Most melee weapons have 5 feet of reach.</li>
+      <li>Reach weapons generally have 10 feet of reach.</li>
+      <li>Being near an enemy does not automatically mean you are within reach.</li>
+      <li>Consider enemy movement and likely position before committing to an attack sequence.</li>
+    </ul>
+    <p>A good Gladiator does not simply chase the nearest enemy. A good Gladiator positions themselves to maintain offensive pressure.</p>
+
+    <h4>Understanding Aerial Altitude</h4>
+    <p>Wings of Atreia uses four airborne altitude layers:</p>
+    <table class="class-overview-table">
+      <tbody>
+        <tr><th>Low</th><td>30 feet</td></tr>
+        <tr><th>Mid</th><td>60 feet</td></tr>
+        <tr><th>High</th><td>90 feet</td></tr>
+        <tr><th>Legendary</th><td>120 feet</td></tr>
+      </tbody>
+    </table>
+    <p>Ground level is 0 feet and is not an altitude layer. Voluntarily ascending or descending one altitude layer consumes all movement for that turn. Dash does not permit an additional altitude-layer change during the same turn.</p>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>Decide which altitude you need before committing to an altitude change.</li>
+      <li>Do not assume that you can change altitude and still use your remaining movement to pursue an enemy.</li>
+      <li>Anticipate where your target will be before choosing your altitude.</li>
+    </ul>
+
+    <h4>Understanding Aerial Melee Reach</h4>
+    <p>Aerial combat uses ordinary melee reach, but distance is calculated differently. WoA uses whichever is greater: horizontal distance or vertical distance.</p>
+    <p>For example, if you are 10 feet horizontally from an enemy and 20 feet vertically from that enemy, your aerial targeting distance is 20 feet.</p>
+    <p>Being directly above an enemy does not automatically put you within melee reach.</p>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>Pay attention to both horizontal and vertical separation.</li>
+      <li>Reach weapons can provide additional engagement distance.</li>
+      <li>Position yourself before committing to an altitude change.</li>
+      <li>Do not assume that sharing an altitude layer automatically puts you within reach.</li>
+    </ul>
+
+    <h4>Using Descending Attack</h4>
+    <p>Descending Attack provides an important offensive opportunity for melee combatants. If you begin your turn higher than your target, your first qualifying melee attack against that lower target has Advantage.</p>
+    <p><strong>Example:</strong></p>
+    <ol>
+      <li>You begin your turn at a higher altitude than your enemy.</li>
+      <li>You make your first qualifying melee attack against that lower target.</li>
+      <li>That attack has Advantage.</li>
+    </ol>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>Look for opportunities to engage enemies below you.</li>
+      <li>Plan your horizontal position before descending because the altitude change consumes all your movement.</li>
+      <li>Consider using a successful attack as the Opener of a new Chain.</li>
+      <li>Descending Attack does not automatically grant Advantage to every attack you make during that turn.</li>
+    </ul>
+
+    <h4>Aggressive Momentum in Aerial Combat</h4>
+    <p>Aggressive Momentum can be particularly useful when pursuing enemies. However, its movement requirement still matters: you must move at least 15 feet toward the target before hitting it.</p>
+    <p>Do not assume that every vertical descent automatically qualifies. The actual movement must satisfy the requirement of moving toward that target.</p>
+
+    <h4>Dealing with Flying Enemies</h4>
+    <p>Flying enemies can reposition themselves by changing altitude or moving away from melee reach. This can make maintaining a Chain more difficult.</p>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>Avoid committing to an attack sequence if you cannot reasonably reach your target.</li>
+      <li>Watch for opportunities when flying enemies descend toward you.</li>
+      <li>If your original target becomes inaccessible, look for another hostile creature to attack and maintain your Chain.</li>
+      <li>Consider your available movement and altitude before pursuing an enemy.</li>
+      <li>Do not spend all your resources attempting to reach a target if you cannot complete your intended attack.</li>
+    </ul>
+
+    <h4>Using Relentless Advance</h4>
+    <p>Relentless Advance becomes available at Level 7. When a hostile creature within your melee reach willingly moves away, you can use your Reaction to move up to half your Speed, ending closer to that creature. This movement does not provoke an Opportunity Attack from the triggering creature.</p>
+    <p>This ability does not grant an attack.</p>
+    <p><strong>Practical tips:</strong></p>
+    <ul>
+      <li>Keep your Reaction available when engaging mobile enemies.</li>
+      <li>Use the movement to remain closer to an enemy attempting to withdraw.</li>
+      <li>Remember that this ability does not override the normal altitude-change restrictions.</li>
+    </ul>
+
+    <h3>5. Higher-Level Features and Specializations</h3>
+    <h4>Level 5 — Extra Attack</h4>
+    <p>At Level 5, you gain Extra Attack. Your Attack action allows you to make two attacks instead of one.</p>
+    <p><strong>Practical tip:</strong> Having two attacks gives you more opportunities to land a successful melee hit, apply Chain Links, and maintain your Chain.</p>
+
+    <h4>Level 9 — Momentum Mastery</h4>
+    <p>Your maximum Momentum increases to 5.</p>
+    <p><strong>Practical tip:</strong> A larger Momentum capacity gives you more flexibility when deciding whether to spend resources on Chain techniques or save them for a Finisher.</p>
+
+    <h4>Level 13 — Unbroken Momentum</h4>
+    <p>Unbroken Momentum provides two important benefits:</p>
+    <ul>
+      <li>A successful Chain Link refreshes your active Chain.</li>
+      <li>If you begin your turn with an active Chain and 0 Momentum, you gain 1 Momentum once per turn.</li>
+    </ul>
+    <p><strong>Practical tip:</strong> Maintaining your Chain becomes especially valuable at this level. Even when your Momentum is depleted, this feature can help you continue your sequence.</p>
+
+    <h4>Level 15 — Endless Assault</h4>
+    <p>After a Finisher hits and fully resolves, you can spend 1 Momentum to make one melee weapon attack as a Bonus Action.</p>
+    <p>This additional attack cannot carry a Chain Link or Finisher. However, it may be declared as the Opener of a new Chain after the previous Chain ends.</p>
+    <p><strong>Practical tip:</strong> Think of Endless Assault as an opportunity to transition from one Chain sequence into another.</p>
+
+    <h4>Level 17 — Perfect Chain Sequence</h4>
+    <p>Perfect Chain Sequence rewards you for using three different Chain Links in the same Chain. After resolving three different Chain Links in that Chain, your next Finisher costs 1 less Momentum, to a minimum cost of 1.</p>
+    <p><strong>Practical tip:</strong> Consider which different Chain Links are useful in the current encounter. You can build toward this benefit while adapting to the battlefield.</p>
+
+    <h4>Choosing Your Specialization</h4>
+    <p>Your specialization determines the direction of your Gladiator's combat style.</p>
+    <ul>
+      <li><strong>Destroyer — Single-target execution:</strong> Focuses on devastating individual enemies. Build your Chain and look for opportunities to deliver powerful finishing attacks against priority targets.</li>
+      <li><strong>Tempest — Multi-target pressure:</strong> Focuses on attacking groups of enemies. Look for opportunities to engage multiple opponents and apply pressure across the battlefield.</li>
+      <li><strong>Warpath — Movement and pursuit:</strong> Focuses on aggressive engagement, movement, and pursuit. Use its abilities to close gaps, advance through enemy positions, and maintain pressure against mobile opponents.</li>
+    </ul>
+
+    <h3>6. Combat Examples and Common Mistakes</h3>
+    <h4>Example: Ground Combat Against One Enemy</h4>
+    <ol>
+      <li>Move into melee reach.</li>
+      <li>Make a successful melee attack and declare it as your Opener.</li>
+      <li>Generate Momentum according to your class rules.</li>
+      <li>Continue attacking and apply Chain Links when their requirements are met.</li>
+      <li>Maintain your Chain by successfully hitting a hostile creature during the required turn.</li>
+      <li>Use a Finisher when you have accumulated enough Links and have sufficient Momentum.</li>
+    </ol>
+    <p><strong>Lesson:</strong> Build your Chain deliberately. Do not rush your Finisher, but do not risk losing the Chain by waiting unnecessarily.</p>
+
+    <h4>Example: Descending Attack Against an Enemy Below</h4>
+    <ol>
+      <li>Begin your turn at a higher altitude than the target.</li>
+      <li>Make sure you are within melee reach after descending.</li>
+      <li>Make your first qualifying melee attack against the lower target.</li>
+      <li>Apply the Advantage granted by Descending Attack.</li>
+      <li>If the attack hits and you want to establish a Chain, declare it as your Opener.</li>
+    </ol>
+    <p><strong>Lesson:</strong> Aerial positioning can create offensive opportunities. Plan your position before descending because the altitude change consumes all your movement.</p>
+
+    <h4>Example: Your Enemy Moves Away</h4>
+    <ol>
+      <li>You have an active Chain against an enemy.</li>
+      <li>The enemy willingly moves away while within your melee reach.</li>
+      <li>If you have Relentless Advance, consider using your Reaction to move closer.</li>
+      <li>If the enemy remains inaccessible, look for another hostile creature within your reach.</li>
+      <li>Successfully hit that creature with your own melee weapon attack to maintain your Chain.</li>
+    </ol>
+    <p><strong>Lesson:</strong> Your Chain does not belong to one enemy. Adapt to the battlefield instead of allowing one target's movement to end your sequence.</p>
+
+    <h4>Example: Several Enemies Are Grouped Together</h4>
+    <ol>
+      <li>Position yourself where multiple enemies are within your reach.</li>
+      <li>Establish a Chain against one of them.</li>
+      <li>Use Sweeping Strike when its requirements are met.</li>
+      <li>Continue building your Chain while applying pressure to available targets.</li>
+      <li>Choose a Finisher based on the situation.</li>
+    </ol>
+    <p><strong>Lesson:</strong> The Gladiator can pressure groups of enemies as well as individual targets.</p>
+
+    <h4>Common Gladiator Mistakes</h4>
+    <ol>
+      <li><strong>Spending Momentum too quickly.</strong> Consider what you may need for your next Chain technique or Finisher.</li>
+      <li><strong>Forgetting Chain maintenance.</strong> You must successfully hit at least one hostile creature with your own melee weapon attack during the required turn.</li>
+      <li><strong>Fixating on one enemy.</strong> Your Chain belongs to you, not to a particular target.</li>
+      <li><strong>Waiting too long to use a Finisher.</strong> Your Chain can expire before you get another opportunity.</li>
+      <li><strong>Ignoring positioning.</strong> Melee reach and enemy movement are important.</li>
+      <li><strong>Treating altitude changes as free movement.</strong> Ascending or descending one altitude layer consumes all your movement for that turn.</li>
+      <li><strong>Assuming every aerial attack has Advantage.</strong> Descending Attack has specific requirements.</li>
+      <li><strong>Forgetting your Reaction abilities.</strong> Relentless Advance can help you pursue an enemy that moves away.</li>
+      <li><strong>Ignoring different Chain techniques.</strong> Choose techniques based on their tactical benefits rather than repeating the same option automatically.</li>
+    </ol>
+  </section>
+</div>
