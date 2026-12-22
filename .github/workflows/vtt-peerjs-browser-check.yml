@@ -1,0 +1,71 @@
+name: VTT PeerJS browser movement check
+on:
+  push:
+    branches: [main]
+    paths: ['vtt-prototype/**', '.github/workflows/vtt-*.yml']
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 > /tmp/vtt-http.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({args:['--no-sandbox']});
+            try {
+              const url='http://127.0.0.1:8000/vtt-prototype/';
+              const pages=[];
+              for(let i=0;i<3;i++){
+                const context=await browser.newContext();
+                const page=await context.newPage();
+                page.on('pageerror',e=>console.log('PAGE ERROR',i,e.message));
+                pages.push(page);
+              }
+              const [gm,a,b]=pages;
+              await gm.goto(url);
+              await gm.waitForFunction(()=>window.WoAVTTMultiplayerHooks && window.Peer);
+              await gm.locator('#multiplayer-start-host').evaluate(el=>el.click());
+              await gm.waitForFunction(()=>document.getElementById('multiplayer-invite').value.includes('session='),null,{timeout:90000});
+              const invite=await gm.locator('#multiplayer-invite').inputValue();
+              for(const [page,name] of [[a,'Player A'],[b,'Player B']]){
+                await page.goto(invite);
+                await page.waitForFunction(()=>window.WoAVTTMultiplayerHooks && window.Peer);
+                await page.locator('#multiplayer-display-name').fill(name);
+                await page.locator('#multiplayer-request-join').evaluate(el=>el.click());
+                await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().pendingPlayers===1,null,{timeout:90000});
+                await gm.locator('#multiplayer-join-queue button').first().evaluate(el=>el.click());
+                await page.waitForFunction(()=>!document.body.classList.contains('player-join-gate'),null,{timeout:90000});
+              }
+              const read=page=>page.evaluate(()=>{const t=window.WoAVTTMultiplayerHooks.buildPlayerSnapshot().tokens.find(t=>t.id==='ranger');return {x:t.x,y:t.y,z:t.z}});
+              const base=await read(gm);
+              assert.deepEqual(await read(a),base);
+              assert.deepEqual(await read(b),base);
+              const proposed={x:base.x+2,y:base.y+1,z:base.z===120?115:base.z+5};
+              await a.evaluate(({base,proposed})=>{showMovementProposal({requestId:'browser-approve',objectType:'token',objectId:'ranger',tokenId:'ranger',base,proposed});const t=objectFromKey('token:ranger');Object.assign(t,proposed);document.querySelector('.player-movement-request button').click()},{base,proposed});
+              await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().pendingMovementRequests===1);
+              assert.deepEqual(await read(gm),base);
+              assert.deepEqual(await read(b),base);
+              await gm.locator('#multiplayer-movement-queue button').first().evaluate(el=>el.click());
+              for(const page of pages)await page.waitForFunction(p=>{const t=window.WoAVTTMultiplayerHooks.buildPlayerSnapshot().tokens.find(t=>t.id==='ranger');return t.x===p.x&&t.y===p.y&&t.z===p.z},proposed,{timeout:60000});
+              await a.waitForFunction(()=>pendingMoveProposal===null);
+              const rejected={...proposed,x:proposed.x+2};
+              await a.evaluate(({proposed,rejected})=>{showMovementProposal({requestId:'browser-reject',objectType:'token',objectId:'ranger',tokenId:'ranger',base:proposed,proposed:rejected});Object.assign(objectFromKey('token:ranger'),rejected);document.querySelector('.player-movement-request button').click()},{proposed,rejected});
+              await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().pendingMovementRequests===1);
+              await gm.locator('#multiplayer-movement-queue button').nth(1).evaluate(el=>el.click());
+              await a.waitForFunction(()=>pendingMoveProposal===null);
+              for(const page of pages)assert.deepEqual(await read(page),proposed);
+              console.log('Three-browser PeerJS approval and rejection passed');
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
