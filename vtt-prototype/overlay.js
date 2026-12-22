@@ -58,9 +58,10 @@
   const status = $("overlay-status");
   const selectedVisibility = $("overlay-visibility");
   const shapes = [];
-  const syncChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
-  const measurementChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(MEASUREMENT_CHANNEL) : null;
-  try { const saved = JSON.parse(localStorage.getItem(KEY)||"[]"); if (Array.isArray(saved)) shapes.push(...saved.filter(s=>s&&typeof s==="object")); } catch {}
+  const remote = typeof remotePlayerMode !== "undefined" && remotePlayerMode;
+  const syncChannel = !remote && typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
+  const measurementChannel = !remote && typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(MEASUREMENT_CHANNEL) : null;
+  if(!remote)try { const saved = JSON.parse(localStorage.getItem(KEY)||"[]"); if (Array.isArray(saved)) shapes.push(...saved.filter(s=>s&&typeof s==="object")); } catch {}
   let tool = "select", overlaySelectEnabled = false, overlayPointerSelecting = false, selected = null, drawing = null, dragging = null, measurement = null, sharedMeasurement = null, currentOpacity = opacityFallback();
   function opacityFallback(){return 0.28;}
   const active = () => (typeof state !== "undefined" && state);
@@ -181,14 +182,14 @@
     const rect=canvas.getBoundingClientRect(),p={x:clientX-rect.left,y:clientY-rect.top};
     let found=null,best=Infinity;
     for(let i=state.tokens.length-1;i>=0;i--){
-      const t=state.tokens[i],q=tokenProject(t),rad=Math.max(12,tokenRadius(t));
+      const t=state.tokens[i];if(!canSeeToken(t))continue;const q=tokenProject(t),rad=Math.max(12,tokenRadius(t));
       if(Number.isFinite(q.x)&&Number.isFinite(q.y)){
         const d=Math.hypot(p.x-q.x,p.y-q.y);
         if(d<=rad+6&&d<best){found={tokenId:t.id,name:t.name||"Token"};best=d;}
       }
     }
     for(let i=(state.assets||[]).length-1;i>=0;i--){
-      const a=state.assets[i],s=a._screen;if(!s)continue;
+      const a=state.assets[i],s=a._screen;if(!s||!canSeeAsset(a))continue;
       const dx=p.x-s.x,dy=p.y-s.y,ang=-(s.rotation||0)*Math.PI/180;
       const rx=dx*Math.cos(ang)-dy*Math.sin(ang),ry=dx*Math.sin(ang)+dy*Math.cos(ang);
       if(Math.abs(rx)<=(s.hitWidth||s.width||16)/2+6&&Math.abs(ry)<=(s.hitHeight||s.height||16)/2+6){
@@ -232,9 +233,9 @@
   function drawMeasurement(target=measurement,modeOverride){
     if(!target?.end){measurementReadout.style.display="none";return;}
     const ap=measurementPoint(target.start),bp=measurementPoint(target.end);
-    if(!ap||!bp)return;
+    if(!ap||!bp){measurementReadout.style.display="none";return;}
     const a=project(ap.x,ap.y,ap.z),b=project(bp.x,bp.y,bp.z);
-    if(!Number.isFinite(a.x)||!Number.isFinite(b.x))return;
+    if(!Number.isFinite(a.x)||!Number.isFinite(b.x)){measurementReadout.style.display="none";return;}
     const values=distanceValues(ap,bp,modeOverride||target.mode);
     const label="H "+values.horizontal+" ft  |  V "+(values.vertical>0?"+":"")+values.vertical+" ft"+(values.mode==="3d"?"  |  3D "+values.total+" ft":"");
     measurementReadout.textContent=label;
@@ -243,9 +244,20 @@
     for(const p of [a,b]){ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
-  function render(){if(!ctx||!active())return;ctx.save();for(const s of shapes){if(!gm()&&s.visibility!=="players")continue;try{currentOpacity=Number.isFinite(Number(s.opacity))?Number(s.opacity):opacity();drawShape(s)}catch{}}if(drawing&&gm()){try{currentOpacity=Number.isFinite(Number(drawing.opacity))?Number(drawing.opacity):opacity();drawShape(drawing)}catch{}}try{if(gm()&&tool!=="measure"&&sharedMeasurement)drawMeasurement(sharedMeasurement,sharedMeasurement.mode);else drawMeasurement()}catch{}ctx.restore();}
+  function render(){if(!ctx||!active())return;ctx.save();for(const s of shapes){if(!gm()&&s.visibility!=="players")continue;try{currentOpacity=Number.isFinite(Number(s.opacity))?Number(s.opacity):opacity();drawShape(s)}catch{}}if(drawing&&gm()){try{currentOpacity=Number.isFinite(Number(drawing.opacity))?Number(drawing.opacity):opacity();drawShape(drawing)}catch{}}try{if(tool!=="measure"&&sharedMeasurement)drawMeasurement(sharedMeasurement,sharedMeasurement.mode);else drawMeasurement()}catch{}ctx.restore();}
   // Called by the main scene renderer after terrain but before props/assets and tokens.
   window.drawTacticalOverlays=render;
+  // Only public overlays, and never an aura attached to a hidden token.
+  window.WoAVTTOverlayHooks={
+    buildPlayerOverlays: tokenIds=>shapes.filter(s=>s.visibility==="players"&&(!s.tokenId||tokenIds.has(s.tokenId))).map(s=>({...s})),
+    applyRemoteOverlays: incoming=>{
+      if(!remote)return;
+      const next=Array.isArray(incoming)?incoming.filter(s=>s&&s.visibility==="players"&&["aura","line","cone","circle","cube","arrow"].includes(s.kind)&&Number.isFinite(s.x)&&Number.isFinite(s.y)):[];
+      shapes.splice(0,shapes.length,...next);
+    },
+    receiveSharedMeasurement: incoming=>{sharedMeasurement=incoming?.start&&incoming?.end?incoming:null;},
+    clearRemoteSession: ()=>{if(remote){sharedMeasurement=null;measurement=null;tool="select";refreshPlayerMeasureButton();shapes.length=0;}}
+  };
   function refreshToolButtons(){
     ui.querySelectorAll("[data-overlay-tool]").forEach(b=>{
       const isSelect=b.dataset.overlayTool==="select";
@@ -265,7 +277,7 @@
   function choose(t){
     if(t==="select"){setOverlaySelection(!overlaySelectEnabled);return;}
     tool=t;overlaySelectEnabled=false;refreshToolButtons();
-    if(t==="measure"){measurement=null;if(gm())sharedMeasurement=null;else publishMeasurement(null);refreshPlayerMeasureButton();status.textContent=$("overlay-measure-mode").value==="3d"?"3D Measure: click any token, prop, or asset for point A, then another object for point B. Shows horizontal and vertical components plus combined 3D distance, using 5-ft increments.":"Measure: click any token, prop, or asset for point A, then another object for point B. Shows horizontal and vertical components using 5-ft increments.";return;}
+    if(t==="measure"){measurement=null;sharedMeasurement=null;if(!gm())publishMeasurement(null);refreshPlayerMeasureButton();status.textContent=$("overlay-measure-mode").value==="3d"?"3D Measure: click any token, prop, or asset for point A, then another object for point B. Shows horizontal and vertical components plus combined 3D distance, using 5-ft increments.":"Measure: click any token, prop, or asset for point A, then another object for point B. Shows horizontal and vertical components using 5-ft increments.";return;}
     status.textContent=t==="aura"?"Choose or select a token, then left-click the map once to place its aura.":"Drag on the map to set the shape's direction and size.";
   }
   ui.querySelectorAll("[data-overlay-tool]").forEach(b=>b.addEventListener("click",()=>choose(b.dataset.overlayTool)));
@@ -278,7 +290,7 @@
     playerMeasureButton.addEventListener("click",()=>{if(tool==="measure"){measurement=null;tool="select";refreshToolButtons();publishMeasurement(null);status.textContent="Measurement cancelled.";}else choose("measure");refreshPlayerMeasureButton();});
   }
   function refreshPlayerMeasureButton(){if(!playerMeasureButton)return;const activeMeasure=tool==="measure";playerMeasureButton.textContent=activeMeasure?"Cancel Measure":"Measure Distance";playerMeasureButton.setAttribute("aria-pressed",String(activeMeasure));}
-  function publishMeasurement(value){if(!measurementChannel||gm())return;measurementChannel.postMessage({type:"player-measurement",measurement:value?{start:value.start,end:value.end,complete:!!value.complete,mode:value.mode||$("overlay-measure-mode").value}:null});}
+  function publishMeasurement(value){if(gm())return;const payload=value?{start:value.start,end:value.end,complete:!!value.complete,mode:value.mode||$("overlay-measure-mode").value}:null;if(remote){window.WoAVTTMultiplayer?.publishMeasurement?.(payload);return}measurementChannel?.postMessage({type:"player-measurement",measurement:payload});}
   selectedVisibility.addEventListener("change",()=>{
     if(!gm())return;
     const shape=shapes.find(item=>item.id===selected);
@@ -289,7 +301,7 @@
   });
   sessionRoleEl?.addEventListener("change",refreshSelectedVisibility);
   window.addEventListener("storage",e=>{
-    if(e.key===KEY&&!gm()){
+    if(!remote&&e.key===KEY&&!gm()){
       try{const saved=JSON.parse(e.newValue||"[]");if(Array.isArray(saved)){shapes.splice(0,shapes.length,...saved.filter(x=>x&&typeof x==="object"&&x.visibility==="players"));}}
       catch{}
     }

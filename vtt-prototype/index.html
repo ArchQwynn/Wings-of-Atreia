@@ -152,6 +152,7 @@
       </div>
       <div class="hud bottom-left" id="selection">Select a standee</div>
       <div id="player-token-info" class="player-token-info" hidden aria-live="polite"></div>
+      <div id="remote-sync-warning" role="status" hidden style="position:absolute;top:14px;right:14px;z-index:31;max-width:min(420px,calc(100% - 28px));padding:9px 13px;border:1px solid #e59b9b;border-radius:8px;background:#27181d;color:#ffe1e1;font-size:.8rem;pointer-events:none"></div>
       <div class="hud movement-readout" id="movement-readout">Horizontal movement: — · Adjust altitude separately</div>
       <div class="altitude" id="altitude">Altitude: —</div>
       <div id="gm-note-hover" class="gm-note-hover" hidden></div>
@@ -584,15 +585,15 @@
 
   <footer>Wings of Atreia · VTT Prototype · No dedicated server required for this local proof-of-concept<br><strong>Clark Michael Zafra</strong></footer>
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-  <script src="multiplayer/protocol.js?v=20261109-live-scene-sync-1"></script>
+  <script src="multiplayer/protocol.js?v=20261222-stability-1"></script>
   <script src="multiplayer/authority.js?v=20261109-live-scene-sync-1"></script>
   <script src="multiplayer/lifecycle.js?v=20261109-live-scene-sync-1"></script>
-  <script src="multiplayer/vtt-adapter.js?v=20261222-connection-retry-1"></script>
-  <script src="app.js?v=20261222-connection-retry-1"></script>
+  <script src="multiplayer/vtt-adapter.js?v=20261222-stability-1"></script>
+  <script src="app.js?v=20261222-stability-1"></script>
   <script src="multi-scenes.js?v=20261108-storage-usage-1"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
-  <script src="overlay.js?v=20261107-horizontal-vertical-readout-1"></script>
+  <script src="overlay.js?v=20261222-stability-1"></script>
 
   <script id="woa-panel-organization">
     (() => {

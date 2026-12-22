@@ -266,3 +266,154 @@ test('peer signaling loss during an active player session returns to retry', () 
   assertRetry(x, /signaling connection was lost/);
   assert.equal(x.lost.length, 1);
 });
+
+function approveTestConnection(x, peer, name) {
+  const conn = new x.Connection(); conn.connect(); peer.emit('connection', conn);
+  x.sendTo(conn, 'JOIN_REQUEST', {characterName: name, attemptId: 'attempt-' + name});
+  const queue = x.get('multiplayer-join-queue');
+  queue.children.at(-1).children[1].click();
+  return conn;
+}
+
+test('idle broadcasts and unsynced camera changes do not send redundant scenes or revisions', () => {
+  const x = setup('host'); let counter = 0, position = 1, yaw = 0, sync = false;
+  x.sandbox.WoAVTTMultiplayerHooks.buildPlayerSnapshot = () => ({
+    tokens: [{id:'ranger', x:position}], savedAt:String(++counter), camera:{yaw}
+  });
+  x.sandbox.WoAVTTMultiplayerHooks.getSceneMetadata = () => ({cameraSync:sync,gmPing:null});
+  x.get('multiplayer-start-host').click(); const peer=x.peers[0]; peer.emit('open','gm');
+  const conn=approveTestConnection(x,peer,'Alice'), startingCount=conn.sent.length, startingRevision=x.sandbox.WoAVTTMultiplayer.getState().revision;
+  for(let i=0;i<5;i++){
+    yaw++;
+    x.sandbox.WoAVTTMultiplayer.publishScene({data:{}});
+    x.tick(180);
+  }
+  assert.equal(conn.sent.length,startingCount);
+  assert.equal(x.sandbox.WoAVTTMultiplayer.getState().revision,startingRevision);
+  position=3;
+  x.sandbox.WoAVTTMultiplayer.publishScene({data:{}});x.tick(180);
+  assert.equal(conn.sent.filter(m=>m.type==='STATE_SNAPSHOT').length,2);
+  sync=true;
+  x.sandbox.WoAVTTMultiplayer.publishScene({data:{}});x.tick(180);
+  assert.equal(conn.sent.filter(m=>m.type==='STATE_SNAPSHOT').at(-1).payload.cameraSync,true);
+});
+
+test('large Unicode and escaped descriptions split into valid bounded protocol packets', () => {
+  const x=setup('host');
+  const description=('龍"\\').repeat(19000);
+  x.sandbox.WoAVTTMultiplayerHooks.buildPlayerSnapshot=()=>({tokens:[{id:'ranger',description}]});
+  x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+  const conn=approveTestConnection(x,peer,'Alice');
+  const meta=conn.sent.find(m=>m.type==='STATE_SNAPSHOT').payload;
+  const chunks=conn.sent.filter(m=>m.type==='STATE_UPDATE');
+  assert.equal(meta.total,chunks.length);
+  assert.ok(chunks.length>1);
+  for(const packet of chunks)assert.equal(x.sandbox.WoAMultiplayerFoundation.validateMessage(packet).ok,true);
+  const serialized=chunks.map(m=>m.payload.data).join('');
+  assert.equal(meta.byteLength,new TextEncoder().encode(serialized).length);
+  assert.equal(JSON.parse(serialized).tokens[0].description,description);
+});
+
+test('oversized scenes report a failure once rather than flood the player with errors', () => {
+  const x=setup('host'); const large='a'.repeat(2600001);
+  x.sandbox.WoAVTTMultiplayerHooks.buildPlayerSnapshot=()=>({tokens:[{id:'ranger',description:large}]});
+  x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+  const conn=approveTestConnection(x,peer,'Alice');
+  assert.equal(conn.sent.filter(m=>m.type==='ERROR').length,1);
+  assert.match(x.get('multiplayer-status').textContent,/could not be sent/);
+  x.sandbox.WoAVTTMultiplayer.publishScene({data:{}});x.tick(180);
+  assert.equal(conn.sent.filter(m=>m.type==='ERROR').length,1);
+});
+
+test('camera sync and GM ping metadata arrive on the actual scene message; obsolete revisions are ignored', () => {
+  const x=setup(), {conn}=x.open();
+  x.sendTo(conn,'JOIN_ACCEPTED',{},2);
+  const gmPing={x:1,y:2,startedAt:10,expiresAt:1000};
+  const serialized='{"tokens":[]}';
+  x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'camera',total:1,byteLength:serialized.length,cameraSync:true,gmPing},2);
+  x.sendTo(conn,'STATE_UPDATE',{transferId:'camera',index:0,total:1,data:serialized},2);
+  assert.equal(x.received.length,1);
+  assert.equal(x.received[0].cameraSync,true);
+  assert.equal(x.received[0].gmPing.x,1);
+  x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'stale',total:1},1);
+  x.sendTo(conn,'STATE_UPDATE',{transferId:'stale',index:0,total:1,data:serialized},1);
+  assert.equal(x.received.length,1);
+});
+
+test('initial scene application failure keeps the player out of a false connected state', () => {
+  const x=setup(), {peer,conn}=x.open();
+  x.sandbox.WoAVTTMultiplayerHooks.receiveRemoteScene=()=>false;
+  x.initialScene(conn);
+  assertRetry(x,/Scene validation failed/);
+  assert.equal(peer.destroyed,true);
+});
+
+test('approved connection identity cannot be silently replaced by a duplicate join', () => {
+  const x=setup('host');
+  x.sandbox.WoAVTTMultiplayerHooks.buildPlayerSnapshot=name=>({tokens:[],identity:{playerName:name}});
+  x.get('multiplayer-start-host').click(); const peer=x.peers[0];peer.emit('open','gm');
+  const conn=approveTestConnection(x,peer,'Alice');
+  x.sendTo(conn,'JOIN_REQUEST',{characterName:'Different Name'});
+  assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingPlayers,0);
+  assert.equal(x.sandbox.WoAVTTMultiplayer.getState().connectedPlayers,1);
+  x.sendTo(conn,'STATE_SNAPSHOT_REQUEST');
+  assert.equal(JSON.parse(conn.sent.filter(m=>m.type==='STATE_UPDATE').at(-1).payload.data).identity.playerName,'Alice');
+});
+
+test('round cancellation rejects all queued moves and clears pending indicators', () => {
+  const x=setup('host');const cleared=[];
+  x.sandbox.WoAVTTMultiplayerHooks.clearPendingMovement=id=>cleared.push(id);
+  x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+  const conn=approveTestConnection(x,peer,'Alice');
+  x.sendTo(conn,'ACTION_REQUEST',{action:'MOVE_OBJECT',objectType:'token',objectId:'ranger',requestId:'move-1',base:{x:0,y:0,z:0},proposed:{x:1,y:1,z:5}});
+  assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,1);
+  x.sandbox.WoAVTTMultiplayer.cancelPendingMovements('Round ended');
+  assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,0);
+  assert.deepEqual(cleared,['move-1']);
+  assert.equal(conn.sent.at(-1).type,'ACTION_RESULT');
+  assert.equal(conn.sent.at(-1).payload.ok,false);
+});
+
+test('movement approval includes exact authoritative position after sending the snapshot', () => {
+  const x=setup('host');
+  x.sandbox.WoAVTTMultiplayerHooks.applyApprovedMovement=()=>({ok:true,position:{x:2,y:1,z:5}});
+  x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+  const conn=approveTestConnection(x,peer,'Alice');
+  x.sendTo(conn,'ACTION_REQUEST',{action:'MOVE_OBJECT',objectType:'token',objectId:'ranger',requestId:'move-1',base:{x:0,y:0,z:0},proposed:{x:2,y:1,z:5}});
+  x.get('multiplayer-movement-queue').children[0].children[1].click();
+  assert.equal(conn.sent.at(-2).type,'STATE_UPDATE');
+  assert.equal(conn.sent.at(-1).type,'ACTION_RESULT');
+  assert.equal(conn.sent.at(-1).payload.position.z,5);
+});
+
+test('remote measurement is relayed only from approved players with visible endpoints, and cleared on disconnect', () => {
+  const x=setup('host'), received=[];
+  x.sandbox.WoAVTTMultiplayerHooks.buildPlayerSnapshot=()=>({tokens:[{id:'ranger'},{id:'other'}],assets:[]});
+  x.sandbox.WoAVTTOverlayHooks={receiveSharedMeasurement:m=>received.push(m)};
+  x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+  const a=approveTestConnection(x,peer,'Alice'), b=approveTestConnection(x,peer,'Bob');
+  const stranger=new x.Connection();stranger.connect();peer.emit('connection',stranger);
+  const m={start:{tokenId:'ranger',name:'Not needed'},end:{tokenId:'other'},complete:true,mode:'3d'};
+  x.sendTo(stranger,'MEASUREMENT_UPDATE',{measurement:m});
+  x.sendTo(a,'MEASUREMENT_UPDATE',{measurement:{...m,end:{tokenId:'gm-only'}}});
+  assert.equal(received.length,0);
+  x.sendTo(a,'MEASUREMENT_UPDATE',{measurement:m});
+  assert.equal(received.length,1);
+  assert.equal(received[0].start.name,undefined);
+  assert.equal(b.sent.at(-1).type,'MEASUREMENT_UPDATE');
+  assert.equal(b.sent.at(-1).payload.measurement.mode,'3d');
+  a.close();
+  assert.equal(received.at(-1),null);
+  assert.equal(b.sent.at(-1).payload.measurement,null);
+});
+
+test('scene synchronization errors remain visible after admission and clear on a good snapshot',()=>{
+  const x=setup(), {conn}=x.open();x.initialScene(conn);
+  x.sendTo(conn,'ERROR',{message:'Scene exceeds the transfer limit.'});
+  const warning=x.get('remote-sync-warning');
+  assert.equal(warning.hidden,false);
+  assert.match(warning.textContent,/transfer limit/);
+  x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'next',total:1},2);
+  x.sendTo(conn,'STATE_UPDATE',{transferId:'next',index:0,total:1,data:'{"tokens":[]}'},2);
+  assert.equal(warning.hidden,true);
+});

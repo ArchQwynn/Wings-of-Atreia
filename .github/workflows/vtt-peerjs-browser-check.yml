@@ -65,7 +65,11 @@ jobs:
               await gm.locator('#multiplayer-movement-queue button').nth(1).evaluate(el=>el.click());
               await a.waitForFunction(()=>pendingMoveProposal===null);
               for(const page of pages)assert.deepEqual(await read(page),proposed);
-              console.log('Three-browser PeerJS approval and rejection passed');
+              assert.equal(await a.evaluate(()=>playerScreenChannel===null),true);
+              assert.equal(await b.evaluate(()=>playerScreenChannel===null),true);
+              const yaw=await gm.evaluate(()=>{document.getElementById('player-camera-sync').checked=true;state.camera.yaw+=.25;const now=Date.now();state.gmPing={x:2,y:3,startedAt:now,expiresAt:now+15000};broadcastPlayerScene();return state.camera.yaw});
+              for(const page of [a,b])await page.waitForFunction(y=>Math.abs(state.camera.yaw-y)<.001&&state.gmPing?.x===2&&state.gmPing?.y===3,yaw,{timeout:10000});
+              console.log('Three-browser PeerJS approval, rejection, remote camera sync, ping and local-channel isolation passed');
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS

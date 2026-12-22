@@ -1,0 +1,93 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const app=readFileSync(path.join(__dirname,'../../app.js'),'utf8');
+const overlays=readFileSync(path.join(__dirname,'../../overlay.js'),'utf8');
+const extract=(from,to,source=app)=>{
+ const start=source.indexOf(from),end=source.indexOf(to,start+from.length);
+ assert.ok(start>=0&&end>start);
+ return source.slice(start,end);
+};
+
+test('player snapshots preserve public token visibility but redact non-owner private status and spare images',()=>{
+ const status={hpCurrent:42,hpMaximum:60,tempHp:3,ac:17,lifeStatus:'Alive'};
+ const common={visibility:'players',hidden:false,name:'Token',description:'Visible description',image:'image',imageSlots:['unused'],conditions:[{name:'Stunned'}],className:'Templar',classResource:{Resolve:{current:3}},status,playerInfo:{name:true,appearance:true,description:true,hp:true,ac:true,conditions:true,classResource:true}};
+ const scene={
+  tokens:[
+   {...common,id:'specific',assignment:'specific',players:['Alice']},
+   {...common,id:'all',assignment:'all'},
+   {...common,id:'gm',assignment:'gm'},
+   {...common,id:'unassigned',assignment:'unassigned',playerInfo:{name:false,appearance:false,description:false,hp:false,ac:false,conditions:false,classResource:false}}
+  ],
+  assets:[{id:'secret-prop',assignment:'all',visibility:'gm',image:'secret'}],
+  attachments:[{a:'token:specific',b:'token:gm'}],gmNotesPins:[{note:'secret'}],selected:'gm'
+ };
+ const context={sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm'},window:{WoAVTTOverlayHooks:{buildPlayerOverlays:ids=>[...ids]}},console};
+ vm.createContext(context);
+ vm.runInContext(extract('function buildPlayerSceneSnapshot','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
+ const alice=context.snapshot('Alice'),bob=context.snapshot('Bob'),local=context.snapshot('');
+ const get=(s,id)=>s.tokens.find(t=>t.id===id);
+ assert.equal(get(alice,'specific').status.hpCurrent,42);
+ assert.equal(get(bob,'specific').status.hpCurrent,0);
+ assert.equal(get(bob,'specific').playerInfo.hp,false);
+ assert.equal(get(bob,'specific').conditions.length,0);
+ assert.equal(get(bob,'specific').className,'');
+ assert.equal(get(local,'specific').status.hpCurrent,0);
+ assert.equal(get(bob,'all').status.hpCurrent,42);
+ assert.equal(get(bob,'gm'),undefined);
+ assert.equal(get(bob,'unassigned').name,'');
+ assert.equal(get(bob,'unassigned').image,'');
+ assert.equal(get(alice,'specific').imageSlots.length,0);
+ assert.equal(bob.assets.length,0);
+ assert.equal(bob.gmNotesPins.length,0);
+ assert.equal(bob.attachments.length,0);
+ assert.equal(bob.selected,null);
+ assert.equal(bob.tacticalOverlays.includes('gm'),false);
+ assert.equal(scene.tokens[0].status.hpCurrent,42);
+});
+
+test('movement success applies explicit GM coordinates and retains approved arrow',()=>{
+ const obj={x:9,y:9,z:9,_dragX:9,_dragY:9};
+ const proposal={requestId:'r',objectType:'token',objectId:'ranger',authoritative:{x:0,y:0,z:0}};
+ const state={movementIndicator:{preview:true}};
+ const context={pendingMoveProposal:proposal,state,objectFromKey:()=>obj,objectKey:()=>'',movementRequestUi:null,movementRequestStatus:()=>{},clearMovementProposal:()=>{}};
+ vm.createContext(context);
+ vm.runInContext(extract('function receiveMovementResult','function buildPlayerSceneSnapshot'),context);
+ const indicator={type:'token',tokenId:'ranger',from:{x:0,y:0},to:{x:2,y:1}};
+ context.receiveMovementResult({requestId:'r',ok:true,position:{x:2,y:1,z:5},indicator});
+ assert.deepEqual(obj,{x:2,y:1,z:5});
+ assert.equal(context.pendingMoveProposal,null);
+ assert.deepEqual(state.movementIndicator,indicator);
+});
+
+test('the renderer has a single continuous animation loop rather than scheduling on each explicit redraw',()=>{
+ const renderBody=extract('function render(){','function renderFrame()');
+ assert.equal(renderBody.includes('requestAnimationFrame('),false);
+ assert.equal((app.match(/requestAnimationFrame\(renderFrame\)/g)||[]).length,2);
+});
+
+test('remote Player Screens do not subscribe to local scene broadcasts; local previews request a snapshot',()=>{
+ const init=extract("if(playerScreenMode){sessionRoleEl.value='player'","\nif(!playerScreenMode){const pingButton");
+ function run(remotePlayerMode){
+  const channels=[];
+  function BroadcastChannel(name){this.name=name;this.messages=[];channels.push(this)}
+  BroadcastChannel.prototype.postMessage=function(m){this.messages.push(m)};
+  vm.runInNewContext(init,{playerScreenMode:true,remotePlayerMode,sessionRoleEl:{},sessionPlayerNameEl:{},document:{body:{classList:{add(){}}}},BroadcastChannel,playerScreenChannel:null,receivePlayerScene:()=>{}});
+  return channels;
+ }
+ assert.equal(run(true).length,0);
+ const local=run(false);
+ assert.equal(local.length,1);
+ assert.equal(local[0].messages[0].type,'scene-request');
+});
+
+test('public tactical overlays omit private or hidden-token-linked auras',()=>{
+ const shapes=[{id:'public',visibility:'players',kind:'circle'},{id:'private',visibility:'gm',kind:'circle'},{id:'hidden-aura',visibility:'players',kind:'aura',tokenId:'hidden'},{id:'visible-aura',visibility:'players',kind:'aura',tokenId:'visible'}];
+ const context={window:{},shapes,remote:false};
+ vm.runInNewContext(extract('window.WoAVTTOverlayHooks=','  function refreshToolButtons',overlays),context);
+ const ids=new Set(['visible']);
+ assert.equal(context.window.WoAVTTOverlayHooks.buildPlayerOverlays(ids).map(s=>s.id).join(','),'public,visible-aura');
+});
