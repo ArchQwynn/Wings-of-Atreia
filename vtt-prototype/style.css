@@ -878,3 +878,34 @@ html body.player-join-gate {
 
 /* Mixed-selection bulk visibility controls */
 .bulk-visibility-panel{display:grid;gap:3px;padding:2px 0 4px}.bulk-visibility-panel .context-menu-heading{padding:5px 9px;color:var(--muted);font-size:.66rem;letter-spacing:.08em}
+
+/* A GM can reclaim the battlefield without removing or resetting its controls. */
+.topbar { gap: 8px; }
+.topbar-actions { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+#gm-panel-toggle {
+  border: 1px solid var(--line); border-radius: 7px; background: #172438;
+  color: var(--text); padding: 8px 12px; font: inherit; font-size: .78rem;
+  font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+#gm-panel-toggle:hover { border-color: var(--accent); }
+#gm-panel-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#gm-panel-toggle[hidden], body.player-screen-mode #gm-panel-toggle { display: none !important; }
+body.gm-panel-collapsed:not(.player-screen-mode) {
+  display: flex !important; flex-direction: column; height: 100dvh !important;
+  min-height: 0 !important; overflow: hidden !important;
+}
+body.gm-panel-collapsed:not(.player-screen-mode) .topbar,
+body.gm-panel-collapsed:not(.player-screen-mode) footer { flex: 0 0 auto; }
+body.gm-panel-collapsed:not(.player-screen-mode) .layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+  flex: 1 1 auto; height: 0 !important; min-height: 0 !important; overflow: hidden !important;
+}
+body.gm-panel-collapsed:not(.player-screen-mode) .stage-card {
+  width: 100% !important; height: 100% !important; min-height: 0 !important;
+  border: 0 !important;
+}
+body.gm-panel-collapsed:not(.player-screen-mode) #gm-controls-panel { display: none !important; }
+@media (max-width: 520px) {
+  .topbar { height: auto; flex-wrap: wrap; }
+  #gm-panel-toggle { padding: 7px 9px; }
+}
