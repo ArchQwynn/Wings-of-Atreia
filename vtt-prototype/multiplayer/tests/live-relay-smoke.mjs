@@ -17,7 +17,21 @@ function socket(room,role,secret){
 }
 const clients=[];let gm;
 try{
- const health=await request("/api/health");assert.equal(health.service,"wings-of-atreia-realtime");assert.equal(health.stage,"vtt-relay-v1");assert.equal(health.binding,true);console.log("PASS: dedicated Worker deployment and Durable Object binding");
+ // Worker Builds and GitHub Actions run concurrently after a commit. Wait
+ // for the expected service version before creating any live test room.
+ const deadline=Date.now()+150000;
+ let health,lastHealthError;
+ do{
+  try{
+   health=await request("/api/health");
+   if(health.service==="wings-of-atreia-realtime"&&health.stage==="vtt-relay-v1"&&health.binding===true)break;
+   lastHealthError=Error("Waiting for relay deployment: stage="+String(health.stage)+", binding="+String(health.binding));
+  }catch(e){lastHealthError=e;}
+  if(Date.now()>=deadline)throw lastHealthError;
+  console.log(lastHealthError.message);
+  await new Promise(resolve=>setTimeout(resolve,5000));
+ }while(true);
+ assert.equal(health.service,"wings-of-atreia-realtime");assert.equal(health.stage,"vtt-relay-v1");assert.equal(health.binding,true);console.log("PASS: dedicated Worker deployment and Durable Object binding");
  const room=await request("/api/vtt/rooms",{method:"POST"});assert.match(room.roomId,/^[a-f0-9]{32}$/);assert.match(room.secret,/^[a-f0-9]{64}$/);
  gm=socket(room.roomId,"host",room.secret);clients.push(gm);await gm.next(m=>m.type==="ready");console.log("PASS: room creation and authenticated GM");
  const join=async name=>{const p=socket(room.roomId,"player");clients.push(p);await p.next(m=>m.type==="ready");const id=(await gm.next(m=>m.type==="participant")).id;p.send("JOIN_REQUEST",{characterName:name});await gm.next(m=>m.type==="data"&&m.id===id&&m.packet.type==="JOIN_REQUEST");gm.send("JOIN_ACCEPTED",{},id);await p.next(m=>m.packet?.type==="JOIN_ACCEPTED");return {...p,id};};
