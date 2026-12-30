@@ -50,9 +50,13 @@ function pruneInvalidMovementRequests(){
 function movementQueueRender(){if(!ui.moveQueue)return;ui.moveQueue.replaceChildren();if(!s.movementRequests.size){ui.moveQueue.textContent='No pending movement requests.';return}s.movementRequests.forEach((request,requestId)=>{
  const row=document.createElement('div');row.className='multiplayer-request';
  const label=document.createElement('span');label.textContent=request.playerName+' · '+(request.objectType==='asset'?'Asset: ':'Token: ')+(request.objectName||request.objectId||request.tokenId)+' · X '+request.base.x+' → '+request.proposed.x+', Y '+request.base.y+' → '+request.proposed.y+', Z '+request.base.z+' → '+request.proposed.z+' ft';
+ const advisory=root.WoAVTTMultiplayerHooks?.movementAdvisory?.(request);if(advisory)label.textContent+=' · '+advisory;
+ const free=document.createElement('input');free.type='checkbox';free.checked=false;
+ const freeLabel=document.createElement('label');freeLabel.className='movement-free-label';const freeText=document.createElement('span');freeText.textContent='Approve without spending movement';freeLabel.append(free,freeText);
  const yes=document.createElement('button');yes.type='button';yes.textContent='Approve';
  yes.onclick=()=>{
   if(s.movementRequests.get(requestId)!==request||!s.approved.has(request.connection))return;
+  request.countMovement=!free.checked;
   let result;try{result=root.WoAVTTMultiplayerHooks?.applyApprovedMovement?.(request)}catch(e){result={ok:false,message:'Movement could not be applied.'}}
   if(!result?.ok){const message=result?.message||'Movement could not be applied.';resolvePending(requestId,request,'invalidated',message,result?.position);status(message,'error');return}
   s.movementRequests.delete(requestId);movementQueueRender();s.revision++;
@@ -63,7 +67,7 @@ function movementQueueRender(){if(!ui.moveQueue)return;ui.moveQueue.replaceChild
   if(s.movementRequests.get(requestId)!==request)return;
   const valid=checkMovement(request);resolvePending(requestId,request,'rejected','The GM rejected this movement request.',valid.position);status('Movement request rejected.');
  };
- row.append(label,yes,no);ui.moveQueue.append(row)
+ row.append(label,yes,no);if(request.objectType==='token')row.append(freeLabel);ui.moveQueue.append(row)
 })}
 function queueRender(){if(!ui.queue)return;ui.queue.replaceChildren();if(!s.pending.size){ui.queue.textContent='No pending join requests.';return}s.pending.forEach((entry,conn)=>{const row=document.createElement('div');row.className='multiplayer-request';const label=document.createElement('span');label.textContent=entry.name+' is requesting to join';const yes=document.createElement('button');yes.type='button';yes.textContent='Approve';yes.onclick=()=>approve(conn);const no=document.createElement('button');no.type='button';no.textContent='Reject';no.onclick=()=>reject(conn);row.append(label,yes,no);ui.queue.append(row)})}
 function snapshot(playerName=''){return root.WoAVTTMultiplayerHooks?.buildPlayerSnapshot?.(playerName)||null}
@@ -259,5 +263,5 @@ function close(message='Multiplayer session closed.',kind='info'){
 }
 ui.hostButton?.addEventListener('click',startHost);ui.joinButton?.addEventListener('click',join);ui.cancel?.addEventListener('click',()=>{if(['connecting','approval','loading'].includes(s.joinPhase))failPlayer('Connection attempt cancelled.',s.peer,'info')});ui.end?.addEventListener('click',()=>close());ui.copy?.addEventListener('click',()=>{if(ui.invite?.value)navigator.clipboard?.writeText(ui.invite.value).then(()=>status('Invitation link copied.','good')).catch(()=>status('Copy failed. Select and copy the link.','error'))});
 setMode();
-root.WoAVTTMultiplayer=Object.freeze({getState:()=>({role:s.role,sessionId:s.sessionId,connectedPlayers:s.approved.size,pendingPlayers:s.pending.size,pendingMovementRequests:s.movementRequests.size,revision:s.revision}),publishScene,publishMeasurement:measurement=>s.role==='player'&&s.joinPhase==='connected'&&s.connection?.open?send(s.connection,'MEASUREMENT_UPDATE',{measurement}):false,cancelPendingMovements:message=>{if(s.role==='host')cancelPendingMovements(message)},requestMovement:payload=>s.role==='player'&&s.joinPhase==='connected'&&s.connection?.open?send(s.connection,'ACTION_REQUEST',{...payload,action:'MOVE_OBJECT'}):false,cancelMovementRequest:requestId=>s.role==='player'&&s.joinPhase==='connected'&&s.connection?.open?send(s.connection,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId}):false,close:()=>close()});
+root.WoAVTTMultiplayer=Object.freeze({getState:()=>({role:s.role,sessionId:s.sessionId,connectedPlayers:s.approved.size,pendingPlayers:s.pending.size,pendingMovementRequests:s.movementRequests.size,revision:s.revision}),publishScene,publishMeasurement:measurement=>s.role==='player'&&s.joinPhase==='connected'&&s.connection?.open?send(s.connection,'MEASUREMENT_UPDATE',{measurement}):false,cancelPendingMovements:message=>{if(s.role==='host')cancelPendingMovements(message)},cancelPendingMovementsForObject:(type,id,message)=>{if(s.role==='host')for(const [requestId,request] of [...s.movementRequests])if(request.objectType===type&&(request.objectId||request.tokenId)===id)resolvePending(requestId,request,'invalidated',message,checkMovement(request).position)},requestMovement:payload=>s.role==='player'&&s.joinPhase==='connected'&&s.connection?.open?send(s.connection,'ACTION_REQUEST',{...payload,action:'MOVE_OBJECT'}):false,cancelMovementRequest:requestId=>s.role==='player'&&s.joinPhase==='connected'&&s.connection?.open?send(s.connection,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId}):false,close:()=>close()});
 })(window);

@@ -13,9 +13,10 @@
   let collection=null, db=null, ready=false, saveQueue=Promise.resolve();
   const clone=value=>JSON.parse(JSON.stringify(value));
   const makeId=()=> 'scene-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-  const persistentFields=['name','glyph','color','borderColor','visibility','assignment','players','image','imageZoom','imageX','imageY','imageSlots','status','conditions','className','classResource','runeMarks','playerInfo','specificPlayerInfo'];
+  const persistentFields=['name','glyph','color','borderColor','visibility','assignment','players','image','imageZoom','imageX','imageY','imageSlots','status','conditions','className','classResource','runeMarks','playerInfo','specificPlayerInfo','combatMovement'];
   const defaultCharacterFields=t=>{
     const out={};for(const k of persistentFields)if(t[k]!==undefined)out[k]=clone(t[k]);
+    if(out.combatMovement)out.combatMovement=window.WoAVTTCombatMovement.reset(out.combatMovement);
     return out;
   };
   function openDB(){
@@ -44,7 +45,7 @@
   }
   function applySharedCharacters(snapshot){
     const data=clone(snapshot);
-    data.tokens=(data.tokens||[]).map(token=>({...token,...clone(collection.characters[token.id]||{})}));
+    data.tokens=(data.tokens||[]).map(token=>{const shared=clone(collection.characters[token.id]||{}),out={...token,...shared};if(shared.combatMovement){const local=window.WoAVTTCombatMovement.normalize(token.combatMovement);out.combatMovement={...shared.combatMovement,used:local.used,horizontal:local.horizontal,ascended:local.ascended,descended:local.descended,airborneMovement:local.airborneMovement}}return out});
     return data;
   }
   window.woaGetSceneUsage=()=>({
@@ -115,7 +116,7 @@
   function newBlankSnapshot(){
     const data=clone(sceneSnapshot());
     data.terrain={};data.walls=[];data.map=null;data.attachments=[];data.gmNotesPins=[];data.assets=[];data.tokens=[];
-    data.selected=null;data.combatTracker={round:1,turn:0};
+    data.selected=null;data.combatTracker={round:1,turn:0,activeTokenId:null};
     return data;
   }
   function addScene(name,data){
@@ -172,6 +173,8 @@
     source.data=sourceData;source.updatedAt=new Date().toISOString();
     const target=clone(destination.data);
     target.tokens=target.tokens.filter(t=>t.id!==tokenId);
+    if(moved.combatMovement)moved.combatMovement=window.WoAVTTCombatMovement.reset(moved.combatMovement);
+    if(sourceData.combatTracker?.activeTokenId===tokenId)sourceData.combatTracker.activeTokenId=null;
     target.tokens.push(clone(moved));
     target.selected=tokenId;
     destination.data=target;destination.updatedAt=new Date().toISOString();
