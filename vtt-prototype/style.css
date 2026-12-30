@@ -1007,3 +1007,19 @@ body.player-screen-mode #gm-request-alert { display: none !important; }
 
 #gm-controls-panel .gm-roster-search { width: 100%; margin-bottom: 8px; padding: 8px 9px; border: 1px solid #364d68; border-radius: 6px; background: #0b1524; color: var(--text); font: inherit; font-size: .76rem; }
 #gm-controls-panel #tokens { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Compact, searchable roster; override the earlier fixed-height standee grid. */
+#gm-controls-panel #tokens.token-list { grid-template-columns:minmax(0,1fr) !important; gap:5px; }
+#gm-controls-panel #tokens.token-list > .token { min-height:0; flex-direction:row; align-items:center; gap:8px; padding:8px; }
+#gm-controls-panel #tokens.token-list > .token > span { width:auto; flex:1 1 0; font-size:.8rem; }
+#gm-controls-panel #tokens.token-list > .token > small { width:auto; flex:0 1 100px; text-align:right; font-size:.65rem; }
+#gm-controls-panel #tokens.token-list > .token[hidden] { display:none !important; }
+.gm-desk-tools { grid-template-columns:minmax(0,1fr) 89px 39px 39px; }
+#gm-controls-panel .gm-desk-tools > button { min-height:30px; padding:5px 2px; border-radius:6px; font-size:.68rem; }
+#gm-controls-panel .gm-desk-tools > button:not(:disabled):hover { border-color:var(--accent); }
+@media (orientation: landscape) and (min-width:701px) {
+  body.gm-workspace-ready:not(.player-screen-mode):not(.gm-panel-collapsed) .layout {display:grid !important;}
+}
+@media (orientation: portrait), (max-width: 700px) {
+  .gm-desk-tools { grid-template-columns:minmax(0,1fr) 46px 46px; }
+}

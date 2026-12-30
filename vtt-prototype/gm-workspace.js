@@ -50,7 +50,11 @@
   jump.append(new Option('Jump to tool…',''));
   const width=el('select','gm-width-select'); width.id='gm-workspace-width'; width.setAttribute('aria-label','GM panel width'); width.title='GM panel width (desktop)';
   for(const [value,label] of [['320','Compact'],['380','Standard'],['460','Wide']])width.append(new Option(label,value));
-  tools.append(jump,width); header.append(tools);
+  const undo=button('gm-workspace-undo','Undo'),redo=button('gm-workspace-redo','Redo');
+  undo.title='Undo last action (Ctrl+Z)';redo.title='Redo last action (Ctrl+Y)';
+  undo.addEventListener('click',()=>{if(isGM()&&undoHistory.length)undoLastAction();});
+  redo.addEventListener('click',()=>{if(isGM()&&redoHistory.length)redoLastAction();});
+  tools.append(jump,width,undo,redo); header.append(tools);
   const feedback=$('scene-save-status');
   if(feedback){feedback.classList.add('gm-workspace-feedback');header.append(feedback);}
   for (const group of groups) {
@@ -303,6 +307,7 @@
       else showTab(prefs.tab,{remember:false});
     }
     selected.hidden=!gm;
+    undo.disabled=!gm||!undoHistory.length;redo.disabled=!gm||!redoHistory.length;
     const sceneSelect=$('scene-active-select');
     const sceneName=sceneSelect?.selectedOptions[0]?.textContent?.trim()||'Current scene';
     setText(sceneLabel,sceneName);sceneLabel.title=sceneName;
