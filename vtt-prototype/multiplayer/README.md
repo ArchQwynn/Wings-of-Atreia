@@ -1,60 +1,23 @@
-# Wings of Atreia VTT — PeerJS Integration
+# Wings of Atreia VTT — Cloudflare WebSocket multiplayer
 
-This directory contains the opt-in remote multiplayer adapter for the VTT on the authoritative `main` branch. The foundation notes below describe the original integration milestones.
+The VTT's existing renderer, GM authority, local Player Screen, token permissions, movement requests, scene transfer, tactical overlays, camera/ping and measurement hooks remain intact. Remote multiplayer now uses a **separate Cloudflare Worker / Durable Object relay** rather than PeerJS and direct WebRTC connections. No public peer broker or TURN configuration is needed.
 
-## Current integration milestone
+- GM starts a room and shares an invitation. The private GM credential stays in memory; guests identify themselves with a character name and require GM approval.
+- The GM sends each player only their visibility-filtered snapshot; the relay enforces targeted delivery and blocks guest game traffic before GM approval.
+- Approved players' movement requests (including altitude and assets) enter the GM's queue. Approval changes the authoritative scene; rejection restores the previous position.
+- Players' own cameras remain local unless the GM explicitly synchronizes the camera. Public overlays and player measurements are relayed; GM-private information stays private.
+- Inactive local VTT use creates no relay connection. Same-device Player Screen previews still use their original BroadcastChannel.
+- On disconnect, players can retry the same invitation, enter the approval queue again, and receive the current scene. The GM relay retries transient disconnects using the same room; a GM browser/page reload requires a new invitation.
+- Up to 25 players plus one GM; scene transfers retain the existing 2.6 MB limit.
 
-- The existing VTT remains the application and renderer; the remote player opens the same VTT in Player Screen mode.
-- PeerJS 1.5.5 provides signaling and WebRTC data connections.
-- GM can start a session, copy a reusable invitation URL, and approve or reject each incoming join request.
-- The initial scene snapshot is built using the VTT's existing player-visibility filter. GM notes/pins and GM-only or unassigned tokens are excluded from that snapshot.
-- Snapshot JSON is transferred in ordered chunks, keeping each protocol message below the 64 KiB envelope limit. A 2.6 MB serialized snapshot cap is currently enforced.
-- Player camera state remains local when the initial scene is applied.
-- The adapter is opt-in. Normal VTT use does not create a PeerJS connection.
-- The existing same-device BroadcastChannel Player Screen remains available.
+## Files and tests
 
-## Connection and retry behavior
+- relay-peer.js: browser WebSocket transport boundary, no PeerJS CDN.
+- vtt-adapter.js: GM approval, snapshot revision/transfer and player UI.
+- protocol.js / authority.js / lifecycle.js: message and authority foundation.
+- ../cloudflare/worker.js and room.mjs: isolated Worker and Durable Object relay.
+- tests/: existing unit and regression tests, additional relay security/room tests, three-browser integration scenario.
 
-- Starting a GM session or establishing a player's signaling/data connection has a 30-second deadline.
-- Once a join request reaches the GM, the player waits for manual approval without a connection deadline. They can cancel the request and retry with the same invitation and character name.
-- After approval, the initial scene must arrive within 45 seconds.
-- A timeout, rejected request, transport error, or disconnected session releases the old peer and displays a retryable message on the Player Screen. Retry creates a fresh connection; a new GM session still requires its new invitation.
-- Local Player Screen mode does not require a remote invitation. These safeguards do not provide TURN relays or guarantee a connection across all networks.
+`node --test vtt-prototype/multiplayer/tests/*.test.js`
 
-## Current limitations
-
-- This is an initial scene-delivery milestone, not the completed multiplayer VTT.
-- GM scene changes are now sent to approved players as debounced, complete scene snapshots. Updates are revision-numbered and preserve each player's local camera. This is an initial live-sync layer, not yet an action-request/authorization gateway.
-- Player movement requests and GM approval of game actions are not yet connected to the live VTT.
-- Per-player visibility for tokens assigned to specific players is not yet individualized; the current initial snapshot uses the existing general Player Screen visibility filter.
-- Props/assets, tactical overlays, conditions, status, media-specific limits, and GM-authoritative Undo/Redo still need dedicated multiplayer integration.
-- The adapter currently uses PeerJS's default public signaling configuration. Production TURN relay configuration and real-world network reliability still need to be finalized.
-- Display names are labels, not authentication. GM approval is required, but the current adapter is a development integration and must not be treated as a security boundary.
-- Host signaling loss ends the session. No host recovery or session restoration is implemented.
-- The 25-player target is not validated by this milestone.
-
-## Foundation modules
-
-- `protocol.js`: versioned message envelopes and the 64 KiB message ceiling.
-- `authority.js`: host-generation/revision fencing, action authorization helpers, join approval queue, and visibility filtering.
-- `lifecycle.js`: explicit connection lifecycle transitions.
-- `vtt-adapter.js`: opt-in PeerJS host/join UI, approval queue, and initial snapshot transfer.
-- `connection-harness.html`: standalone PeerJS diagnostic harness; it does not load or modify the VTT.
-
-## Next implementation steps
-
-1. Add per-player actor identity and filtered snapshots for All Players, Specific Players, GM Only, and Unassigned objects.
-3. Add the authoritative movement request/approval gateway with stale-scene validation and one shared revision sequence.
-4. Add bounded media transfer rules for map, token, and asset images, with explicit size validation.
-5. Integrate props/assets, tactical shapes, status/conditions, and GM-authoritative Undo/Redo.
-6. Validate the integration with targeted new-behavior checks, then run broader regression and multi-participant testing before any merge or deployment.
-
-## Existing foundation tests
-
-The original isolated foundation tests are retained:
-
-```sh
-node --test vtt-prototype/multiplayer/tests/*.test.js
-```
-
-Passing those tests does not establish that the live VTT integration, production security, TURN relay, or capacity target is complete.
+The Cloudflare deployment configuration and live verification requirements are documented in ../cloudflare/README.md. Do not enable paid services without the project owner's approval.

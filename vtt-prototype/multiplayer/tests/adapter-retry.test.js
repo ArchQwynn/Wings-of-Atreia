@@ -141,11 +141,11 @@ test('PeerJS and data-connection errors surface a message and release the attemp
   assert.equal(retry.destroyed, true);
 });
 
-test('missing PeerJS gives a visible retry message instead of a hidden GM error', () => {
+test('missing multiplayer transport gives a visible retry message instead of a hidden GM error', () => {
   const x = setup();
   delete x.sandbox.Peer;
   x.start();
-  assertRetry(x, /PeerJS failed to load/);
+  assertRetry(x, /Multiplayer transport failed to load/);
   assert.equal(x.peers.length, 0);
 });
 

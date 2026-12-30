@@ -1,5 +1,6 @@
 (function(root){
 'use strict';
+const transport=()=>root.WoARelayPeer||root.Peer; // Peer injection remains only for existing isolated tests.
 const F=root.WoAMultiplayerFoundation,params=new URLSearchParams(location.search),playerMode=params.get('mode')==='player',sessionId=params.get('session');
 const $=id=>document.getElementById(id),s={peer:null,role:null,connection:null,connections:new Map(),pending:new Map(),approved:new Map(),generation:1,revision:0,sessionId:null,attemptId:null,transfer:null,lastPublishedSerialized:new Map(),failedSnapshotKeys:new Map(),pendingSceneData:null,publishTimer:null,movementRequests:new Map(),sharedMeasurement:null,joinPhase:'idle',joinTimer:null,hostTimer:null};
 const CONNECTION_TIMEOUT_MS=30000,INITIAL_SCENE_TIMEOUT_MS=45000;
@@ -10,13 +11,13 @@ function status(t,k){if(ui.status){ui.status.textContent=t;ui.status.dataset.sta
 function id(){return root.crypto?.randomUUID?.()||'woa-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)}
 function packet(type,payload){return F.createMessage(type,payload,{hostGeneration:s.generation,revision:s.revision})}
 function send(c,type,payload){if(!c?.open)return false;try{c.send(packet(type,payload));return true}catch(e){status(e.message,'error');return false}}
-function invitation(){const u=new URL(location.href);u.searchParams.set('mode','player');u.searchParams.set('session',s.sessionId);return u.toString()}
+function invitation(){const u=new URL(location.href);u.searchParams.delete('session');u.searchParams.set('mode','player');u.searchParams.set('session',s.sessionId);return u.toString()}
 function setMode(){if(ui.host)ui.host.hidden=playerMode;if(ui.join)ui.join.hidden=!playerMode;if(ui.end)ui.end.hidden=s.role!=='host';if(ui.hostButton)ui.hostButton.disabled=s.role==='host';if(ui.cancel)ui.cancel.hidden=!['connecting','approval','loading'].includes(s.joinPhase);document.body.classList.toggle('player-join-gate',playerMode&&!!sessionId&&s.joinPhase!=='connected')}
 function playerStatus(message,kind='info'){status(message,kind);if(ui.playerState){ui.playerState.textContent=message;ui.playerState.dataset.state=kind}}
 function clearJoinTimer(){if(s.joinTimer!==null)clearTimeout(s.joinTimer);s.joinTimer=null}
 function clearHostTimer(){if(s.hostTimer!==null)clearTimeout(s.hostTimer);s.hostTimer=null}
 function armJoinTimer(peer,ms,message){clearJoinTimer();const phase=s.joinPhase;s.joinTimer=setTimeout(()=>{if(s.peer===peer&&s.joinPhase===phase)failPlayer(message,peer)},ms)}
-function peerErrorMessage(error){switch(error?.type){case 'peer-unavailable':return 'The Game Master session could not be found. Ask the GM to confirm the session is active and the invitation is current.';case 'network':case 'server-error':case 'socket-error':case 'socket-closed':case 'disconnected':return 'The signaling service could not be reached. Check your internet connection and try again.';case 'webrtc':return 'A direct connection to the Game Master could not be established. Check your network and try again.';case 'browser-incompatible':return 'This browser does not support the required multiplayer connection.';default:return 'Multiplayer connection failed'+(error?.message?': '+error.message:'.')}}
+function peerErrorMessage(error){switch(error?.type){case 'peer-unavailable':return 'The Game Master session could not be found. Ask the GM to confirm the session is active and the invitation is current.';case 'relay':return error.message||'The room service rejected this connection.';case 'network':if(root.WoARelayPeer)return error.message||'The VTT room service could not be reached.';case 'server-error':case 'socket-error':case 'socket-closed':case 'disconnected':return 'The signaling service could not be reached. Check your internet connection and try again.';case 'webrtc':return 'A direct connection to the Game Master could not be established. Check your network and try again.';case 'browser-incompatible':return 'This browser does not support the required multiplayer connection.';default:return 'Multiplayer connection failed'+(error?.message?': '+error.message:'.')}}
 function disposePeer(peer,conn){try{conn?.close()}catch(e){console.warn('Could not close multiplayer connection:',e)}try{if(peer&&!peer.destroyed)peer.destroy()}catch(e){console.warn('Could not destroy multiplayer peer:',e)}}
 function failPlayer(message,expectedPeer=s.peer,kind='error'){
  if(s.peer!==expectedPeer)return;
@@ -102,15 +103,16 @@ function approve(conn){const entry=s.pending.get(conn);if(!entry)return;s.pendin
 function reject(conn){if(!s.pending.has(conn))return;send(conn,'JOIN_REJECTED',{reason:'The GM declined this request.'});s.pending.delete(conn);conn.close();queueRender();status('Join request rejected.')}
 function acceptConnection(conn,peer=s.peer){conn.on('data',raw=>{if(s.peer!==peer||s.role!=='host')return;const v=F.validateMessage(raw);if(!v.ok){send(conn,'ERROR',{message:v.error});return}const m=v.message;if(m.hostGeneration!==s.generation)return;if(m.type==='JOIN_REQUEST'){if(s.approved.has(conn)||s.pending.has(conn))return;const name=String(m.payload.characterName||m.payload.displayName||'').trim().slice(0,40);if(!name||s.pending.size+s.approved.size>=25){send(conn,'JOIN_REJECTED',{reason:name?'Session is full.':'A display name is required.'});return}s.pending.set(conn,{name,attemptId:m.payload.attemptId||id()});queueRender();status(name+' is waiting for GM approval.');}else if(m.type==='ACTION_REQUEST'&&s.approved.has(conn)){const p=m.payload||{},entry=s.approved.get(conn);const objectType=p.objectType||(p.action==='MOVE_TOKEN'?'token':'');const objectId=p.objectId||p.tokenId;if(p.action!=='MOVE_OBJECT'&&p.action!=='MOVE_TOKEN'||!['token','asset'].includes(objectType)||typeof p.requestId!=='string'||p.requestId.length>100||typeof objectId!=='string'||!p.base||!p.proposed||![p.base.x,p.base.y,p.base.z,p.proposed.x,p.proposed.y,p.proposed.z].every(Number.isFinite)){send(conn,'ACTION_RESULT',{requestId:p.requestId||'',ok:false,message:'Invalid movement request.'});return}if(s.movementRequests.has(p.requestId))return;const request={...p,objectType,objectId,tokenId:objectType==='token'?objectId:undefined,playerName:entry.name,connection:conn,createdAt:Date.now()};s.movementRequests.set(p.requestId,request);root.WoAVTTMultiplayerHooks?.setPendingMovement?.(request);movementQueueRender();status(entry.name+' submitted a movement request.');}else if(m.type==='MEASUREMENT_UPDATE'&&s.approved.has(conn)){if(Object.prototype.hasOwnProperty.call(m.payload,'measurement'))relayMeasurement(conn,m.payload.measurement)}else if(m.type==='STATE_SNAPSHOT_REQUEST'&&s.approved.has(conn)){sendSnapshot(conn,snapshot(s.approved.get(conn)?.name||''),true);}});conn.on('close',()=>{if(s.peer!==peer||s.role!=='host')return;if(s.sharedMeasurement?.owner===conn)relayMeasurement(conn,null);s.pending.delete(conn);s.approved.delete(conn);s.lastPublishedSerialized.delete(conn);s.failedSnapshotKeys.delete(conn);for(const [requestId,request] of s.movementRequests){if(request.connection===conn){root.WoAVTTMultiplayerHooks?.clearPendingMovement?.(requestId);s.movementRequests.delete(requestId)}}movementQueueRender();queueRender();status('A participant disconnected.')});conn.on('error',e=>{if(s.peer===peer&&s.role==='host')status('Player connection error: '+e.message,'error')})}
 function startHost(){
- if(!root.Peer){status('PeerJS failed to load. Check internet access and reload.','error');return}
+ if(!transport()){status('Multiplayer transport failed to load. Refresh the page.','error');return}
  if(s.peer)return;
  s.role='host';s.revision=0;status('Starting GM session…');setMode();
  let peer;
- try{peer=new root.Peer();s.peer=peer}catch(e){close(peerErrorMessage(e),'error');return}
- s.hostTimer=setTimeout(()=>{if(s.peer===peer&&!s.sessionId)close('GM session could not start within 30 seconds. Check your internet connection and start a new session.','error')},CONNECTION_TIMEOUT_MS);
+ try{peer=new (transport())();s.peer=peer}catch(e){close(peerErrorMessage(e),'error');return}
+ s.hostTimer=setTimeout(()=>{if(s.peer===peer&&!s.sessionId)close('GM session could not start within 30 seconds. Check the room service and internet connection, then start a new session.','error')},CONNECTION_TIMEOUT_MS);
  peer.on('open',peerId=>{if(s.peer!==peer)return;clearHostTimer();s.sessionId=peerId;if(ui.invite)ui.invite.value=invitation();status('Session ready. Share the invitation link.','good')});
  peer.on('connection',conn=>{if(s.peer===peer)acceptConnection(conn,peer);else conn.close()});
- peer.on('disconnected',()=>{if(s.peer===peer)close('GM signaling connection lost. This session has ended. Start a new session.','error')});
+ peer.on('reconnecting',()=>{if(s.peer===peer)status('GM relay connection interrupted. Reconnecting; players can retry the same invitation.','error')});
+ peer.on('disconnected',()=>{if(s.peer===peer)close('GM relay connection lost. Start a new session.','error')});
  peer.on('error',e=>{if(s.peer!==peer)return;const message=peerErrorMessage(e);if(!s.sessionId||peer.destroyed)close(message,'error');else status(message,'error')});
 }
 function join(){
@@ -118,13 +120,13 @@ function join(){
  if(!name){playerStatus('Please enter your Character Name.','error');ui.name?.focus();return}
  if(!sessionId){playerStatus('Open the invitation link supplied by the GM.','error');return}
  if(s.peer)return;
- if(!root.Peer){failPlayer('PeerJS failed to load. Check your internet connection or reload this invitation.');return}
+ if(!transport()){failPlayer('Multiplayer transport failed to load. Refresh the invitation.');return}
  s.role='player';s.attemptId=id();s.joinPhase='connecting';
  if(ui.joinButton){ui.joinButton.disabled=true;ui.joinButton.textContent='Connecting…'}
  if(ui.name)ui.name.disabled=true;
  playerStatus('Connecting to the Game Master…');setMode();
  let peer;
- try{peer=new root.Peer();s.peer=peer}catch(e){failPlayer(peerErrorMessage(e));return}
+ try{peer=new (transport())();s.peer=peer}catch(e){failPlayer(peerErrorMessage(e));return}
  armJoinTimer(peer,CONNECTION_TIMEOUT_MS,'Could not connect to the Game Master within 30 seconds. Check your internet connection and confirm that the GM session is still active.');
  peer.on('open',()=>{
   if(s.peer!==peer||s.joinPhase!=='connecting'||s.connection)return;
