@@ -14,11 +14,12 @@ const extract=(from,to,source=app)=>{
 
 test('player snapshots preserve public token visibility but redact non-owner private status and spare images',()=>{
  const status={hpCurrent:42,hpMaximum:60,tempHp:3,ac:17,lifeStatus:'Alive'};
- const common={visibility:'players',hidden:false,name:'Token',description:'Visible description',image:'image',imageSlots:['unused'],conditions:[{name:'Stunned'}],className:'Templar',classResource:{Resolve:{current:3}},status,playerInfo:{name:true,appearance:true,description:true,hp:true,ac:true,conditions:true,classResource:true}};
+ const common={combatMovement:{kind:'daeva',slotsCurrent:3},visibility:'players',hidden:false,name:'Token',description:'Visible description',image:'image',imageSlots:['unused'],conditions:[{name:'Stunned'}],className:'Templar',classResource:{Resolve:{current:3}},status,playerInfo:{name:true,appearance:true,description:true,hp:true,ac:true,conditions:true,classResource:true}};
  const scene={
+  combatTracker:{round:1,turn:0,activeTokenId:'gm'},
   tokens:[
    {...common,id:'specific',assignment:'specific',players:['Alice']},
-   {...common,id:'shared-specific',assignment:'specific',players:['Alice','Charlie'],specificPlayerInfo:{name:false,appearance:false,description:false,hp:true,ac:true,conditions:true,classResource:true,size:false,altitude:false}},
+   {...common,id:'shared-specific',assignment:'specific',players:['Alice','Charlie'],specificPlayerInfo:{name:false,appearance:false,description:false,hp:true,ac:true,conditions:true,classResource:true,movement:true,size:false,altitude:false}},
    {...common,id:'mixed-specific',assignment:'specific',players:['Alice'],specificPlayerInfo:{name:true,appearance:true,description:true,hp:false,ac:true,conditions:false,classResource:false,size:true,altitude:true}},
    {...common,id:'assassin',assignment:'specific',players:['Alice'],className:'Assassin'},
    {...common,id:'all',assignment:'all',runeMarks:[{assassinId:'assassin',count:2}]},
@@ -36,6 +37,11 @@ test('player snapshots preserve public token visibility but redact non-owner pri
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob'),local=context.snapshot('');
  const get=(s,id)=>s.tokens.find(t=>t.id===id);
  assert.equal(get(alice,'specific').status.hpCurrent,42);
+ assert.equal(get(alice,'specific').combatMovement.slotsCurrent,3);
+ assert.equal(get(bob,'specific').combatMovement,undefined);
+ assert.equal(get(bob,'shared-specific').combatMovement.slotsCurrent,3);
+ assert.equal(get(bob,'all').combatMovement.slotsCurrent,3);
+ assert.equal(bob.combatTracker.activeTokenId,null);
  assert.equal(get(bob,'specific').status.hpCurrent,0);
  assert.equal(get(bob,'specific').playerInfo.hp,false);
  assert.equal(get(bob,'specific').conditions.length,0);

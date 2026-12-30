@@ -139,6 +139,7 @@
     }
   }
   addGroup('play','standees','Token roster',roster,true);
+  addGroup('play','combat-movement','Combat movement & flight',take('COMBAT MOVEMENT & FLIGHT'),true);
   addGroup('play','altitude','Altitude & view',take('TABLETOP'),false);
   addGroup('play','conditions','Conditions',take('CONDITIONS'),true);
   addGroup('play','resources','Class resources',take('CLASS RESOURCE'),false);
