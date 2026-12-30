@@ -51,7 +51,7 @@
   const width=el('select','gm-width-select'); width.id='gm-workspace-width'; width.setAttribute('aria-label','GM panel width'); width.title='GM panel width (desktop)';
   for(const [value,label] of [['320','Compact'],['380','Standard'],['460','Wide']])width.append(new Option(label,value));
   const undo=button('gm-workspace-undo','Undo'),redo=button('gm-workspace-redo','Redo');
-  undo.title='Undo last action (Ctrl+Z)';redo.title='Redo last action (Ctrl+Y)';
+  undo.title='Undo last edit in this scene (Ctrl+Z)';redo.title='Redo last edit in this scene (Ctrl+Y)';
   undo.addEventListener('click',()=>{if(isGM()&&undoHistory.length)undoLastAction();});
   redo.addEventListener('click',()=>{if(isGM()&&redoHistory.length)redoLastAction();});
   tools.append(jump,width,undo,redo); header.append(tools);
