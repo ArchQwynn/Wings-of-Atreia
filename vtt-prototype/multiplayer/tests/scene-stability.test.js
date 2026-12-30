@@ -107,3 +107,20 @@ test('public tactical overlays omit private or hidden-token-linked auras',()=>{
  const ids=new Set(['visible']);
  assert.equal(context.window.WoAVTTOverlayHooks.buildPlayerOverlays(ids).map(s=>s.id).join(','),'public,visible-aura');
 });
+
+test('GM validates movement without mutation, rejects stale coordinates, assignment or hidden objects, and never exposes hidden positions',()=>{
+ const token={id:'ranger',assignment:'specific',players:['Alice'],visibility:'players',x:1,y:2,z:5,locked:false,hidden:false};
+ let applied=0;
+ const context={isGM:()=>true,objectKey:(type,id)=>type+':'+id,objectFromKey:key=>key==='token:ranger'?token:null,MAX_ALTITUDE:120,ALTITUDE_STEP:5,changeRequestedGroupAltitude:()=>({ok:true,apply:()=>{applied++;return true}})};
+ vm.createContext(context);
+ vm.runInContext(extract('function movementPosition','function showMovementProposal')+extract('function validatePlayerMovementRequest','function applyApprovedPlayerMovement')+extract('function isAssignedPlayer','function specificTokenPlayerInfo'),context);
+ const request={objectType:'token',objectId:'ranger',playerName:' ALICE ',base:{x:1,y:2,z:5},proposed:{x:3,y:4,z:10}};
+ const valid=context.validatePlayerMovementRequest(request);
+ assert.equal(valid.ok,true);assert.equal(applied,0);assert.equal(token.x,1);
+ assert.equal(context.validatePlayerMovementRequest({...request,playerName:'Bob'}).ok,false);
+ assert.equal(context.validatePlayerMovementRequest({...request,proposed:{x:3,y:4,z:7}}).ok,false);
+ token.players.push('Charlie');assert.equal(context.validatePlayerMovementRequest({...request,accessKey:valid.accessKey}).ok,false);
+ token.players.pop();token.x=2;const stale=context.validatePlayerMovementRequest(request);assert.equal(stale.ok,false);assert.equal(stale.position.x,2);
+ token.x=1;token.locked=true;assert.equal(context.validatePlayerMovementRequest(request).ok,false);
+ token.locked=false;token.visibility='gm';const hidden=context.validatePlayerMovementRequest(request);assert.equal(hidden.ok,false);assert.equal(hidden.position,undefined);
+});
