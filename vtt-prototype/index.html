@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <title>Wings of Atreia VTT — Prototype</title>
-  <link rel="stylesheet" href="style.css?v=20261231-combat-movement-1">
+  <link rel="stylesheet" href="style.css?v=20261231-dungeon-structures-1">
 <style>.multiplayer-panel{border:1px solid var(--line,#354150);border-radius:10px;padding:12px;margin:12px 0}.multiplayer-panel input{width:100%;max-width:100%}.multiplayer-join-queue{display:grid;gap:8px;margin:10px 0}.multiplayer-request{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line,#354150);border-radius:8px}.multiplayer-request span{flex:1 1 100%}.multiplayer-panel [hidden]{display:none!important}#multiplayer-status[data-state="good"]{color:#248b54}#multiplayer-status[data-state="error"]{color:#b44}#multiplayer-cancel-join[hidden]{display:none!important}#multiplayer-player-state[data-state="error"]{color:#f6adad}#multiplayer-player-state[data-state="good"]{color:#a7e9bc}</style>
 </head>
 <body>
@@ -311,7 +311,12 @@
       <section>
         <div class="eyebrow">WALL EDITOR · GM</div>
         <div class="token-editor">
+          <label>Selected structure<select id="wall-select"><option value="">New wall / select on map</option></select></label>
           <label>Wall name<input id="wall-name" type="text" maxlength="80" value="Wall"></label>
+          <div class="editor-row">
+            <label>Shape<select id="wall-shape"><option value="line">Straight / diagonal</option><option value="curve">Curved</option><option value="circle">Circular</option></select></label>
+            <label id="wall-bow-label" hidden>Curve bow (ft, signed)<input id="wall-bow" type="number" min="-250" max="250" step="5" value="10"></label>
+          </div>
           <div class="editor-row">
             <label>Placement<select id="wall-placement-mode"><option value="grid" selected>Grid snapped</option><option value="free">Free placement</option></select></label>
             <label>Grid snap point<select id="wall-snap-mode"><option value="center" selected>Grid center</option><option value="corner">Grid corner / intersection</option><option value="line">Gridline midpoint (X)</option></select></label>
@@ -323,8 +328,30 @@
             <label>Thickness<select id="wall-thickness"><option value="1" selected>1 ft</option><option value="2">2 ft</option><option value="3">3 ft</option><option value="5">5 ft</option><option value="10">10 ft</option><option value="15">15 ft</option><option value="20">20 ft</option><option value="25">25 ft</option><option value="30">30 ft</option></select></label>
           </div>
           <div class="editor-row"><button data-action="wall-placement" class="wide">Place Wall</button></div>
-          <div class="editor-row"><button data-action="wall-update" disabled>Update Wall</button><button data-action="wall-lock" disabled>Lock Wall</button><button data-action="wall-delete" disabled>Delete Wall</button></div>
-          <p class="note" id="wall-status">Choose wall properties, click Place Wall, then drag on the battlefield. Select a wall to edit it. GM only.</p>
+          <div class="editor-row"><button id="wall-update" data-action="wall-update" disabled>Update Wall</button><button id="wall-lock" data-action="wall-lock" disabled>Lock Wall</button><button id="wall-delete" data-action="wall-delete" disabled>Delete Wall</button></div>
+          <p class="note" id="wall-status" role="status">Choose a shape, then drag on the battlefield. Select a wall to edit it.</p>
+          <div id="door-editor" class="dungeon-door-editor">
+            <strong>Doorways</strong>
+            <p class="note" id="door-help">Select a straight wall to add a doorway.</p>
+            <div id="door-controls" hidden>
+              <label>Selected door<select id="door-select"><option value="">New doorway</option></select></label>
+              <div class="dungeon-door-fields">
+                <label>Type<select id="door-kind"><option value="single">Single</option><option value="double">Double</option><option value="secret">Secret</option></select></label>
+                <label>Width (ft)<input id="door-width" type="number" min="5" max="50" step="1" value="5"></label>
+                <label>Center along wall (%)<input id="door-center" type="number" min="0" max="100" step="1" value="50"></label>
+                <label>Door height (ft)<input id="door-height" type="number" min="5" max="120" step="5" value="10"></label>
+                <label>Swing direction<select id="door-side"><option value="1">Left side of wall</option><option value="-1">Right side of wall</option></select></label>
+              </div>
+              <div class="dungeon-door-actions">
+                <button type="button" id="door-add" data-action="dungeon-door-add">Add Door</button>
+                <button type="button" id="door-update" data-action="dungeon-door-update">Update</button>
+                <button type="button" id="door-toggle" data-action="dungeon-door-toggle">Open Door</button>
+                <button type="button" id="door-reveal" data-action="dungeon-door-reveal" hidden>Reveal Secret Door</button>
+                <button type="button" id="door-remove" data-action="dungeon-door-remove">Remove</button>
+              </div>
+              <p class="note" id="door-status" role="status">Center is measured from the first wall endpoint. Doors must fit and may not overlap.</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -623,12 +650,13 @@
   <script src="multiplayer/lifecycle.js?v=20261109-live-scene-sync-1"></script>
   <script src="multiplayer/vtt-adapter.js?v=20261231-combat-movement-1"></script>
   <script src="combat-movement.js?v=20261231-combat-movement-1"></script>
-  <script src="app.js?v=20261231-combat-movement-1"></script>
+  <script src="dungeon-structures.js?v=20261231-dungeon-structures-1"></script>
+  <script src="app.js?v=20261231-dungeon-structures-1"></script>
   <script src="multi-scenes.js?v=20261231-combat-movement-1"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
   <script src="overlay.js?v=20261222-stability-1"></script>
 
-  <script src="gm-workspace.js?v=20261231-combat-movement-1"></script>
+  <script src="gm-workspace.js?v=20261231-dungeon-structures-1"></script>
 </body>
 </html>

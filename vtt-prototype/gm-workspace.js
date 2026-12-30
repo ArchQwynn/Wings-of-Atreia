@@ -170,7 +170,7 @@
   addGroup('objects','library','Asset library',library,false);
   addGroup('map','map-image','Battlefield map',take('BATTLEFIELD MAP · GM'),true);
   addGroup('map','terrain','Terrain & ramps',take('TERRAIN EDITOR · GM'),false);
-  addGroup('map','walls','Walls',take('WALL EDITOR · GM'),false);
+  addGroup('map','walls','Dungeon walls & doors',take('WALL EDITOR · GM'),false);
   addGroup('map','grid','Grid appearance',take('GRID DISPLAY · GM'),false);
   const scene=take('SCENE MANAGER');
   if(scene){

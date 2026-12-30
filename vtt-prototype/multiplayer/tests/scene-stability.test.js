@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
+const DungeonStructures=require('../../dungeon-structures.js');
 const app=readFileSync(path.join(__dirname,'../../app.js'),'utf8');
 const overlays=readFileSync(path.join(__dirname,'../../overlay.js'),'utf8');
 const extract=(from,to,source=app)=>{
@@ -17,6 +18,7 @@ test('player snapshots preserve public token visibility but redact non-owner pri
  const common={combatMovement:{kind:'daeva',slotsCurrent:3},visibility:'players',hidden:false,name:'Token',description:'Visible description',image:'image',imageSlots:['unused'],conditions:[{name:'Stunned'}],className:'Templar',classResource:{Resolve:{current:3}},status,playerInfo:{name:true,appearance:true,description:true,hp:true,ac:true,conditions:true,classResource:true}};
  const scene={
   combatTracker:{round:1,turn:0,activeTokenId:'gm'},
+  walls:[DungeonStructures.normalizeWall({id:'wall-private',x1:0,y1:0,x2:4,y2:0,doors:[{id:'secret',kind:'secret',width:5,center:50,revealed:false}]})],
   tokens:[
    {...common,id:'specific',assignment:'specific',players:['Alice']},
    {...common,id:'shared-specific',assignment:'specific',players:['Alice','Charlie'],specificPlayerInfo:{name:false,appearance:false,description:false,hp:true,ac:true,conditions:true,classResource:true,movement:true,size:false,altitude:false}},
@@ -31,7 +33,7 @@ test('player snapshots preserve public token visibility but redact non-owner pri
   assets:[{id:'secret-prop',assignment:'all',visibility:'gm',image:'secret'}],
   attachments:[{a:'token:specific',b:'token:gm'}],gmNotesPins:[{note:'secret'}],selected:'gm'
  };
- const context={sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm'},window:{WoAVTTOverlayHooks:{buildPlayerOverlays:ids=>[...ids]}},console};
+ const context={DungeonStructures,sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm'},window:{WoAVTTOverlayHooks:{buildPlayerOverlays:ids=>[...ids]}},console};
  vm.createContext(context);
  vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob'),local=context.snapshot('');
@@ -42,6 +44,9 @@ test('player snapshots preserve public token visibility but redact non-owner pri
  assert.equal(get(bob,'shared-specific').combatMovement.slotsCurrent,3);
  assert.equal(get(bob,'all').combatMovement.slotsCurrent,3);
  assert.equal(bob.combatTracker.activeTokenId,null);
+ assert.equal(bob.walls[0].doors.length,0);
+ assert.equal(alice.walls[0].doors.length,0);
+ assert.equal(scene.walls[0].doors.length,1);
  assert.equal(get(bob,'specific').status.hpCurrent,0);
  assert.equal(get(bob,'specific').playerInfo.hp,false);
  assert.equal(get(bob,'specific').conditions.length,0);
