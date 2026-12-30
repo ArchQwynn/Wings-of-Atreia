@@ -18,7 +18,12 @@ test('player snapshots preserve public token visibility but redact non-owner pri
  const scene={
   tokens:[
    {...common,id:'specific',assignment:'specific',players:['Alice']},
-   {...common,id:'all',assignment:'all'},
+   {...common,id:'shared-specific',assignment:'specific',players:['Alice','Charlie'],specificPlayerInfo:{name:false,appearance:false,description:false,hp:true,ac:true,conditions:true,classResource:true,size:false,altitude:false}},
+   {...common,id:'mixed-specific',assignment:'specific',players:['Alice'],specificPlayerInfo:{name:true,appearance:true,description:true,hp:false,ac:true,conditions:false,classResource:false,size:true,altitude:true}},
+   {...common,id:'assassin',assignment:'specific',players:['Alice'],className:'Assassin'},
+   {...common,id:'all',assignment:'all',runeMarks:[{assassinId:'assassin',count:2}]},
+   {...common,id:'hidden',assignment:'all',hidden:true},
+   {...common,id:'hidden-visibility',assignment:'all',visibility:'gm'},
    {...common,id:'gm',assignment:'gm'},
    {...common,id:'unassigned',assignment:'unassigned',playerInfo:{name:false,appearance:false,description:false,hp:false,ac:false,conditions:false,classResource:false}}
   ],
@@ -27,7 +32,7 @@ test('player snapshots preserve public token visibility but redact non-owner pri
  };
  const context={sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm'},window:{WoAVTTOverlayHooks:{buildPlayerOverlays:ids=>[...ids]}},console};
  vm.createContext(context);
- vm.runInContext(extract('function buildPlayerSceneSnapshot','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
+ vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob'),local=context.snapshot('');
  const get=(s,id)=>s.tokens.find(t=>t.id===id);
  assert.equal(get(alice,'specific').status.hpCurrent,42);
@@ -37,6 +42,17 @@ test('player snapshots preserve public token visibility but redact non-owner pri
  assert.equal(get(bob,'specific').className,'');
  assert.equal(get(local,'specific').status.hpCurrent,0);
  assert.equal(get(bob,'all').status.hpCurrent,42);
+ assert.equal(get(bob,'hidden'),undefined);
+ assert.equal(get(bob,'hidden-visibility'),undefined);
+ const owner=get(context.snapshot(' ALICE '),'shared-specific'),coOwner=get(context.snapshot('Charlie'),'shared-specific'),other=get(bob,'shared-specific');
+ for(const token of [owner,coOwner]){assert.equal(token.name,'Token');assert.equal(token.image,'image');assert.equal(token.status.hpCurrent,42);assert.ok(Object.values(token.playerInfo).every(Boolean))}
+ assert.equal(other.name,'');assert.equal(other.image,'');assert.equal(other.description,'');
+ assert.equal(other.status.hpCurrent,42);assert.equal(other.status.tempHp,3);assert.equal(other.status.ac,17);assert.equal(other.conditions[0].name,'Stunned');assert.equal(other.className,'Templar');assert.equal(other.classResource.Resolve.current,3);
+ assert.equal(other.playerInfo.altitude,false);assert.equal(other.playerInfo.size,false);
+ assert.equal(other.players.length,0);assert.equal('specificPlayerInfo' in other,false);
+ const mixed=get(bob,'mixed-specific');assert.equal(mixed.status.hpCurrent,0);assert.equal(mixed.status.ac,17);assert.equal(mixed.conditions.length,0);assert.equal(mixed.className,'');assert.equal(mixed.playerInfo.size,true);assert.equal(mixed.playerInfo.altitude,true);
+ assert.equal(get(alice,'all').runeMarks[0].count,2);assert.equal(get(bob,'all').runeMarks.length,0);
+ assert.equal(scene.tokens.find(t=>t.id==='shared-specific').playerInfo.hp,true);
  assert.equal(get(bob,'gm'),undefined);
  assert.equal(get(bob,'unassigned').name,'');
  assert.equal(get(bob,'unassigned').image,'');
