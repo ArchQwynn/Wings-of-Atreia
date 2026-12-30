@@ -5,6 +5,7 @@ const {readFileSync}=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const DungeonStructures=require('../../dungeon-structures.js');
+const ScenePersistence=require('../../scene-persistence.js');
 const app=readFileSync(path.join(__dirname,'../../app.js'),'utf8');
 const overlays=readFileSync(path.join(__dirname,'../../overlay.js'),'utf8');
 const extract=(from,to,source=app)=>{
@@ -31,9 +32,9 @@ test('player snapshots preserve public token visibility but redact non-owner pri
    {...common,id:'unassigned',assignment:'unassigned',playerInfo:{name:false,appearance:false,description:false,hp:false,ac:false,conditions:false,classResource:false}}
   ],
   assets:[{id:'secret-prop',assignment:'all',visibility:'gm',image:'secret'}],
-  attachments:[{a:'token:specific',b:'token:gm'}],gmNotesPins:[{note:'secret'}],selected:'gm'
+  tacticalOverlays:[{id:'shown',kind:'circle',x:0,y:0,visibility:'players'},{id:'secret',kind:'circle',x:0,y:0,visibility:'gm'},{id:'hidden-aura',kind:'aura',x:0,y:0,visibility:'players',tokenId:'gm'}],attachments:[{a:'token:specific',b:'token:gm'}],gmNotesPins:[{note:'secret'}],selected:'gm'
  };
- const context={DungeonStructures,sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm'},window:{WoAVTTOverlayHooks:{buildPlayerOverlays:ids=>[...ids]}},console};
+ const context={DungeonStructures,ScenePersistence,sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm',sceneRestoreEpoch:4},window:{},console};
  vm.createContext(context);
  vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob'),local=context.snapshot('');
@@ -72,7 +73,8 @@ test('player snapshots preserve public token visibility but redact non-owner pri
  assert.equal(bob.gmNotesPins.length,0);
  assert.equal(bob.attachments.length,0);
  assert.equal(bob.selected,null);
- assert.equal(bob.tacticalOverlays.includes('gm'),false);
+ assert.equal(bob.tacticalOverlays.map(s=>s.id).join(','),'shown');
+ assert.equal(bob.sceneRestoreEpoch,4);
  assert.equal(scene.tokens[0].status.hpCurrent,42);
 });
 
@@ -97,7 +99,7 @@ test('the renderer has a single continuous animation loop rather than scheduling
 });
 
 test('remote Player Screens do not subscribe to local scene broadcasts; local previews request a snapshot',()=>{
- const init=extract("if(playerScreenMode){sessionRoleEl.value='player'","\nif(!playerScreenMode){const pingButton");
+ const init=app.slice(app.lastIndexOf("if(playerScreenMode){sessionRoleEl.value='player'"),app.indexOf("\nif(!playerScreenMode){const pingButton",app.lastIndexOf("if(playerScreenMode){sessionRoleEl.value='player'")));
  function run(remotePlayerMode){
   const channels=[];
   function BroadcastChannel(name){this.name=name;this.messages=[];channels.push(this)}
@@ -113,10 +115,8 @@ test('remote Player Screens do not subscribe to local scene broadcasts; local pr
 
 test('public tactical overlays omit private or hidden-token-linked auras',()=>{
  const shapes=[{id:'public',visibility:'players',kind:'circle'},{id:'private',visibility:'gm',kind:'circle'},{id:'hidden-aura',visibility:'players',kind:'aura',tokenId:'hidden'},{id:'visible-aura',visibility:'players',kind:'aura',tokenId:'visible'}];
- const context={window:{},shapes,remote:false};
- vm.runInNewContext(extract('window.WoAVTTOverlayHooks=','  function refreshToolButtons',overlays),context);
  const ids=new Set(['visible']);
- assert.equal(context.window.WoAVTTOverlayHooks.buildPlayerOverlays(ids).map(s=>s.id).join(','),'public,visible-aura');
+ assert.equal(ScenePersistence.playerOverlays(shapes.map(s=>({...s,x:0,y:0})),ids).map(s=>s.id).join(','),'public,visible-aura');
 });
 
 test('GM validates movement without mutation, rejects stale coordinates, assignment or hidden objects, and never exposes hidden positions',()=>{

@@ -5,17 +5,22 @@
   const LEGACY_KEY='woa-vtt-scene-v1';
   const COLLECTION_FORMAT='wings-of-atreia-vtt-scene-collection';
   const $=id=>document.getElementById(id);
-  const status=$('scene-save-status');
+  const status=$('scene-save-status'),storageStatus=$('scene-persistence-status');
+  const originalSaveScene=saveSceneToBrowser,originalReload=document.querySelector('[data-action="load-scene"]')?.onclick,originalExport=document.querySelector('[data-action="export-scene"]')?.onclick;
   const activeSelect=$('scene-active-select');
   const tokenSelect=$('scene-transfer-token');
   const destinationSelect=$('scene-transfer-destination');
   const collectionFile=$('scene-collection-file');
-  let collection=null, db=null, ready=false, saveQueue=Promise.resolve();
+  let collection=null, db=null, ready=false, initializing=true, saveQueue=Promise.resolve(),writeSequence=0;
+  window.WoAVTTSceneManager=Object.freeze({isReady:()=>ready,activeSceneId:()=>collection?.activeSceneId||null});
+  const storageMessage=(message,error=false)=>{if(storageStatus){storageStatus.textContent=message;storageStatus.dataset.error=String(error)}};
+  const charactersMap=value=>Object.assign(Object.create(null),value&&typeof value==='object'&&!Array.isArray(value)?value:{});
+  const legacyOverlays=()=>{try{return JSON.parse(localStorage.getItem(ScenePersistence.LEGACY_OVERLAY_KEY)||'[]')}catch{return []}};
   const clone=value=>JSON.parse(JSON.stringify(value));
   const makeId=()=> 'scene-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-  const persistentFields=['name','glyph','color','borderColor','visibility','assignment','players','image','imageZoom','imageX','imageY','imageSlots','status','conditions','className','classResource','runeMarks','playerInfo','specificPlayerInfo','combatMovement'];
+  const persistentFields=['name','description','glyph','color','borderColor','visibility','assignment','players','image','imageZoom','imageX','imageY','imageSlots','status','conditions','className','classResource','runeMarks','playerInfo','specificPlayerInfo','combatMovement'];
   const defaultCharacterFields=t=>{
-    const out={};for(const k of persistentFields)if(t[k]!==undefined)out[k]=clone(t[k]);
+    const out={};for(const k of persistentFields)if(Object.prototype.hasOwnProperty.call(t,k)&&t[k]!==undefined)out[k]=clone(t[k]);
     if(out.combatMovement)out.combatMovement=window.WoAVTTCombatMovement.reset(out.combatMovement);
     return out;
   };
@@ -45,7 +50,7 @@
   }
   function applySharedCharacters(snapshot){
     const data=clone(snapshot);
-    data.tokens=(data.tokens||[]).map(token=>{const shared=clone(collection.characters[token.id]||{}),out={...token,...shared};if(shared.combatMovement){const local=window.WoAVTTCombatMovement.normalize(token.combatMovement);out.combatMovement={...shared.combatMovement,used:local.used,horizontal:local.horizontal,ascended:local.ascended,descended:local.descended,airborneMovement:local.airborneMovement}}return out});
+    data.tokens=(data.tokens||[]).map(token=>{const shared=defaultCharacterFields(collection.characters[token.id]||{}),out={...token,...shared};if(shared.combatMovement){const local=window.WoAVTTCombatMovement.normalize(token.combatMovement);out.combatMovement={...shared.combatMovement,used:local.used,horizontal:local.horizontal,ascended:local.ascended,descended:local.descended,airborneMovement:local.airborneMovement}}return out});
     return data;
   }
   window.woaGetSceneUsage=()=>({
@@ -55,36 +60,38 @@
     ready
   });
   function persist(){
-    if(!ready||!collection)return Promise.resolve();
-    saveQueue=saveQueue.then(()=>writeStored(collection)).then(()=>{
-      window.dispatchEvent(new CustomEvent('woa-scene-collection-updated'));
+    if(!ready||!collection)return Promise.resolve(false);
+    const sequence=++writeSequence;storageMessage('Local scene storage: saving…');
+    saveQueue=saveQueue.catch(()=>{}).then(()=>writeStored(collection)).then(()=>{
+      if(sequence===writeSequence){storageMessage('Local scene storage: saved on this device.');window.dispatchEvent(new CustomEvent('woa-scene-collection-updated'))}
+      return true;
     }).catch(error=>{
+      if(sequence===writeSequence)storageMessage('Local scene storage: save failed. Export a backup. '+(error.message||'Storage error'),true);
       if(status)status.textContent='Could not save scene collection: '+(error.message||'storage error');
+      return false;
     });
     return saveQueue;
   }
   function saveActiveScene(showStatus=true){
-    if(!ready||!collection)return;
-    const scene=activeScene();if(!scene)return;
+    if(!ready||!collection||!isGM())return Promise.resolve(false);
+    const scene=activeScene();if(!scene)return Promise.resolve(false);
     const snapshot=sceneSnapshot();
     refreshSharedCharacters(snapshot);
     scene.data=snapshot;scene.updatedAt=new Date().toISOString();
-    persist();
-    if(showStatus&&status)status.textContent='Scene "'+scene.name+'" saved on this device.';
+    const message='Saving "'+scene.name+'"…';
+    if(showStatus&&status)status.textContent=message;
+    return persist().then(ok=>{if(ok&&showStatus&&status&&status.textContent===message)status.textContent='Scene "'+scene.name+'" saved on this device.';return ok});
   }
   const originalApplyScene=applyScene;
   let lastAppliedSceneId=null;
-  applyScene=function(data,options){
+  applyScene=function(data,options={}){
     const currentId=collection?.activeSceneId||null;
-    // History is scene-local. A deliberate undo/redo must restore the historical
-    // character attributes rather than overlaying the latest shared record.
-    originalApplyScene(collection&&!options?.restoreHistory?applySharedCharacters(data):data);
-    if(lastAppliedSceneId!==null&&currentId!==lastAppliedSceneId){
-      undoHistory.length=0;redoHistory.length=0;
-    }
+    // Undo/redo and explicit imports use exact historical records, not the latest shared attributes.
+    originalApplyScene(collection&&!options.restoreHistory&&!options.replaceScene?applySharedCharacters(data):data,options);
+    if(options.resetHistory||(lastAppliedSceneId!==null&&currentId!==lastAppliedSceneId)){undoHistory.length=0;redoHistory.length=0}
     lastAppliedSceneId=currentId;
   };
-  saveSceneToBrowser=function(){saveActiveScene(true)};
+  saveSceneToBrowser=function(){if(!isGM())return Promise.resolve(false);if(ready)return saveActiveScene(true);if(!initializing)return originalSaveScene();return Promise.resolve(false)};
   function renderSceneControls(){
     if(!collection)return;
     const scenes=collection.scenes;
@@ -113,12 +120,7 @@
     $('scene-import-collection')?.toggleAttribute('disabled',!isGM());
     $('scene-transfer')?.toggleAttribute('disabled',!isGM()||!destinationSelect||destinationSelect.disabled||!state.tokens.length);
   }
-  function newBlankSnapshot(){
-    const data=clone(sceneSnapshot());
-    data.terrain={};data.walls=[];data.map=null;data.attachments=[];data.gmNotesPins=[];data.assets=[];data.tokens=[];
-    data.selected=null;data.combatTracker={round:1,turn:0,activeTokenId:null};
-    return data;
-  }
+  function newBlankSnapshot(){return ScenePersistence.blankScene(clone(sceneSnapshot()))}
   function addScene(name,data){
     const scene={id:makeId(),name:(name||'New Scene').trim().slice(0,80)||'New Scene',data:clone(data),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
     collection.scenes.push(scene);collection.activeSceneId=scene.id;return scene;
@@ -128,8 +130,8 @@
     saveActiveScene(false);
     collection.activeSceneId=next.id;
     applyScene(next.data);
-    renderSceneControls();persist();
-    if(status)status.textContent='Switched to "'+next.name+'". Previous scene saved automatically.';
+    refreshSceneUI();saveActiveScene(false);
+    if(status)status.textContent='Switched to "'+next.name+'". Previous scene captured for automatic saving.';
   }
   function exportCollection(){
     saveActiveScene(false);
@@ -150,19 +152,21 @@
         ids.add(scene.id);validateScene(scene.data);
         return{id:scene.id,name:scene.name.slice(0,80)||('Scene '+(index+1)),data:scene.data,createdAt:scene.createdAt||new Date().toISOString(),updatedAt:scene.updatedAt||new Date().toISOString()};
       });
-      const characters=incoming.characters&&typeof incoming.characters==='object'?incoming.characters:{};
+      const characters=charactersMap(incoming.characters);
       const active=scenes.some(s=>s.id===incoming.activeSceneId)?incoming.activeSceneId:scenes[0].id;
+      if(!confirm('Replace the current scene collection with this backup? Export your existing collection first if you need to keep it.'))return;
       saveActiveScene(false);
-      collection={format:COLLECTION_FORMAT,version:1,activeSceneId:active,scenes,characters};
-      const current=activeScene();applyScene(current.data);renderSceneControls();persist();
-      if(status)status.textContent='Scene collection imported successfully.';
+      collection={format:COLLECTION_FORMAT,version:1,activeSceneId:active,scenes,characters,overlayMigrationDone:true};
+      const current=activeScene();applyScene(current.data,{resetHistory:true});refreshSceneUI();return saveActiveScene(false).then(ok=>{if(ok&&status)status.textContent='Scene collection imported and saved.'});
     }).catch(error=>{if(status)status.textContent='Collection import failed: '+(error.message||'invalid file')});
   }
   function transferToken(tokenIdOverride=null,destinationIdOverride=null){
-    if(!isGM())return;
+    if(!isGM()||!ready)return;
     const tokenId=tokenIdOverride||tokenSelect?.value, destinationId=destinationIdOverride||destinationSelect?.value;
     const token=state.tokens.find(t=>t.id===tokenId),destination=collection.scenes.find(s=>s.id===destinationId);
     if(!token||!destination||destination.id===collection.activeSceneId)return;
+    const movingAuras=(state.tacticalOverlays||[]).filter(s=>s.kind==='aura'&&s.tokenId===tokenId).length,otherOverlays=(destination.data.tacticalOverlays||[]).filter(s=>!(s.kind==='aura'&&s.tokenId===tokenId)).length;
+    if(movingAuras+otherOverlays>ScenePersistence.MAX_OVERLAYS){if(status)status.textContent='Destination scene has too many overlays. Remove unused overlays first.';return}
     if(!confirm('Transfer "'+(token.name||'token')+'" to "'+destination.name+'"? The token will be removed from this scene.'))return;
     saveActiveScene(false);
     const source=activeScene(),sourceData=clone(source.data);
@@ -176,36 +180,36 @@
     if(moved.combatMovement)moved.combatMovement=window.WoAVTTCombatMovement.reset(moved.combatMovement);
     if(sourceData.combatTracker?.activeTokenId===tokenId)sourceData.combatTracker.activeTokenId=null;
     target.tokens.push(clone(moved));
+    ScenePersistence.transferAttachedOverlays(sourceData,target,tokenId);
     target.selected=tokenId;
     destination.data=target;destination.updatedAt=new Date().toISOString();
     collection.characters[tokenId]=defaultCharacterFields(moved);
-    applyScene(source.data);renderSceneControls();persist();
-    if(status)status.textContent=(token.name||'Token')+' transferred to "'+destination.name+'". Character information was preserved.';
+    applyScene(source.data,{resetHistory:true});refreshSceneUI();saveActiveScene(false);
+    if(status)status.textContent=(token.name||'Token')+' transferred to "'+destination.name+'". Character information and attached auras were preserved. Scene history reset for the transfer.';
   }
-  function initialize(){
-    if(!isGM()&&status)status.textContent='Scene management is available to the GM.';
-    openDB().then(async opened=>{
-      db=opened;let saved=await readStored();
+  async function initialize(){
+    try{
+      db=await openDB();const saved=await readStored();
       if(saved&&saved.format===COLLECTION_FORMAT&&Array.isArray(saved.scenes)&&saved.scenes.length){
-        collection=saved;
-        collection.characters=collection.characters||{};
+        collection=saved;collection.characters=charactersMap(collection.characters);
         if(!collection.scenes.some(s=>s.id===collection.activeSceneId))collection.activeSceneId=collection.scenes[0].id;
       }else{
-        let legacy=null;try{const raw=localStorage.getItem(LEGACY_KEY);if(raw)legacy=validateScene(JSON.parse(raw))}catch{}
-        collection={format:COLLECTION_FORMAT,version:1,activeSceneId:makeId(),characters:{},scenes:[]};
-        const first=addScene('Scene 1',legacy||sceneSnapshot());
-        collection.activeSceneId=first.id;
-        refreshSharedCharacters(first.data);
-        await persist();
+        // Restore the old scene including separately stored map media before migrating.
+        const legacy=await readLegacyScene();
+        collection={format:COLLECTION_FORMAT,version:1,activeSceneId:null,characters:charactersMap(),scenes:[]};
+        const initial=legacy||sceneSnapshot();if(!legacy)delete initial.tacticalOverlays;
+        const first=addScene('Scene 1',initial);refreshSharedCharacters(first.data);
       }
-      ready=true;
-      const current=activeScene();applyScene(current.data);
-      refreshSceneUI();
-      if(status)status.textContent='Scene collection ready · '+collection.scenes.length+' scene(s) stored on this device.';
-      window.dispatchEvent(new CustomEvent('woa-scene-collection-updated'));
-    }).catch(error=>{
-      if(status)status.textContent='Multi-scene storage could not start: '+(error.message||'IndexedDB unavailable')+'. Existing single-scene controls remain available.';
-    });
+      ScenePersistence.migrateLegacyOverlays(collection,legacyOverlays());
+      const current=activeScene();applyScene(current.data,{resetHistory:true});
+      // Persist the first collection and legacy migration even without further edits.
+      ready=true;initializing=false;refreshSceneUI();
+      const savedOk=await saveActiveScene(false);
+      if(savedOk&&status)status.textContent='Scene collection ready · '+collection.scenes.length+' scene(s) stored on this device.';
+    }catch(error){
+      ready=false;initializing=false;collection=null;storageMessage('Multi-scene storage unavailable. Single-scene fallback is available; export a backup.',true);
+      await restoreSceneOnStartup();if(status)status.textContent='Multi-scene storage could not start: '+(error.message||'IndexedDB unavailable')+'. Existing single-scene controls remain available.';
+    }
   }
   function refreshSceneUI(){renderSceneControls();const label=$('scene-active-name');if(label)label.textContent=activeScene()?.name||'No scene';}
   $('scene-new')?.addEventListener('click',()=>{
@@ -216,13 +220,13 @@
     saveActiveScene(false);
     const source=choice.trim()==='2'?sceneSnapshot():newBlankSnapshot();
     const name=prompt('Name the new scene:','Scene '+(collection.scenes.length+1));if(name===null)return;
-    const scene=addScene(name,source);applyScene(scene.data);refreshSceneUI();persist();
+    const scene=addScene(name,source);applyScene(scene.data);refreshSceneUI();saveActiveScene(false);
     if(status)status.textContent='Created "'+scene.name+'".';
   });
   $('scene-duplicate')?.addEventListener('click',()=>{
     if(!isGM()||!ready)return;saveActiveScene(false);
     const name=prompt('Name the duplicated scene:',activeScene().name+' Copy');if(name===null)return;
-    const scene=addScene(name,sceneSnapshot());applyScene(scene.data);refreshSceneUI();persist();
+    const scene=addScene(name,sceneSnapshot());applyScene(scene.data);refreshSceneUI();saveActiveScene(false);
   });
   $('scene-rename')?.addEventListener('click',()=>{
     if(!isGM()||!ready)return;const scene=activeScene(),name=prompt('Rename scene:',scene.name);if(name===null)return;
@@ -232,7 +236,7 @@
     if(!isGM()||!ready||collection.scenes.length<=1)return;const scene=activeScene();
     if(!confirm('Delete "'+scene.name+'"? This cannot be undone.'))return;
     const index=collection.scenes.findIndex(s=>s.id===scene.id);collection.scenes.splice(index,1);
-    const next=collection.scenes[Math.max(0,index-1)];collection.activeSceneId=next.id;applyScene(next.data);refreshSceneUI();persist();
+    const next=collection.scenes[Math.max(0,index-1)];collection.activeSceneId=next.id;applyScene(next.data);refreshSceneUI();saveActiveScene(false);
     if(status)status.textContent='Deleted "'+scene.name+'".';
   });
   activeSelect?.addEventListener('change',()=>{if(ready&&isGM())switchScene(activeSelect.value)});
@@ -257,9 +261,9 @@
   const saveButton=document.querySelector('[data-action="save-scene"]');
   const loadButton=document.querySelector('[data-action="load-scene"]');
   const exportButton=document.querySelector('[data-action="export-scene"]');
-  if(saveButton)saveButton.onclick=()=>saveActiveScene(true);
-  if(loadButton)loadButton.onclick=()=>{if(ready){const scene=activeScene();applyScene(scene.data);if(status)status.textContent='Reloaded "'+scene.name+'".'}};
-  if(exportButton)exportButton.onclick=()=>{if(ready){const blob=new Blob([JSON.stringify(sceneSnapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(activeScene()?.name||'scene').replace(/[^a-z0-9-_]+/gi,'-')+'.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}};
+  if(saveButton)saveButton.onclick=()=>saveSceneToBrowser();
+  if(loadButton)loadButton.onclick=()=>{if(!isGM())return;if(ready){const scene=activeScene();recordUndo();applyScene(scene.data,{replaceScene:true});saveActiveScene(false);if(status)status.textContent='Reloaded "'+scene.name+'".'}else if(!initializing)originalReload?.()};
+  if(exportButton)exportButton.onclick=()=>{if(!isGM())return;if(ready){const blob=new Blob([JSON.stringify(sceneSnapshot(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(activeScene()?.name||'scene').replace(/[^a-z0-9-_]+/gi,'-')+'.json';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)}else if(!initializing)originalExport?.()};
   document.addEventListener('woa-token-list-updated',renderSceneControls);
   const oldList=list;
   list=function(){oldList();if(ready)renderSceneControls()};

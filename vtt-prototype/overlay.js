@@ -3,9 +3,7 @@
  * Uses the existing canvas projection and grid scale; no token/asset records are modified.
  */
 (() => {
-  if (!window.localStorage) return;
-  const KEY = "woa-vtt-tactical-overlays-v1";
-  const SYNC_CHANNEL = "woa-vtt-tactical-overlay-sync";
+  // Scene persistence owns overlay data; this layer owns only interaction and drawing.
   const MEASUREMENT_CHANNEL = "woa-vtt-shared-measurement";
   const tools = [
     ["select","Select Overlay: Off"],["measure","Measure Distance"],["aura","Token Aura"],["line","Line"],["cone","Cone"],
@@ -29,7 +27,7 @@
       <label class="overlay-check"><input id="overlay-attach" type="checkbox"> Attach aura to selected token</label>
     </div>
     <div class="editor-row"><button type="button" id="overlay-delete">Delete Selected</button><button type="button" id="overlay-clear">Clear Overlays</button></div>
-    <p id="overlay-status" class="note">Choose a tool, then drag on the map. Auras can follow the selected token. Overlays are saved locally in this browser.</p>
+    <p id="overlay-status" class="note">Choose a tool, then drag on the map. Auras can follow the selected token. Overlays are saved with the active scene.</p>
     </div>
   `;
   const style = document.createElement("style");
@@ -57,11 +55,9 @@
   const $ = id => ui.querySelector("#"+id);
   const status = $("overlay-status");
   const selectedVisibility = $("overlay-visibility");
-  const shapes = [];
+  const shapes = state.tacticalOverlays;
   const remote = typeof remotePlayerMode !== "undefined" && remotePlayerMode;
-  const syncChannel = !remote && typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(SYNC_CHANNEL) : null;
   const measurementChannel = !remote && typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(MEASUREMENT_CHANNEL) : null;
-  if(!remote)try { const saved = JSON.parse(localStorage.getItem(KEY)||"[]"); if (Array.isArray(saved)) shapes.push(...saved.filter(s=>s&&typeof s==="object")); } catch {}
   let tool = "select", overlaySelectEnabled = false, overlayPointerSelecting = false, selected = null, drawing = null, dragging = null, measurement = null, sharedMeasurement = null, currentOpacity = opacityFallback();
   function opacityFallback(){return 0.28;}
   const active = () => (typeof state !== "undefined" && state);
@@ -73,21 +69,25 @@
     selectedVisibility.closest("label").hidden=!!document.body.classList.contains("player-screen-mode");
     selectedVisibility.title=shape?"Set visibility for this selected overlay.":"Select an overlay to change its visibility.";
   }
-  function publishToPlayerScreen(){
-    if(!syncChannel||!gm()||document.body.classList.contains("player-screen-mode"))return;
-    const playerShapes=shapes.filter(shape=>shape.visibility==="players");
-    syncChannel.postMessage({type:"overlay-state",shapes:playerShapes});
-  }
   const clamp = (v,min,max) => Math.max(min,Math.min(max,Number(v)||min));
   const range = () => clamp($("overlay-range").value,5,300)/FEET_PER_GRID;
   const width = () => clamp($("overlay-width").value,5,100)/FEET_PER_GRID;
   const opacity = () => clamp($("overlay-opacity").value,8,75)/100;
   const snap = p => $("overlay-snap").checked ? {x:Math.round(p.x),y:Math.round(p.y)} : p;
   function save(){
-    try{localStorage.setItem(KEY,JSON.stringify(shapes));}
-    catch{status.textContent="Overlay storage is full; export your scene and remove unused overlays."}
-    publishToPlayerScreen();
-    refreshSelectedVisibility();
+    if(!gm()||playerScreenMode)return;
+    saveSceneToBrowser();broadcastPlayerScene(true);refreshSelectedVisibility();
+  }
+  function editSelected(change){
+    if(!gm()||playerScreenMode)return false;
+    const s=shapes.find(s=>s.id===selected);if(!s)return false;
+    const changed=Object.entries(change).some(([k,v])=>s[k]!==v);
+    if(!changed)return false;
+    recordUndo();Object.assign(s,change);save();return true;
+  }
+  function resetSceneInteraction(){
+    selected=null;drawing=null;dragging=null;measurement=null;sharedMeasurement=null;overlayPointerSelecting=false;overlaySelectEnabled=false;tool="select";
+    refreshSelectedVisibility();refreshToolButtons();refreshPlayerMeasureButton();
   }
   function worldAt(clientX,clientY){
     const r=canvas.getBoundingClientRect(),sx=clientX-r.left,sy=clientY-r.top,{w,h}=size();
@@ -244,19 +244,15 @@
     for(const p of [a,b]){ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
-  function render(){if(!ctx||!active())return;ctx.save();for(const s of shapes){if(!gm()&&s.visibility!=="players")continue;try{currentOpacity=Number.isFinite(Number(s.opacity))?Number(s.opacity):opacity();drawShape(s)}catch{}}if(drawing&&gm()){try{currentOpacity=Number.isFinite(Number(drawing.opacity))?Number(drawing.opacity):opacity();drawShape(drawing)}catch{}}try{if(tool!=="measure"&&sharedMeasurement)drawMeasurement(sharedMeasurement,sharedMeasurement.mode);else drawMeasurement()}catch{}ctx.restore();}
+  function render(){if(!ctx||!active())return;ctx.save();for(const original of shapes){const s=dragging?.id===original.id&&dragging.preview?dragging.preview:original;if(!gm()&&(s.visibility!=="players"||(s.tokenId&&!state.tokens.some(t=>t.id===s.tokenId&&canSeeToken(t)))))continue;try{currentOpacity=Number.isFinite(Number(s.opacity))?Number(s.opacity):opacity();drawShape(s)}catch{}}if(drawing&&gm()){try{currentOpacity=Number.isFinite(Number(drawing.opacity))?Number(drawing.opacity):opacity();drawShape(drawing)}catch{}}try{if(tool!=="measure"&&sharedMeasurement)drawMeasurement(sharedMeasurement,sharedMeasurement.mode);else drawMeasurement()}catch{}ctx.restore();}
   // Called by the main scene renderer after terrain but before props/assets and tokens.
   window.drawTacticalOverlays=render;
   // Only public overlays, and never an aura attached to a hidden token.
   window.WoAVTTOverlayHooks={
-    buildPlayerOverlays: tokenIds=>shapes.filter(s=>s.visibility==="players"&&(!s.tokenId||tokenIds.has(s.tokenId))).map(s=>({...s})),
-    applyRemoteOverlays: incoming=>{
-      if(!remote)return;
-      const next=Array.isArray(incoming)?incoming.filter(s=>s&&s.visibility==="players"&&["aura","line","cone","circle","cube","arrow"].includes(s.kind)&&Number.isFinite(s.x)&&Number.isFinite(s.y)):[];
-      shapes.splice(0,shapes.length,...next);
-    },
+    buildPlayerOverlays: tokenIds=>ScenePersistence.playerOverlays(shapes,tokenIds),
+    resetSceneInteraction,
     receiveSharedMeasurement: incoming=>{sharedMeasurement=incoming?.start&&incoming?.end?incoming:null;},
-    clearRemoteSession: ()=>{if(remote){sharedMeasurement=null;measurement=null;tool="select";refreshPlayerMeasureButton();shapes.length=0;}}
+    clearRemoteSession: ()=>{if(remote){resetSceneInteraction();shapes.length=0;}}
   };
   function refreshToolButtons(){
     ui.querySelectorAll("[data-overlay-tool]").forEach(b=>{
@@ -295,17 +291,10 @@
     if(!gm())return;
     const shape=shapes.find(item=>item.id===selected);
     if(!shape)return;
-    shape.visibility=selectedVisibility.value==="players"?"players":"gm";
-    save();
+    editSelected({visibility:selectedVisibility.value==="players"?"players":"gm"});
     status.textContent=shape.visibility==="players"?"Selected overlay is visible to players and the GM.":"Selected overlay is visible to the GM only.";
   });
   sessionRoleEl?.addEventListener("change",refreshSelectedVisibility);
-  window.addEventListener("storage",e=>{
-    if(!remote&&e.key===KEY&&!gm()){
-      try{const saved=JSON.parse(e.newValue||"[]");if(Array.isArray(saved)){shapes.splice(0,shapes.length,...saved.filter(x=>x&&typeof x==="object"&&x.visibility==="players"));}}
-      catch{}
-    }
-  });
   if(measurementChannel){
     measurementChannel.onmessage=e=>{
       const message=e.data;
@@ -313,26 +302,13 @@
       sharedMeasurement=message.measurement&&message.measurement.start&&message.measurement.end?message.measurement:null;
     };
   }
-  if(syncChannel){
-    syncChannel.onmessage=e=>{
-      const message=e.data;
-      if(!message||message.type!=="overlay-state"||gm())return;
-      const incoming=Array.isArray(message.shapes)?message.shapes:[];
-      shapes.splice(0,shapes.length,...incoming.filter(x=>x&&typeof x==="object"));
-    };
-    if(!gm())syncChannel.postMessage({type:"overlay-request"});
-    else syncChannel.onmessage=e=>{
-      const message=e.data;
-      if(message?.type==="overlay-request")publishToPlayerScreen();
-    };
-  }
   refreshSelectedVisibility();
-  if(gm())publishToPlayerScreen();
   refreshToolButtons();
   status.textContent="Select Overlay is OFF. Tokens and props can be clicked normally.";
-  $("overlay-opacity").addEventListener("input",()=>{$("overlay-opacity-value").textContent=$("overlay-opacity").value+"%";const s=shapes.find(s=>s.id===selected);if(s){s.opacity=opacity();save();}});
-  $("overlay-delete").addEventListener("click",()=>{const i=shapes.findIndex(s=>s.id===selected);if(i>=0){shapes.splice(i,1);selected=null;save();refreshSelectedVisibility();}});
-  $("overlay-clear").addEventListener("click",()=>{if(!gm())return;if(confirm("Delete every tactical overlay?")){shapes.length=0;selected=null;save();}});
+  $("overlay-opacity").addEventListener("input",()=>{$("overlay-opacity-value").textContent=$("overlay-opacity").value+"%"});
+  $("overlay-opacity").addEventListener("change",()=>editSelected({opacity:opacity()}));
+  $("overlay-delete").addEventListener("click",()=>{if(!gm()||playerScreenMode)return;const i=shapes.findIndex(s=>s.id===selected);if(i>=0){recordUndo();shapes.splice(i,1);selected=null;save();refreshSelectedVisibility();}});
+  $("overlay-clear").addEventListener("click",()=>{if(!gm()||playerScreenMode||!shapes.length)return;if(confirm("Delete every tactical overlay in this scene?")){recordUndo();shapes.length=0;selected=null;save();}});
   canvas.addEventListener("pointerdown",e=>{
     // Measurement is available to everyone; editing tactical overlays remains GM-only.
     if(tool!=="measure"&&!gm())return;
@@ -363,7 +339,7 @@
       if(best){
         overlayPointerSelecting=true;
         e.preventDefault();e.stopImmediatePropagation();
-        if(!(best.kind==="aura"&&best.tokenId)){dragging={id:best.id};canvas.setPointerCapture?.(e.pointerId);}
+        if(!(best.kind==="aura"&&best.tokenId)){dragging={id:best.id,start:worldAt(e.clientX,e.clientY),original:{...best},preview:{...best}};canvas.setPointerCapture?.(e.pointerId);}
         status.textContent=best.kind==="aura"&&best.tokenId
           ?"Aura selected. It follows its attached token."
           :"Overlay selected. Click anywhere inside its shape or on its outline; drag to reposition.";
@@ -371,34 +347,37 @@
       return;
     }
     e.preventDefault();e.stopImmediatePropagation();
+    if(shapes.length>=ScenePersistence.MAX_OVERLAYS){status.textContent="Scene overlay limit reached. Remove an unused overlay first.";return}
     const p=snap(worldAt(e.clientX,e.clientY)),token=state.tokens.find(t=>t.id===state.selected);
     if(tool==="aura"){
       const s={id:crypto.randomUUID?.()||String(Date.now()+Math.random()),kind:"aura",x:p.x,y:p.y,range:range(),width:width(),color:$("overlay-color").value,opacity:opacity(),visibility:"gm",tokenId:$("overlay-attach").checked&&token?token.id:null};
-      shapes.push(s);selected=s.id;save();choose("select");return;
+      recordUndo();shapes.push(s);selected=s.id;save();choose("select");return;
     }
     drawing={id:"preview",kind:tool,x:p.x,y:p.y,endX:p.x,endY:p.y,range:range(),width:width(),angle:Number($("overlay-angle").value),color:$("overlay-color").value,opacity:opacity()};
     canvas.setPointerCapture?.(e.pointerId);
   },true);
   canvas.addEventListener("pointermove",e=>{
-    if(dragging){e.preventDefault();e.stopImmediatePropagation();const s=shapes.find(s=>s.id===dragging.id);if(s){const p=snap(worldAt(e.clientX,e.clientY));s.x=p.x;s.y=p.y;}return;}
+    if(dragging){e.preventDefault();e.stopImmediatePropagation();const p=worldAt(e.clientX,e.clientY),s=dragging.original,next=snap({x:s.x+p.x-dragging.start.x,y:s.y+p.y-dragging.start.y}),dx=next.x-s.x,dy=next.y-s.y;dragging.preview={...s,x:next.x,y:next.y,...(Number.isFinite(s.endX)?{endX:s.endX+dx}:{}),...(Number.isFinite(s.endY)?{endY:s.endY+dy}:{})};return;}
     if(!drawing)return;e.preventDefault();e.stopImmediatePropagation();
     const p=snap(worldAt(e.clientX,e.clientY));drawing.endX=p.x;drawing.endY=p.y;
     const d=Math.hypot(p.x-drawing.x,p.y-drawing.y);
     if(d>.1)drawing.range=d;
   },true);
   canvas.addEventListener("pointerup",e=>{
-    if(dragging){e.preventDefault();e.stopImmediatePropagation();dragging=null;save();overlayPointerSelecting=false;setOverlaySelection(false,"Overlay interaction complete. Select Overlay is OFF; tokens and props can be clicked normally.");return;}
+    if(dragging){e.preventDefault();e.stopImmediatePropagation();const preview=dragging.preview,original=shapes.find(s=>s.id===dragging.id);dragging=null;if(original&&preview&&(preview.x!==original.x||preview.y!==original.y)){recordUndo();Object.assign(original,preview);save()}overlayPointerSelecting=false;setOverlaySelection(false,"Overlay interaction complete. Select Overlay is OFF; tokens and props can be clicked normally.");return;}
     if(overlayPointerSelecting){e.preventDefault();e.stopImmediatePropagation();overlayPointerSelecting=false;setOverlaySelection(false,"Overlay selected. Select Overlay is now OFF; tokens and props can be clicked normally.");return;}
     if(!drawing)return;e.preventDefault();e.stopImmediatePropagation();
     drawing.id=crypto.randomUUID?.()||String(Date.now()+Math.random());
     drawing.visibility="gm";
     if(["line","arrow","cone"].includes(drawing.kind)&&Math.hypot(drawing.endX-drawing.x,drawing.endY-drawing.y)<.1)drawing.endX=drawing.x+drawing.range;
     if(drawing.kind==="circle"||drawing.kind==="cube")drawing.range=Math.max(1,Math.hypot(drawing.endX-drawing.x,drawing.endY-drawing.y));
-    shapes.push(drawing);selected=drawing.id;drawing=null;save();choose("select");
+    recordUndo();shapes.push(drawing);selected=drawing.id;drawing=null;save();choose("select");
   },true);
   canvas.addEventListener("pointercancel",()=>{drawing=null;dragging=null;overlayPointerSelecting=false;setOverlaySelection(false,"Select Overlay is OFF. Tokens and props can be clicked normally.");},true);
-  $("overlay-range").addEventListener("change",()=>{const s=shapes.find(s=>s.id===selected);if(s){s.range=range();save();}});
-  $("overlay-width").addEventListener("change",()=>{const s=shapes.find(s=>s.id===selected);if(s){s.width=width();save();}});
+  $("overlay-range").addEventListener("change",()=>editSelected({range:range()}));
+  $("overlay-width").addEventListener("change",()=>editSelected({width:width()}));
+  $("overlay-color").addEventListener("change",()=>editSelected({color:$("overlay-color").value}));
+  $("overlay-angle").addEventListener("change",()=>editSelected({angle:Number($("overlay-angle").value)}));
   // Keep the overlay renderer on top of the existing canvas scene.
   requestAnimationFrame(render);
 })();

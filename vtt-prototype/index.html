@@ -580,7 +580,7 @@
             <button type="button" id="scene-import-collection">Import Collection</button>
           </div>
           <input id="scene-collection-file" type="file" accept="application/json,.json" hidden>
-          <p class="note">Scenes and character records are stored on this device. Switching scenes saves the current battlefield automatically. Export the collection regularly as a backup.</p>
+          <p class="note">Scenes, character records and tactical overlays are saved on this device. Switching scenes saves the current battlefield automatically. Undo and redo apply to the active scene in this browser session. Export the collection regularly as a backup.</p>
         </div>
         <div class="control-grid" style="margin-top:10px">
           <button data-action="save-scene">Save Scene</button>
@@ -589,6 +589,7 @@
           <button data-action="import-scene">Import Scene JSON</button>
         </div>
         <input id="scene-import-file" type="file" accept="application/json,.json" hidden>
+        <p class="note" id="scene-persistence-status" role="status">Local scene storage: initializing…</p>
         <p class="note" id="scene-save-status" aria-live="polite">Initializing scene storage…</p>
         <div class="storage-usage-panel" id="storage-usage-panel">
           <div class="storage-usage-heading">
@@ -648,14 +649,15 @@
   <script src="multiplayer/protocol.js?v=20261222-stability-1"></script>
   <script src="multiplayer/authority.js?v=20261109-live-scene-sync-1"></script>
   <script src="multiplayer/lifecycle.js?v=20261109-live-scene-sync-1"></script>
-  <script src="multiplayer/vtt-adapter.js?v=20261231-combat-movement-1"></script>
+  <script src="multiplayer/vtt-adapter.js?v=20261231-scene-persistence-1"></script>
   <script src="combat-movement.js?v=20261231-combat-movement-1"></script>
   <script src="dungeon-structures.js?v=20261231-dungeon-structures-1"></script>
-  <script src="app.js?v=20261231-dungeon-structures-1"></script>
-  <script src="multi-scenes.js?v=20261231-combat-movement-1"></script>
+  <script src="scene-persistence.js?v=20261231-scene-persistence-1"></script>
+  <script src="app.js?v=20261231-scene-persistence-1"></script>
+  <script src="multi-scenes.js?v=20261231-scene-persistence-1"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
-  <script src="overlay.js?v=20261222-stability-1"></script>
+  <script src="overlay.js?v=20261231-scene-persistence-1"></script>
 
   <script src="gm-workspace.js?v=20261231-dungeon-structures-1"></script>
 </body>
