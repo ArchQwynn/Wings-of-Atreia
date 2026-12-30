@@ -1023,3 +1023,10 @@ body.player-screen-mode #gm-request-alert { display: none !important; }
 @media (orientation: portrait), (max-width: 700px) {
   .gm-desk-tools { grid-template-columns:minmax(0,1fr) 46px 46px; }
 }
+
+/* Movement results remain visible until dismissed; no invisible active controls. */
+.player-movement-request button[hidden]{display:none!important}
+.player-movement-request span[data-state=approved]{color:#8ee3ae}
+.player-movement-request span[data-state=error],.player-movement-request span[data-state=rejected]{color:#ffbaac}
+.player-movement-request span[data-state=pending]{color:#f8d47d}
+.player-movement-request span[data-state=cancelled]{color:#c0cfdd}

@@ -58,7 +58,8 @@ function setup(mode = 'remote') {
     WoAVTTMultiplayerHooks: {
       receiveRemoteScene: scene => received.push(scene),
       connectionLost: () => lost.push(true),
-      buildPlayerSnapshot: () => ({tokens: []})
+      buildPlayerSnapshot: () => ({tokens: []}),
+      validateMovementRequest: () => ({ok:true,accessKey:'test-access'})
     }
   };
   sandbox.window = sandbox;
@@ -416,4 +417,76 @@ test('scene synchronization errors remain visible after admission and clear on a
   x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'next',total:1},2);
   x.sendTo(conn,'STATE_UPDATE',{transferId:'next',index:0,total:1,data:'{"tokens":[]}'},2);
   assert.equal(warning.hidden,true);
+});
+
+test('a player can send a cancellation only after connecting',()=>{
+ const x=setup(),{conn}=x.open(),api=x.sandbox.WoAVTTMultiplayer;
+ assert.equal(api.cancelMovementRequest('move-1'),false);
+ x.initialScene(conn);
+ assert.equal(api.cancelMovementRequest('move-1'),true);
+ assert.equal(conn.sent.at(-1).type,'ACTION_REQUEST');
+ assert.equal(conn.sent.at(-1).payload.action,'CANCEL_MOVE');
+ assert.equal(conn.sent.at(-1).payload.requestId,'move-1');
+});
+function movementPayload(requestId,objectId='ranger',extra={}){
+ return {action:'MOVE_OBJECT',requestId,objectType:'token',objectId,base:{x:0,y:0,z:0},proposed:{x:1,y:2,z:5},...extra};
+}
+test('host validates identity and position before queueing; independent objects queue and conflicting object requests fail',()=>{
+ const x=setup('host'),checks=[],previews=[],cleared=[];
+ const hook=x.sandbox.WoAVTTMultiplayerHooks;
+ hook.validateMovementRequest=request=>{checks.push(request);return request.objectId==='hidden'||request.playerName==='Bob'&&request.objectId==='private'?{ok:false,message:'Not assigned'}:{ok:true,accessKey:'a',position:{x:0,y:0,z:0}}};
+ hook.setPendingMovement=r=>previews.push(r.requestId);hook.clearPendingMovement=id=>cleared.push(id);
+ x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+ const a=approveTestConnection(x,peer,'Alice'),b=approveTestConnection(x,peer,'Bob');
+ x.sendTo(b,'ACTION_REQUEST',movementPayload('spoof','private',{playerName:'Alice',accessKey:'forged'}));
+ assert.equal(checks.at(-1).playerName,'Bob');assert.equal(checks.at(-1).accessKey,undefined);
+ assert.equal(b.sent.at(-1).payload.ok,false);
+ x.sendTo(a,'ACTION_REQUEST',movementPayload('hidden','hidden'));
+ assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,0);
+ x.sendTo(a,'ACTION_REQUEST',movementPayload('a'));
+ x.sendTo(b,'ACTION_REQUEST',movementPayload('b'));
+ assert.match(b.sent.at(-1).payload.message,/already has a pending/);
+ x.sendTo(b,'ACTION_REQUEST',movementPayload('b-other','other'));
+ assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,2);
+ assert.deepEqual(previews,['a','b-other']);
+ // Another player may not cancel Alice's request or release the reservation.
+ x.sendTo(b,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId:'a'});
+ assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,2);
+ x.sendTo(a,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId:'a'});
+ assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,1);
+ assert.equal(a.sent.at(-1).payload.state,'cancelled');
+ assert.deepEqual(cleared,['a']);
+ x.sendTo(b,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId:'b-other'});
+ assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,0);
+});
+test('GM scene change invalidates a queued move, clears only its indicator, and returns authoritative coordinates',()=>{
+ const x=setup('host'),cleared=[];let changed=false;
+ x.sandbox.WoAVTTMultiplayerHooks.validateMovementRequest=request=>changed&&request.objectId==='ranger'?{ok:false,message:'The GM moved this object.',position:{x:3,y:4,z:15}}:{ok:true,accessKey:'a'};
+ x.sandbox.WoAVTTMultiplayerHooks.clearPendingMovement=id=>cleared.push(id);
+ x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+ const a=approveTestConnection(x,peer,'Alice'),b=approveTestConnection(x,peer,'Bob');
+ x.sendTo(a,'ACTION_REQUEST',movementPayload('a'));
+ x.sendTo(b,'ACTION_REQUEST',movementPayload('b','other'));
+ changed=true;x.sandbox.WoAVTTMultiplayer.publishScene({data:{}});x.tick(180);
+ assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,1);
+ assert.deepEqual(cleared,['a']);
+ const result=a.sent.filter(m=>m.type==='ACTION_RESULT').at(-1).payload;
+ assert.equal(result.state,'invalidated');assert.equal(result.position.z,15);
+ assert.equal(b.sent.filter(m=>m.type==='ACTION_RESULT').length,0);
+});
+test('approval versus cancellation is resolved once by the GM, and stale queue buttons cannot apply a cancelled movement',()=>{
+ const x=setup('host');let applied=0;
+ x.sandbox.WoAVTTMultiplayerHooks.applyApprovedMovement=()=>{applied++;return{ok:true,position:{x:1,y:2,z:5}}};
+ x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+ const a=approveTestConnection(x,peer,'Alice');
+ x.sendTo(a,'ACTION_REQUEST',movementPayload('first'));
+ const stale=x.get('multiplayer-movement-queue').children[0].children[1];
+ x.sendTo(a,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId:'first'});
+ stale.click();assert.equal(applied,0);
+ x.sendTo(a,'ACTION_REQUEST',movementPayload('second'));
+ x.get('multiplayer-movement-queue').children[0].children[1].click();
+ x.sendTo(a,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId:'second'});
+ assert.equal(applied,1);
+ const outcomes=a.sent.filter(m=>m.type==='ACTION_RESULT').map(m=>m.payload.state);
+ assert.equal(outcomes.join(','),'cancelled,approved');
 });
