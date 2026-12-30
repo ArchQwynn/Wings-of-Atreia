@@ -1,0 +1,24 @@
+name: VTT live relay smoke test
+on:
+  push:
+    branches: [vtt-cloudflare-relay]
+    paths: ['vtt-prototype/**', '.github/workflows/vtt-live-relay-smoke.yml']
+  workflow_dispatch:
+    inputs:
+      worker_url:
+        description: Dedicated wings-of-atreia-realtime Worker HTTPS origin
+        required: true
+        default: https://wings-of-atreia-realtime.zafraclark.workers.dev
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify live WebSocket room lifecycle
+        env:
+          VTT_RELAY_URL: ${{ inputs.worker_url }}
+        run: node vtt-prototype/multiplayer/tests/live-relay-smoke.mjs

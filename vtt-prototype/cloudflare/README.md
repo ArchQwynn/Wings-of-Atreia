@@ -33,4 +33,4 @@ If the actual Worker URL differs, update PROD in multiplayer/relay-peer.js to th
 
 Run `node --test vtt-prototype/multiplayer/tests/*.test.js` from the repo root. GitHub Actions starts Wrangler locally and runs the full three-browser VTT movement approval lifecycle against a real local Durable Object relay.
 
-For production verification check /api/health and run the live relay smoke test after deployment, then open the VTT with a GM and players on independent networks. Local test results alone do not prove an external deployment or cross-network access.
+For production verification check /api/health and run the live relay smoke test after deployment, using the VTT live relay smoke test run for the preview branch (re-run the job after the Worker is deployed) or run `node vtt-prototype/multiplayer/tests/live-relay-smoke.mjs` with VTT_RELAY_URL set to the confirmed Worker origin, then open the VTT with a GM and players on independent networks. Local test results alone do not prove an external deployment or cross-network access.
