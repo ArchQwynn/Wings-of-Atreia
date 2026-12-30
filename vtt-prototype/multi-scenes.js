@@ -72,7 +72,17 @@
     if(showStatus&&status)status.textContent='Scene "'+scene.name+'" saved on this device.';
   }
   const originalApplyScene=applyScene;
-  applyScene=function(data){originalApplyScene(applySharedCharacters(data));};
+  let lastAppliedSceneId=null;
+  applyScene=function(data,options){
+    const currentId=collection?.activeSceneId||null;
+    // History is scene-local. A deliberate undo/redo must restore the historical
+    // character attributes rather than overlaying the latest shared record.
+    originalApplyScene(collection&&!options?.restoreHistory?applySharedCharacters(data):data);
+    if(lastAppliedSceneId!==null&&currentId!==lastAppliedSceneId){
+      undoHistory.length=0;redoHistory.length=0;
+    }
+    lastAppliedSceneId=currentId;
+  };
   saveSceneToBrowser=function(){saveActiveScene(true)};
   function renderSceneControls(){
     if(!collection)return;
