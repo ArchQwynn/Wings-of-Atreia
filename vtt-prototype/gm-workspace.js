@@ -27,7 +27,7 @@
   const groups = [
     {id:'play', label:'Play', description:'Combat, altitude, effects and notes'},
     {id:'objects', label:'Objects', description:'Tokens, props, groups and library'},
-    {id:'map', label:'Map', description:'Map, grid, terrain and walls'},
+    {id:'map', label:'Map', description:'Map, grid, terrain, walls and fog'},
     {id:'scenes', label:'Scenes', description:'Scene management, transfers and backups'},
     {id:'session', label:'Session', description:'Multiplayer and local preview'}
   ];
@@ -171,6 +171,7 @@
   addGroup('map','map-image','Battlefield map',take('BATTLEFIELD MAP · GM'),true);
   addGroup('map','terrain','Terrain & ramps',take('TERRAIN EDITOR · GM'),false);
   addGroup('map','walls','Dungeon walls & doors',take('WALL EDITOR · GM'),false);
+  addGroup('map','fog','Fog of War',take('FOG OF WAR · GM'),false);
   addGroup('map','grid','Grid appearance',take('GRID DISPLAY · GM'),false);
   const scene=take('SCENE MANAGER');
   if(scene){

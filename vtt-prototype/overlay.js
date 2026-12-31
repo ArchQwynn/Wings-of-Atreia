@@ -244,7 +244,7 @@
     for(const p of [a,b]){ctx.beginPath();ctx.arc(p.x,p.y,5,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
-  function render(){if(!ctx||!active())return;ctx.save();for(const original of shapes){const s=dragging?.id===original.id&&dragging.preview?dragging.preview:original;if(!gm()&&(s.visibility!=="players"||(s.tokenId&&!state.tokens.some(t=>t.id===s.tokenId&&canSeeToken(t)))))continue;try{currentOpacity=Number.isFinite(Number(s.opacity))?Number(s.opacity):opacity();drawShape(s)}catch{}}if(drawing&&gm()){try{currentOpacity=Number.isFinite(Number(drawing.opacity))?Number(drawing.opacity):opacity();drawShape(drawing)}catch{}}try{if(tool!=="measure"&&sharedMeasurement)drawMeasurement(sharedMeasurement,sharedMeasurement.mode);else drawMeasurement()}catch{}ctx.restore();}
+  function render(){if(!ctx||!active())return;ctx.save();for(const original of shapes){const s=dragging?.id===original.id&&dragging.preview?dragging.preview:original;if(!gm()&&(s.visibility!=="players"||(s.tokenId&&!state.tokens.some(t=>t.id===s.tokenId&&canSeeToken(t)))||(state.fog?.enabled&&!Fog.overlayVisible(Fog.compile(state.fog),s,state.tokens))))continue;try{currentOpacity=Number.isFinite(Number(s.opacity))?Number(s.opacity):opacity();drawShape(s)}catch{}}if(drawing&&gm()){try{currentOpacity=Number.isFinite(Number(drawing.opacity))?Number(drawing.opacity):opacity();drawShape(drawing)}catch{}}try{if(tool!=="measure"&&sharedMeasurement)drawMeasurement(sharedMeasurement,sharedMeasurement.mode);else drawMeasurement()}catch{}ctx.restore();}
   // Called by the main scene renderer after terrain but before props/assets and tokens.
   window.drawTacticalOverlays=render;
   // Only public overlays, and never an aura attached to a hidden token.

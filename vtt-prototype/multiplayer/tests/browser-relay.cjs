@@ -338,6 +338,46 @@ const assert=require('node:assert/strict');
     assert.equal(await gm.evaluate(()=>state.tokens.find(t=>t.id==='ranger').combatMovement.slotsCurrent),2);
     await gm.waitForFunction(()=>/saved/i.test(document.getElementById('scene-persistence-status').textContent));
     console.log('Scene persistence: overlay undo/redo, stale pending request cancellation, blank scene isolation, restored overlays and dungeon combat state, and private overlay filtering passed');
+    // Feature 6: actual fog controls, owner exception, map pixel privacy, stale requests and backups.
+    await gm.locator('#gm-tool-jump').selectOption('fog');
+    await gm.evaluate(()=>{
+      state.view2d=true;state.camera.zoom=.45;state.camera.panX=0;state.camera.panY=0;
+      const enemy=state.tokens.find(t=>t.id==='enemy');Object.assign(enemy,{x:-3,y:2,z:90,assignment:'all',hidden:false,visibility:'players'});
+      state.terrain['-3,2']={type:'hill',height:10,direction:'north'};state.terrain['6,4']={type:'hill',height:20,direction:'north'};
+      const map=document.createElement('canvas');map.width=map.height=200;const p=map.getContext('2d');p.fillStyle='#00ff00';p.fillRect(0,0,100,200);p.fillStyle='#ff0000';p.fillRect(100,0,100,200);
+      Object.assign(state,{mapImage:map.toDataURL('image/png'),mapWidth:20,mapHeight:20,mapX:0,mapY:0,mapOpacity:1});saveSceneToBrowser();broadcastPlayerScene(true);render();
+    });
+    for(const page of [a,b])await page.waitForFunction(()=>state.tokens.some(t=>t.id==='enemy')&&!!state.mapImage);
+    const originalMap=await gm.evaluate(()=>state.mapImage);
+    await gm.locator('#fog-enabled').check();
+    for(const page of [a,b])await page.waitForFunction(()=>state.fog.enabled&&!state.tokens.some(t=>t.id==='enemy')&&!state.mapImage&&Object.keys(state.terrain).length===0&&state.walls.length===0&&state.tacticalOverlays.length===0);
+    assert.ok(await a.evaluate(()=>state.tokens.some(t=>t.id==='ranger')));
+    assert.ok(await b.evaluate(()=>!state.tokens.some(t=>t.id==='ranger')));
+    assert.ok(await b.evaluate(()=>state.tokens.some(t=>t.id==='balaur')));
+    await gm.locator('#fog-brush').selectOption('1');
+    const paintFog=async mode=>{await gm.locator('#fog-mode').selectOption(mode);const p=await gm.evaluate(()=>{const r=canvas.getBoundingClientRect(),p=project(-3,2,0);return{x:r.left+p.x,y:r.top+p.y}});await gm.mouse.click(p.x,p.y)};
+    await paintFog('reveal');
+    for(const page of [a,b])await page.waitForFunction(()=>state.fog.enabled&&state.tokens.some(t=>t.id==='enemy')&&state.terrain['-3,2']&&!state.terrain['6,4']&&!!state.mapImage);
+    for(const page of [a,b]){
+      const raster=await page.evaluate(async()=>{const img=new Image();img.src=state.mapImage;await img.decode();const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const p=c.getContext('2d');p.drawImage(img,0,0);return {revealed:p.getImageData(Math.floor(c.width*.35),Math.floor(c.height*.4),1,1).data[3],hidden:p.getImageData(Math.floor(c.width*.8),Math.floor(c.height*.3),1,1).data[3],image:state.mapImage}});
+      assert.ok(raster.revealed>200);assert.equal(raster.hidden,0);assert.notEqual(raster.image,originalMap);
+    }
+    assert.ok(await gm.evaluate(()=>state.walls.length>=3&&!!state.terrain['6,4']));
+    await submit(b,'enemy','fog-concealed-pending');await waitCount(1);
+    await paintFog('conceal');await waitCount(0);await invalidated(b);
+    for(const page of [a,b])await page.waitForFunction(()=>!state.tokens.some(t=>t.id==='enemy')&&!state.mapImage);
+    await gm.locator('#gm-workspace-undo').click();
+    for(const page of [a,b])await page.waitForFunction(()=>state.tokens.some(t=>t.id==='enemy')&&!!state.mapImage);
+    await gm.locator('#gm-workspace-redo').click();
+    for(const page of [a,b])await page.waitForFunction(()=>!state.tokens.some(t=>t.id==='enemy')&&!state.mapImage);
+    await gm.locator('#gm-workspace-undo').click();
+    await gm.waitForFunction(()=>Fog.compile(state.fog).at(-3,2));
+    const fogSceneData=await gm.evaluate(()=>validateScene(sceneSnapshot()).fog);
+    assert.equal(fogSceneData.enabled,true);assert.ok(fogSceneData.exceptions.includes('-3,2'));
+    // Restore existing test scene with fog disabled; fog paint is retained.
+    await gm.locator('#fog-enabled').uncheck();
+    for(const page of [a,b])await page.waitForFunction(()=>!state.fog.enabled&&state.tokens.some(t=>t.id==='ranger'));
+    console.log('Fog of War: actual brush, specific owner exemption, terrain and wall withholding, redacted map pixels, movement queue invalidation, undo/redo and scene serialization passed');
     assert.equal(await a.evaluate(()=>playerScreenChannel===null),true);
     assert.equal(await b.evaluate(()=>playerScreenChannel===null),true);
     const yaw=await gm.evaluate(()=>{document.getElementById('player-camera-sync').checked=true;state.camera.yaw+=.25;const now=Date.now();state.gmPing={x:2,y:3,startedAt:now,expiresAt:now+15000};broadcastPlayerScene();return state.camera.yaw});
@@ -354,10 +394,15 @@ const assert=require('node:assert/strict');
     assert.deepEqual(await read(a),proposed);assert.deepEqual(await read(b),proposed);
     await gm.locator('#multiplayer-end-session').evaluate(el=>el.click());
     for(const page of [a,b])await page.waitForFunction(()=>document.body.classList.contains('player-join-gate'));
+    await gm.locator('#gm-tool-jump').selectOption('fog');
+    await gm.locator('#fog-enabled').check();
+    await gm.waitForFunction(()=>/saved/i.test(document.getElementById('scene-persistence-status').textContent));
     await gm.reload();
     await gm.waitForFunction(()=>window.WoAVTTSceneManager?.isReady());
     await gm.waitForFunction(({publicAura,privateAura,line})=>state.tacticalOverlays.some(s=>s.id===publicAura)&&state.tacticalOverlays.some(s=>s.id===privateAura)&&state.walls.some(w=>w.id===line&&w.doors.length===3),{publicAura,privateAura,line});
     await waitPosition(gm,'ranger',proposed);
+    assert.ok(await gm.evaluate(()=>state.fog.enabled&&Fog.compile(state.fog).at(-3,2)&&!Fog.compile(state.fog).at(6,4)));
+    console.log('Fog of War: browser restart restored enabled fog and revealed squares');
     console.log('Scene persistence: browser restart restored the active scene and private/public overlays');
     console.log('Three-browser relay: GM workspace tabs, roster, status edits, width, mobile, request notifications, GM panel collapse/restore, player isolation, join, movement and altitude approval/rejection, camera/ping, local-channel isolation, retry/reapproval and session end passed');
   } finally {await browser.close()}

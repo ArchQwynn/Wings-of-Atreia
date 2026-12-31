@@ -38,7 +38,7 @@ function transferAttachedOverlays(source,target,tokenId){
  return moved.length;
 }
 function blankScene(snapshot){
- return {...snapshot,terrain:{},walls:[],map:null,attachments:[],objectGroups:[],gmNotesPins:[],assets:[],tokens:[],tacticalOverlays:[],movementIndicator:null,selected:null,combatTracker:{round:1,turn:0,activeTokenId:null}};
+ return {...snapshot,terrain:{},walls:[],map:null,fog:{enabled:false,defaultRevealed:false,exceptions:[]},attachments:[],objectGroups:[],gmNotesPins:[],assets:[],tokens:[],tacticalOverlays:[],movementIndicator:null,selected:null,combatTracker:{round:1,turn:0,activeTokenId:null}};
 }
 return Object.freeze({normalizeOverlays,playerOverlays,migrateLegacyOverlays,transferAttachedOverlays,blankScene,MAX_OVERLAYS,LEGACY_OVERLAY_KEY});
 });
