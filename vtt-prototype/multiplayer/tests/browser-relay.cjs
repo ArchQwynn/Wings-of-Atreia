@@ -100,14 +100,18 @@ const assert=require('node:assert/strict');
       await page.locator('#multiplayer-display-name').fill(name);
       await page.locator('#multiplayer-request-join').evaluate(el=>el.click());
       await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().pendingPlayers===1,null,{timeout:90000});
+      await gm.waitForFunction(n=>window.WoAVTTMultiplayer.getState().players.some(p=>p.name===n&&p.status==='pending'),name);
       await gm.locator('#gm-request-alert').waitFor({state:'visible'});
       await gm.locator('#gm-request-alert').click();
       await gm.locator('#multiplayer-join-queue button').first().click();
       await page.waitForFunction(()=>!document.body.classList.contains('player-join-gate'),null,{timeout:90000});
+      await gm.waitForFunction(n=>window.WoAVTTMultiplayer.getState().players.some(p=>p.name===n&&p.status==='connected'),name);
+      assert.equal(await gm.locator('#multiplayer-player-roster .multiplayer-roster-row[data-status=connected]').filter({hasText:name}).count(),1);
       assert.equal(await page.locator('#gm-panel-toggle').isHidden(),true);
       assert.equal(await page.locator('#gm-controls-panel').isHidden(),true);
       assert.equal(await page.locator('#gm-workspace-tabs').count(),0);
     }
+    assert.match(await gm.locator('#multiplayer-roster-summary').textContent(),/2 online/);
     // An owner and a non-owner receive distinct, redacted scenes over the real relay.
     await gm.evaluate(()=>{const t=state.tokens.find(t=>t.id==='ranger');Object.assign(t,{assignment:'specific',visibility:'players',players:['Player A'],description:'Private notes',className:'Ranger',classResource:{Focus:{current:2,maximum:5}},specificPlayerInfo:{name:true,appearance:true,description:false,hp:false,ac:true,conditions:false,classResource:false,altitude:false,size:false}});broadcastPlayerScene()});
     await a.waitForFunction(()=>{const t=state.tokens.find(t=>t.id==='ranger');return t?.assignment==='specific'&&t.status.hpCurrent===12&&t.classResource.Focus?.current===2&&canControlToken(t)});
@@ -385,15 +389,23 @@ const assert=require('node:assert/strict');
     
     // Disconnect one player while the other stays live; reuse the same invitation,
     // reapprove, and verify the current authoritative scene is loaded.
+    const playerARosterNumber=await gm.evaluate(()=>window.WoAVTTMultiplayer.getState().players.find(p=>p.name==='Player A').number);
     await a.evaluate(()=>window.WoAVTTMultiplayer.close());
-    await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().connectedPlayers===1);
+    await gm.waitForFunction(()=>{const s=window.WoAVTTMultiplayer.getState();return s.connectedPlayers===1&&s.players.some(p=>p.name==='Player A'&&p.status==='disconnected')&&s.players.some(p=>p.name==='Player B'&&p.status==='connected')});
+    assert.match(await gm.locator('#multiplayer-player-roster [data-player-name="Player A"]').textContent(),/Disconnected/);
+    assert.match(await gm.locator('#multiplayer-roster-summary').textContent(),/1 online.*1 disconnected/);
     await a.locator('#multiplayer-request-join').evaluate(el=>el.click());
     await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().pendingPlayers===1);
+    await gm.waitForFunction(number=>window.WoAVTTMultiplayer.getState().players.some(p=>p.name==='Player A'&&p.number===number&&p.status==='pending'),playerARosterNumber);
     await gm.locator('#multiplayer-join-queue button').first().evaluate(el=>el.click());
     await a.waitForFunction(()=>!document.body.classList.contains('player-join-gate'));
     assert.deepEqual(await read(a),proposed);assert.deepEqual(await read(b),proposed);
+    await gm.waitForFunction(number=>{const p=window.WoAVTTMultiplayer.getState().players;return p.length===2&&p.some(r=>r.name==='Player A'&&r.number===number&&r.status==='connected')&&p.some(r=>r.name==='Player B'&&r.status==='connected')},playerARosterNumber);
+    assert.match(await gm.locator('#multiplayer-roster-summary').textContent(),/2 online.*0 disconnected/);
+    console.log('GM session roster: named pending, acknowledged connected, disconnected, other player continuity, same-row reapproval and counts passed');
     await gm.locator('#multiplayer-end-session').evaluate(el=>el.click());
     for(const page of [a,b])await page.waitForFunction(()=>document.body.classList.contains('player-join-gate'));
+    assert.equal(await gm.evaluate(()=>window.WoAVTTMultiplayer.getState().players.length),0);
     await gm.locator('#gm-tool-jump').selectOption('fog');
     await gm.locator('#fog-enabled').check();
     await gm.waitForFunction(()=>/saved/i.test(document.getElementById('scene-persistence-status').textContent));
