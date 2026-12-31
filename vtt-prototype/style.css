@@ -1040,3 +1040,19 @@ body.player-screen-mode #gm-request-alert { display: none !important; }
 /* Fog brush captures only the active GM painting gesture. */
 canvas.fog-painting {cursor: crosshair !important;touch-action:none;}
 #fog-enabled {width:auto;accent-color:#8fd3ff;}
+
+/* GM session roster — text labels remain legible in a compact panel. */
+.multiplayer-roster{margin:12px 0;padding:10px;background:rgba(10,17,28,.62);border:1px solid var(--line,#344557);border-radius:7px}
+.multiplayer-roster #multiplayer-roster-summary{margin:5px 0 8px;line-height:1.35;font-size:.72rem;color:#b9c7d8}
+#multiplayer-player-roster{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.multiplayer-roster-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 6px;align-items:center;padding:7px 8px;background:rgba(29,43,61,.74);border:1px solid #35495e;border-radius:6px}
+.multiplayer-roster-name{font-size:.83rem;overflow-wrap:anywhere;line-height:1.3}
+.multiplayer-roster-badge{display:inline-flex;align-items:center;gap:4px;font-size:.65rem;padding:3px 6px;line-height:1.2;border:1px solid currentColor;border-radius:20px;white-space:nowrap;color:#c5d2de}
+.multiplayer-roster-badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.multiplayer-roster-badge[data-status="connected"]{color:#83e3ae;background:#153c2c}
+.multiplayer-roster-badge[data-status="loading"],.multiplayer-roster-badge[data-status="pending"]{color:#f0c779;background:#49391d}
+.multiplayer-roster-badge[data-status="disconnected"]{color:#c3cbd6;background:#2c3542}
+.multiplayer-roster-badge[data-status="scene-error"]{color:#ffa9a2;background:#4d242b}
+.multiplayer-roster-row[data-status="disconnected"]{background:rgba(25,32,43,.7)}
+.multiplayer-roster-detail{grid-column:1 / -1;font-size:.65rem;color:#9cadc0;line-height:1.2}
+.multiplayer-roster-empty{font-size:.78rem;color:#a5b4c6;padding:3px 0}

@@ -490,3 +490,61 @@ test('approval versus cancellation is resolved once by the GM, and stale queue b
  const outcomes=a.sent.filter(m=>m.type==='ACTION_RESULT').map(m=>m.payload.state);
  assert.equal(outcomes.join(','),'cancelled,approved');
 });
+
+
+// Roster state is session-local; the optional scene ACK uses the existing
+// approved-player snapshot-request envelope (no relay or permission changes).
+function rosterHost(){
+ const x=setup('host');x.get('multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','gm');
+ const request=(name,clientId,ack=true)=>{const c=new x.Connection();c.connect();peer.emit('connection',c);x.sendTo(c,'JOIN_REQUEST',{characterName:name,attemptId:'attempt-'+name,rosterClientId:clientId,rosterAck:ack});return c};
+ const approve=()=>x.get('multiplayer-join-queue').children[0].children[1].click();
+ const rows=()=>x.sandbox.WoAVTTMultiplayer.getState().players;
+ const ready=c=>x.sendTo(c,'STATE_SNAPSHOT_REQUEST',{rosterAck:c.sent.filter(m=>m.type==='STATE_SNAPSHOT').at(-1).payload.transferId});
+ return{x,peer,request,approve,rows,ready};
+}
+test('GM roster shows pending names, loading, then acknowledged connection with named disconnect',()=>{
+ const {x,request,approve,rows,ready}=rosterHost(),c=request('Alice','client-alice');
+ assert.equal(rows()[0].status,'pending');assert.equal(x.get('multiplayer-player-roster').children[0].children[0].textContent,'Alice');
+ assert.match(x.get('multiplayer-roster-summary').textContent,/1 awaiting approval/);
+ approve();assert.equal(rows()[0].status,'loading');assert.equal(x.sandbox.WoAVTTMultiplayer.getState().connectedPlayers,1);
+ x.sendTo(c,'STATE_SNAPSHOT_REQUEST',{rosterAck:'bogus'});assert.equal(rows()[0].status,'loading');
+ const sent=c.sent.length;ready(c);assert.equal(c.sent.length,sent);assert.equal(rows()[0].status,'connected');
+ c.close();assert.equal(rows()[0].status,'disconnected');assert.equal(x.sandbox.WoAVTTMultiplayer.getState().connectedPlayers,0);
+ assert.match(x.get('multiplayer-status').textContent,/Alice disconnected/);
+ assert.match(x.get('multiplayer-roster-summary').textContent,/1 disconnected/);
+});
+test('same-tab retry updates the same roster row, still requires approval and preserves other players',()=>{
+ const {x,request,approve,rows,ready}=rosterHost(),a=request('Alice','client-alice');approve();ready(a);
+ const original=rows()[0].number,b=request('Bob','client-bobby');approve();ready(b);
+ a.close();assert.equal(rows().find(r=>r.name==='Alice').status,'disconnected');assert.equal(rows().find(r=>r.name==='Bob').status,'connected');
+ const retry=request('Alice','client-alice');assert.equal(rows().length,2);assert.equal(rows().find(r=>r.name==='Alice').number,original);
+ assert.equal(rows().find(r=>r.name==='Alice').status,'pending');assert.equal(x.sandbox.WoAVTTMultiplayer.getState().connectedPlayers,1);
+ approve();ready(retry);assert.equal(rows().find(r=>r.name==='Alice').status,'connected');assert.equal(rows().length,2);
+ x.get('multiplayer-end-session').click();assert.equal(rows().length,0);assert.match(x.get('multiplayer-roster-summary').textContent,/Start a session/);
+});
+test('duplicate name and duplicated client ID never collapse simultaneous connections',()=>{
+ const {request,approve,rows,ready}=rosterHost();const a=request('Same Name','client-copy');approve();ready(a);
+ const b=request('Same Name','client-copy');approve();ready(b);
+ assert.equal(rows().length,2);assert.notEqual(rows()[0].number,rows()[1].number);
+ assert.ok(rows().every(r=>r.status==='connected'));a.close();assert.equal(rows().filter(r=>r.status==='connected').length,1);assert.equal(rows().filter(r=>r.status==='disconnected').length,1);
+});
+test('a rejected new join disappears, while a declined returning player stays disconnected',()=>{
+ const {x,request,approve,rows,ready}=rosterHost();const a=request('Alice','client-alice');approve();ready(a);a.close();
+ request('Alice','client-alice');x.get('multiplayer-join-queue').children[0].children[2].click();assert.equal(rows().length,1);assert.equal(rows()[0].status,'disconnected');
+ request('Bob','client-bobby');x.get('multiplayer-join-queue').children[0].children[2].click();assert.equal(rows().length,1);
+ const c=request('Charlie','client-charlie');c.close();assert.equal(rows().length,1);
+});
+test('older clients stay compatible and a failed initial snapshot is identified',()=>{
+ const {x,request,approve,rows}=rosterHost();const legacy=request('Legacy','client-legacy',false);approve();assert.equal(rows()[0].status,'connected');
+ x.sandbox.WoAVTTMultiplayerHooks.buildPlayerSnapshot=()=>null;request('Loading','client-loading');approve();
+ assert.equal(rows().find(r=>r.name==='Loading').status,'scene-error');assert.equal(legacy.open,true);
+});
+test('player negotiates scene ACK, sends it only after successful initial scene, and preserves retry ID',()=>{
+ const x=setup(),{conn}=x.open();const id=conn.sent[0].payload.rosterClientId;assert.ok(id);assert.equal(conn.sent[0].payload.rosterAck,true);
+ x.sendTo(conn,'JOIN_ACCEPTED',{rosterAck:true});
+ assert.equal(conn.sent.length,1);
+ x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'initial-ack',total:1});
+ x.sendTo(conn,'STATE_UPDATE',{transferId:'initial-ack',index:0,total:1,data:'{"tokens":[]}'});
+ assert.equal(conn.sent.at(-1).type,'STATE_SNAPSHOT_REQUEST');assert.equal(conn.sent.at(-1).payload.rosterAck,'initial-ack');
+ conn.close();const retry=x.open();assert.equal(retry.conn.sent[0].payload.rosterClientId,id);
+});
