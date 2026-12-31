@@ -1036,3 +1036,7 @@ body.player-screen-mode #gm-request-alert { display: none !important; }
 
 /* Dungeon structure editor */
 .dungeon-door-editor{border-top:1px solid #40576c;padding-top:10px;display:grid;gap:6px}.dungeon-door-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dungeon-door-fields label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:.8rem}.dungeon-door-fields input,.dungeon-door-fields select{width:100%;min-width:0;box-sizing:border-box}.dungeon-door-actions{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.dungeon-door-actions button{flex:1 1 95px}.dungeon-door-editor [hidden],#wall-bow-label[hidden]{display:none!important}#door-status[data-error="true"]{color:#ffd28a}
+
+/* Fog brush captures only the active GM painting gesture. */
+canvas.fog-painting {cursor: crosshair !important;touch-action:none;}
+#fog-enabled {width:auto;accent-color:#8fd3ff;}

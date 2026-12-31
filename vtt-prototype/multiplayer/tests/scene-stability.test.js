@@ -6,6 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const DungeonStructures=require('../../dungeon-structures.js');
 const ScenePersistence=require('../../scene-persistence.js');
+const Fog=require('../../fog-of-war.js');
 const app=readFileSync(path.join(__dirname,'../../app.js'),'utf8');
 const overlays=readFileSync(path.join(__dirname,'../../overlay.js'),'utf8');
 const extract=(from,to,source=app)=>{
@@ -34,7 +35,7 @@ test('player snapshots preserve public token visibility but redact non-owner pri
   assets:[{id:'secret-prop',assignment:'all',visibility:'gm',image:'secret'}],
   tacticalOverlays:[{id:'shown',kind:'circle',x:0,y:0,visibility:'players'},{id:'secret',kind:'circle',x:0,y:0,visibility:'gm'},{id:'hidden-aura',kind:'aura',x:0,y:0,visibility:'players',tokenId:'gm'}],attachments:[{a:'token:specific',b:'token:gm'}],gmNotesPins:[{note:'secret'}],selected:'gm'
  };
- const context={DungeonStructures,ScenePersistence,sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm',sceneRestoreEpoch:4},window:{},console};
+ const context={DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm',sceneRestoreEpoch:4},window:{},console};
  vm.createContext(context);
  vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob'),local=context.snapshot('');
@@ -134,4 +135,15 @@ test('GM validates movement without mutation, rejects stale coordinates, assignm
  token.players.pop();token.x=2;const stale=context.validatePlayerMovementRequest(request);assert.equal(stale.ok,false);assert.equal(stale.position.x,2);
  token.x=1;token.locked=true;assert.equal(context.validatePlayerMovementRequest(request).ok,false);
  token.locked=false;token.visibility='gm';const hidden=context.validatePlayerMovementRequest(request);assert.equal(hidden.ok,false);assert.equal(hidden.position,undefined);
+});
+
+test('fogged player snapshots withhold concealed positions, attachments, terrain, map source and turn details',()=>{
+ const fog=Fog.stroke({...Fog.normalize(null),enabled:true},{x:0,y:0},{x:0,y:0},1,true);
+ const base={visibility:'players',assignment:'all',name:'Unit',footprint:1,x:0,y:0,z:120,status:{hpCurrent:10},playerInfo:{name:true,appearance:true}};
+ const scene={tokens:[{...base,id:'seen'},{...base,id:'concealed',x:4},{...base,id:'owner',x:4,assignment:'specific',players:['Alice']},{...base,id:'gm',assignment:'gm'}],assets:[{id:'secret',x:5,y:0,visibility:'players',assignment:'all',width:1,depth:1}],terrain:{'0,0':{height:10},'4,0':{height:20}},walls:[{id:'hidden-wall',x1:4,y1:0,x2:5,y2:0}],tacticalOverlays:[{id:'hidden-overlay',kind:'aura',x:4,y:0,range:1,visibility:'players'}],attachments:[{a:'token:seen',b:'token:concealed'}],gmNotesPins:[{}],combatTracker:{activeTokenId:'concealed'},movementIndicator:{type:'token',tokenId:'seen',from:{x:4,y:0},to:{x:0,y:0}},map:{image:'unredacted'}};
+ const context={DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>structuredClone(scene),state:{fog,selected:'concealed',sceneRestoreEpoch:1},maskFogMap:()=>({image:'redacted'}),tokenTerrainBase:()=>20,window:{},console};
+ vm.createContext(context);vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
+ const alice=context.snapshot('Alice'),bob=context.snapshot('Bob');
+ assert.equal(alice.tokens.map(t=>t.id).join(','),'seen,owner');assert.equal(alice.tokens[1].fogGround,20);assert.equal(bob.tokens.map(t=>t.id).join(','),'seen');
+ assert.equal(Object.keys(bob.terrain).join(','),'0,0');assert.equal(bob.map.image,'redacted');assert.equal(bob.walls.length,0);assert.equal(bob.assets.length,0);assert.equal(bob.tacticalOverlays.length,0);assert.equal(bob.attachments.length,0);assert.equal(bob.gmNotesPins.length,0);assert.equal(bob.combatTracker.activeTokenId,null);assert.equal(bob.movementIndicator,null);
 });

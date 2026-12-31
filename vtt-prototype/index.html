@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <title>Wings of Atreia VTT — Prototype</title>
-  <link rel="stylesheet" href="style.css?v=20261231-dungeon-structures-1">
+  <link rel="stylesheet" href="style.css?v=20261231-fog-1">
 <style>.multiplayer-panel{border:1px solid var(--line,#354150);border-radius:10px;padding:12px;margin:12px 0}.multiplayer-panel input{width:100%;max-width:100%}.multiplayer-join-queue{display:grid;gap:8px;margin:10px 0}.multiplayer-request{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line,#354150);border-radius:8px}.multiplayer-request span{flex:1 1 100%}.multiplayer-panel [hidden]{display:none!important}#multiplayer-status[data-state="good"]{color:#248b54}#multiplayer-status[data-state="error"]{color:#b44}#multiplayer-cancel-join[hidden]{display:none!important}#multiplayer-player-state[data-state="error"]{color:#f6adad}#multiplayer-player-state[data-state="good"]{color:#a7e9bc}</style>
 </head>
 <body>
@@ -305,6 +305,20 @@
           <button data-action="terrain-ramp" class="wide">Ramp Paint Mode</button>
           <button data-action="terrain-toggle">Paint Terrain: Off</button>
           <p class="note" id="terrain-status">Choose terrain and elevation, enable painting, then click grid squares. GM only.</p>
+        </div>
+      </section>
+
+      <section id="fog-tools">
+        <div class="eyebrow">FOG OF WAR · GM</div>
+        <div class="token-editor">
+          <label><input type="checkbox" id="fog-enabled"> Enable Fog of War for this scene</label>
+          <div class="editor-row">
+            <label>Paint mode<select id="fog-mode"><option value="off">Off · normal controls</option><option value="reveal">Reveal area</option><option value="conceal">Conceal area</option></select></label>
+            <label>Brush size<select id="fog-brush"><option value="1">1 × 1 (5 ft)</option><option value="3" selected>3 × 3 (15 ft)</option><option value="5">5 × 5 (25 ft)</option><option value="9">9 × 9 (45 ft)</option></select></label>
+          </div>
+          <div class="editor-row"><button type="button" id="fog-reveal-all">Reveal All</button><button type="button" id="fog-reset">Reset Fog</button></div>
+          <p id="fog-status" class="note" role="status">Fog is off for this scene.</p>
+          <p class="note">Shared across players. Paint on the ground grid; use 2D for precise edits. Concealed columns hide all altitudes. Your GM view stays readable.</p>
         </div>
       </section>
 
@@ -652,13 +666,15 @@
   <script src="multiplayer/vtt-adapter.js?v=20261231-scene-persistence-1"></script>
   <script src="combat-movement.js?v=20261231-combat-movement-1"></script>
   <script src="dungeon-structures.js?v=20261231-dungeon-structures-1"></script>
-  <script src="scene-persistence.js?v=20261231-scene-persistence-1"></script>
-  <script src="app.js?v=20261231-scene-persistence-1"></script>
+  <script src="scene-persistence.js?v=20261231-fog-1"></script>
+  <script src="fog-of-war.js?v=20261231-fog-1"></script>
+  <script src="app.js?v=20261231-fog-1"></script>
+  <script src="fog-ui.js?v=20261231-fog-1"></script>
   <script src="multi-scenes.js?v=20261231-scene-persistence-1"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
-  <script src="overlay.js?v=20261231-scene-persistence-1"></script>
+  <script src="overlay.js?v=20261231-fog-1"></script>
 
-  <script src="gm-workspace.js?v=20261231-dungeon-structures-1"></script>
+  <script src="gm-workspace.js?v=20261231-fog-1"></script>
 </body>
 </html>
