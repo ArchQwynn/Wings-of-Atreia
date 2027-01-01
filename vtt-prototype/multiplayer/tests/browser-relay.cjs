@@ -116,6 +116,39 @@ const assert=require('node:assert/strict');
     await gm.evaluate(()=>{const t=state.tokens.find(t=>t.id==='ranger');Object.assign(t,{assignment:'specific',visibility:'players',players:['Player A'],description:'Private notes',className:'Ranger',classResource:{Focus:{current:2,maximum:5}},specificPlayerInfo:{name:true,appearance:true,description:false,hp:false,ac:true,conditions:false,classResource:false,altitude:false,size:false}});broadcastPlayerScene()});
     await a.waitForFunction(()=>{const t=state.tokens.find(t=>t.id==='ranger');return t?.assignment==='specific'&&t.status.hpCurrent===12&&t.classResource.Focus?.current===2&&canControlToken(t)});
     await b.waitForFunction(()=>{const t=state.tokens.find(t=>t.id==='ranger');return t?.assignment==='specific'&&t.status.hpCurrent===0&&t.status.ac===16&&t.description===''&&t.className===''&&!canControlToken(t)&&!('specificPlayerInfo' in t)});
+    // Player-local detail disclosure: ensure privacy survives closing/reopening,
+    // other players remain unaffected, and live updates do not reset preference.
+    for(const page of [a,b]) {
+      await page.evaluate(()=>{state.selected='ranger';state.selectedAsset=null;updateSelectionInfo()});
+      await page.locator('#player-token-info').waitFor({state:'visible'});
+      assert.equal(await page.locator('#player-token-info-toggle').getAttribute('aria-expanded'),'true');
+    }
+    assert.match(await a.locator('#player-token-details').textContent(),/Private notes/);
+    assert.doesNotMatch(await b.locator('#player-token-details').textContent(),/Private notes/);
+    const beforeDetails=await a.locator('#player-token-info').boundingBox();
+    await a.locator('#player-token-info-toggle').click();
+    assert.ok(await a.locator('#player-token-details').isHidden());
+    assert.equal(await a.locator('#player-token-info-toggle').getAttribute('aria-expanded'),'false');
+    const afterDetails=await a.locator('#player-token-info').boundingBox();
+    assert.ok(afterDetails.height<beforeDetails.height);
+    assert.equal(await a.evaluate(()=>state.selected),'ranger');
+    assert.equal(await a.evaluate(()=>localStorage.getItem('woa-vtt-player-details-collapsed-v1')),'true');
+    assert.ok(await b.locator('#player-token-details').isVisible());
+    await gm.evaluate(()=>{state.tokens.find(t=>t.id==='ranger').description='Updated private details '+('long text '.repeat(50));broadcastPlayerScene()});
+    await a.waitForFunction(()=>document.getElementById('player-token-details').textContent.includes('Updated private details'));
+    assert.ok(await a.locator('#player-token-details').isHidden());
+    assert.doesNotMatch(await b.locator('#player-token-details').textContent(),/Updated private details/);
+    await a.evaluate(()=>{const other=state.tokens.find(t=>t.id!=='ranger'&&canSeeToken(t));if(!other)throw Error('No alternate token');state.selected=other.id;state.selectedAsset=null;updateSelectionInfo()});
+    assert.ok(await a.locator('#player-token-details').isHidden());
+    await a.evaluate(()=>{state.selected='ranger';state.selectedAsset=null;updateSelectionInfo()});
+    assert.ok(await a.locator('#player-token-details').isHidden());
+    await a.locator('#player-token-info-toggle').click();
+    assert.ok(await a.locator('#player-token-details').isVisible());
+    assert.equal(await a.locator('#player-token-info-toggle').getAttribute('aria-expanded'),'true');
+    assert.match(await a.locator('#player-token-details').textContent(),/Updated private details/);
+    assert.ok(await a.locator('#player-token-details').evaluate(el=>el.clientHeight<=Math.ceil(innerHeight*.3)+12));
+    await gm.evaluate(()=>{state.tokens.find(t=>t.id==='ranger').description='Private notes';broadcastPlayerScene()});
+    console.log('Player details: collapse/reopen, independent player preference, preserved selection, live updates, scroll limit and permission redaction passed');
     await gm.evaluate(()=>{const t=state.tokens.find(t=>t.id==='ranger'),r=canvas.getBoundingClientRect();canvas.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,clientX:r.left+t._screen.x,clientY:r.top+t._screen.y}))});
     await gm.waitForFunction(()=>document.querySelector('[data-player-info="hp"]')?.disabled===false);
     assert.equal(await gm.locator('[data-token-info-scope]').textContent(),'Other players see only checked information. Assigned players always see full information.');
