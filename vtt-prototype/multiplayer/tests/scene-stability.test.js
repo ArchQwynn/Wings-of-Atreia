@@ -147,3 +147,14 @@ test('fogged player snapshots withhold concealed positions, attachments, terrain
  assert.equal(alice.tokens.map(t=>t.id).join(','),'seen,owner');assert.equal(alice.tokens[1].fogGround,20);assert.equal(bob.tokens.map(t=>t.id).join(','),'seen');
  assert.equal(Object.keys(bob.terrain).join(','),'0,0');assert.equal(bob.map.image,'redacted');assert.equal(bob.walls.length,0);assert.equal(bob.assets.length,0);assert.equal(bob.tacticalOverlays.length,0);assert.equal(bob.attachments.length,0);assert.equal(bob.gmNotesPins.length,0);assert.equal(bob.combatTracker.activeTokenId,null);assert.equal(bob.movementIndicator,null);
 });
+
+test('private preparation filters the frozen live snapshot, not the GM draft, for new players',()=>{
+ const fog=Fog.stroke({...Fog.normalize(null),enabled:true},{x:0,y:0},{x:0,y:0},1,true);
+ const base={visibility:'players',assignment:'all',name:'Unit',footprint:1,x:0,y:0,z:0,status:{hpCurrent:10}};
+ const frozen={fog,tokens:[{...base,id:'live'},{...base,id:'secret-live',x:4},{...base,id:'owner',x:4,assignment:'specific',players:['Alice']}],assets:[],terrain:{'0,0':{height:5},'4,0':{height:20}},walls:[],tacticalOverlays:[],attachments:[],gmNotesPins:[{note:'private'}],map:{image:'live-map'},selected:'live',sceneRestoreEpoch:5};
+ const context={DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>{throw Error('draft must not be read')},state:{fog:Fog.normalize(null),sceneRestoreEpoch:99},maskFogMap:(m,f)=>{assert.equal(m.image,'live-map');assert.equal(f.enabled,true);return {image:'redacted-live-map'}},footprintTerrainBase:(x,y,w,d,r,terrain)=>terrain['4,0'].height,window:{WoAVTTSceneManager:{frozenPlayerScene:()=>frozen}},console};
+ vm.createContext(context);vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
+ const alice=context.snapshot('Alice'),bob=context.snapshot('Bob');
+ assert.equal(alice.tokens.map(t=>t.id).join(','),'live,owner');assert.equal(alice.tokens[1].fogGround,20);
+ assert.equal(bob.tokens.map(t=>t.id).join(','),'live');assert.equal(bob.sceneRestoreEpoch,5);assert.equal(bob.scenePreparationPaused,true);assert.equal(bob.map.image,'redacted-live-map');assert.equal(bob.gmNotesPins.length,0);assert.equal(frozen.tokens.length,3);
+});
