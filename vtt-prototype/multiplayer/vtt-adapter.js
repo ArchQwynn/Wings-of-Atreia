@@ -193,6 +193,7 @@ function validatedMeasurement(value,scene){
 }
 function relayMeasurement(conn,value){
  if(!s.approved.has(conn))return;
+ if(value!==null&&root.WoAVTTSceneManager?.isPreparing?.())return;
  const measurement=value===null?null:validatedMeasurement(value,snapshot(s.approved.get(conn).name));
  if(value!==null&&!measurement)return; // Reject malformed or hidden endpoints.
  if(measurement===null&&s.sharedMeasurement?.owner!==conn)return;

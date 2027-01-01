@@ -12,7 +12,12 @@
   const destinationSelect=$('scene-transfer-destination');
   const collectionFile=$('scene-collection-file');
   let collection=null, db=null, ready=false, initializing=true, saveQueue=Promise.resolve(),writeSequence=0;
-  window.WoAVTTSceneManager=Object.freeze({isReady:()=>ready,activeSceneId:()=>collection?.activeSceneId||null});
+  let frozenScene=null,frozenMeta=null,lastBrowserKey='',metadataSceneId=null;
+  const isPreparing=()=>!!frozenScene;
+  const liveScene=()=>collection?.scenes.find(s=>s.id===collection.liveSceneId&&!s.archivedAt)||activeScene();
+  const availableScenes=()=>collection.scenes.filter(s=>!s.archivedAt);
+  const msg=message=>{if(status)status.textContent=message};
+  window.WoAVTTSceneManager=Object.freeze({isReady:()=>ready,activeSceneId:()=>collection?.activeSceneId||null,editingName:()=>activeScene()?.name||null,isPreparing,frozenPlayerScene:()=>frozenScene,frozenPlayerMetadata:()=>frozenMeta});
   const storageMessage=(message,error=false)=>{if(storageStatus){storageStatus.textContent=message;storageStatus.dataset.error=String(error)}};
   const charactersMap=value=>Object.assign(Object.create(null),value&&typeof value==='object'&&!Array.isArray(value)?value:{});
   const legacyOverlays=()=>{try{return JSON.parse(localStorage.getItem(ScenePersistence.LEGACY_OVERLAY_KEY)||'[]')}catch{return []}};
@@ -76,8 +81,8 @@
     if(!ready||!collection||!isGM())return Promise.resolve(false);
     const scene=activeScene();if(!scene)return Promise.resolve(false);
     const snapshot=sceneSnapshot();
-    refreshSharedCharacters(snapshot);
-    scene.data=snapshot;scene.updatedAt=new Date().toISOString();
+    if(!isPreparing())refreshSharedCharacters(snapshot);
+    scene.data=snapshot;scene.updatedAt=new Date().toISOString();renderBrowser();
     const message='Saving "'+scene.name+'"…';
     if(showStatus&&status)status.textContent=message;
     return persist().then(ok=>{if(ok&&showStatus&&status&&status.textContent===message)status.textContent='Scene "'+scene.name+'" saved on this device.';return ok});
@@ -94,45 +99,117 @@
   saveSceneToBrowser=function(){if(!isGM())return Promise.resolve(false);if(ready)return saveActiveScene(true);if(!initializing)return originalSaveScene();return Promise.resolve(false)};
   function renderSceneControls(){
     if(!collection)return;
-    const scenes=collection.scenes;
+    const scenes=availableScenes();
     if(activeSelect){
       activeSelect.replaceChildren();
       scenes.forEach(scene=>{const option=document.createElement('option');option.value=scene.id;option.textContent=scene.name;activeSelect.append(option)});
       activeSelect.value=collection.activeSceneId;
     }
     if(destinationSelect){
-      destinationSelect.replaceChildren();
-      scenes.filter(s=>s.id!==collection.activeSceneId).forEach(scene=>{const option=document.createElement('option');option.value=scene.id;option.textContent=scene.name;destinationSelect.append(option)});
-      destinationSelect.disabled=destinationSelect.options.length===0;
+      const previous=destinationSelect.value;destinationSelect.replaceChildren();
+      scenes.filter(s=>s.id!==collection.activeSceneId&&(!isPreparing()||s.id!==collection.liveSceneId)).forEach(scene=>{const option=document.createElement('option');option.value=scene.id;option.textContent=scene.name;destinationSelect.append(option)});
+      if([...destinationSelect.options].some(o=>o.value===previous))destinationSelect.value=previous;destinationSelect.disabled=destinationSelect.options.length===0;
     }
     if(tokenSelect){
       const selected=state.tokens.find(t=>t.id===state.selected);
-      tokenSelect.replaceChildren();
+      const previous=tokenSelect.value;tokenSelect.replaceChildren();
       state.tokens.forEach(token=>{const option=document.createElement('option');option.value=token.id;option.textContent=token.name||'Unnamed Token';tokenSelect.append(option)});
-      if(selected)tokenSelect.value=selected.id;
+      if([...tokenSelect.options].some(o=>o.value===previous))tokenSelect.value=previous;else if(selected)tokenSelect.value=selected.id;
       tokenSelect.disabled=!isGM()||state.tokens.length===0;
     }
-    $('scene-delete')?.toggleAttribute('disabled',scenes.length<=1||!isGM());
+    $('scene-delete')?.toggleAttribute('disabled',scenes.length<=1||!isGM()||collection.activeSceneId===collection.liveSceneId);
     $('scene-rename')?.toggleAttribute('disabled',!isGM());
     $('scene-duplicate')?.toggleAttribute('disabled',!isGM());
     $('scene-new')?.toggleAttribute('disabled',!isGM());
     $('scene-export-collection')?.toggleAttribute('disabled',!isGM());
     $('scene-import-collection')?.toggleAttribute('disabled',!isGM());
     $('scene-transfer')?.toggleAttribute('disabled',!isGM()||!destinationSelect||destinationSelect.disabled||!state.tokens.length);
+    $('scene-transfer-party')?.toggleAttribute('disabled',!isGM()||!destinationSelect||destinationSelect.disabled||!state.tokens.length);
+    $('scene-activate')?.toggleAttribute('disabled',!isGM()||!isPreparing());
+    $('scene-return')?.toggleAttribute('disabled',!isGM()||!isPreparing());
+    const summary=$('scene-live-summary');if(summary)summary.textContent=isPreparing()?'Preparing: '+activeScene().name+' · Live: '+liveScene().name+' (movement paused)':'Live: '+liveScene().name;
+    if(metadataSceneId!==collection.activeSceneId){metadataSceneId=collection.activeSceneId;$('scene-folder-name').value=activeScene().folder||'';$('scene-private-notes').value=activeScene().notes||''}
+    renderBrowser();
   }
   function newBlankSnapshot(){return ScenePersistence.blankScene(clone(sceneSnapshot()))}
-  function addScene(name,data){
-    const scene={id:makeId(),name:(name||'New Scene').trim().slice(0,80)||'New Scene',data:clone(data),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
-    collection.scenes.push(scene);collection.activeSceneId=scene.id;return scene;
+  function addScene(name,data,metadata={}){
+    const scene={id:makeId(),name:(name||'New Scene').trim().slice(0,80)||'New Scene',data:clone(data),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),...ScenePersistence.sceneMetadata(metadata)};
+    collection.scenes.push(scene);return scene;
+  }
+  function renderBrowser(){
+    if(!collection||!$('scene-browser-list'))return;
+    const search=$('scene-browser-search').value.trim().toLowerCase(),filter=$('scene-folder-filter'),currentFilter=filter.value,archived=$('scene-show-archived').checked;
+    const folders=[...new Set(collection.scenes.map(s=>s.folder).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    const folderKey=JSON.stringify(folders);if(filter.dataset.key!==folderKey){filter.dataset.key=folderKey;filter.replaceChildren(new Option('All folders',''),new Option('Unfiled','__unfiled__'),...folders.map(f=>new Option(f,f)));filter.value=[...filter.options].some(o=>o.value===currentFilter)?currentFilter:''}
+    const visible=collection.scenes.filter(s=>!!s.archivedAt===archived&&(!filter.value||(filter.value==='__unfiled__'?!s.folder:s.folder===filter.value))&&(s.name+' '+(s.folder||'')).toLowerCase().includes(search));
+    const key=JSON.stringify([collection.activeSceneId,collection.liveSceneId,visible.map(s=>[s.id,s.name,s.folder,s.archivedAt,s.data.tokens?.length,s.data.map?.image?.length,s.data.map?.image?.slice(-80)])]);
+    if(lastBrowserKey===key)return;lastBrowserKey=key;
+    const list=$('scene-browser-list');list.replaceChildren();
+    if(!visible.length){const empty=document.createElement('p');empty.className='note';empty.textContent=archived?'No archived scenes match.':'No scenes match.';list.append(empty);return}
+    for(const scene of visible){
+      const row=document.createElement('div');row.className='scene-browser-row';row.dataset.sceneId=scene.id;
+      const thumb=document.createElement('div');thumb.className='scene-thumb';const image=scene.data.map?.image;
+      if(typeof image==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(image)){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';thumb.append(img)}else thumb.textContent='Grid';
+      const info=document.createElement('div');info.className='scene-browser-info';const title=document.createElement('strong');title.textContent=scene.name;const detail=document.createElement('small');detail.textContent=(scene.folder||'Unfiled')+' · '+(scene.data.tokens?.length||0)+' tokens';const badge=document.createElement('span');badge.className='scene-browser-badge';badge.textContent=scene.archivedAt?'Archived':scene.id===collection.liveSceneId?'Live':scene.id===collection.activeSceneId?'Preparing':'Ready';badge.dataset.state=badge.textContent.toLowerCase();info.append(title,detail,badge);
+      const actions=document.createElement('div');actions.className='scene-browser-actions';
+      const button=(label,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.sceneAction=action;b.disabled=disabled||!isGM();b.setAttribute('aria-label',label+' '+scene.name);actions.append(b)};
+      if(archived){button('Restore','restore');button('Delete permanently','purge')}else{button('Prepare','prepare',scene.id===collection.activeSceneId||scene.id===collection.liveSceneId);button('Activate','activate',scene.id===collection.liveSceneId&&!isPreparing());button('Archive','archive',scene.id===collection.liveSceneId)}
+      row.append(thumb,info,actions);list.append(row);
+    }
+  }
+  function beginPreparation(id){
+    const next=availableScenes().find(s=>s.id===id);if(!next||next.id===collection.activeSceneId||next.id===collection.liveSceneId)return;
+    saveActiveScene(false);
+    if(!isPreparing()){
+      // Capture the live battlefield before touching the editor. All player
+      // snapshots, including fresh joins and retries, are filtered from this copy.
+      window.WoAVTTMultiplayer?.invalidateSceneRequests?.('The GM is preparing another scene. Movement is paused.');
+      frozenScene=clone(sceneSnapshot());frozenScene.sceneRestoreEpoch=++state.sceneRestoreEpoch;
+      frozenMeta={cameraSync:playerSceneMetadata().cameraSync,gmPing:null};
+    }
+    collection.activeSceneId=next.id;applyScene(next.data,{replaceScene:true,resetHistory:true});refreshSceneUI();saveActiveScene(false);
+    msg('Preparing "'+next.name+'" privately. Players remain on "'+liveScene().name+'".');
   }
   function switchScene(id){
-    const next=collection.scenes.find(s=>s.id===id);if(!next||next.id===collection.activeSceneId)return;
+    const next=availableScenes().find(s=>s.id===id);if(!next||(!isPreparing()&&next.id===collection.liveSceneId))return;
     saveActiveScene(false);
-    collection.activeSceneId=next.id;
-    applyScene(next.data);
+    const wasPreparing=isPreparing(),sameEditor=next.id===collection.activeSceneId;
+    const previousLive=collection.liveSceneId;
+    // Clear the frozen view only after selecting the target. Scene restore
+    // broadcasts exactly once through the existing authoritative pipeline.
+    collection.activeSceneId=next.id;collection.liveSceneId=next.id;frozenScene=null;frozenMeta=null;state.gmPing=null;
+    applyScene(next.data,{replaceScene:wasPreparing||sameEditor,resetHistory:true});
     refreshSceneUI();saveActiveScene(false);
-    if(status)status.textContent='Switched to "'+next.name+'". Previous scene captured for automatic saving.';
+    msg('Activated "'+next.name+'" for all players.'+(previousLive===next.id?' Live scene resumed.':''));
   }
+  function archiveScene(id){
+    const scene=availableScenes().find(s=>s.id===id);if(!scene||scene.id===collection.liveSceneId||availableScenes().length<=1)return;
+    if(!confirm('Archive "'+scene.name+'"? You can restore it later.'))return;
+    if(scene.id===collection.activeSceneId){saveActiveScene(false);switchScene(collection.liveSceneId)}
+    scene.archivedAt=new Date().toISOString();refreshSceneUI();persist();msg('Archived "'+scene.name+'".');
+  }
+  function saveMetadata(){
+    if(!ready||!isGM()||metadataSceneId!==collection.activeSceneId)return;
+    const scene=activeScene();const folder=$('scene-folder-name').value.trim().slice(0,80),notes=$('scene-private-notes').value.slice(0,10000);
+    if(scene.folder===folder&&scene.notes===notes)return;scene.folder=folder;scene.notes=notes;scene.updatedAt=new Date().toISOString();renderBrowser();persist();msg('Scene folder and private notes saved.');
+  }
+  $('scene-browser-search')?.addEventListener('input',renderBrowser);
+  $('scene-folder-filter')?.addEventListener('change',renderBrowser);
+  $('scene-show-archived')?.addEventListener('change',renderBrowser);
+  $('scene-browser-list')?.addEventListener('click',event=>{
+    const b=event.target.closest('[data-scene-action]');if(!b||!ready||!isGM())return;
+    const scene=collection.scenes.find(s=>s.id===b.closest('[data-scene-id]')?.dataset.sceneId);if(!scene)return;
+    saveMetadata();
+    if(b.dataset.sceneAction==='prepare')beginPreparation(scene.id);
+    if(b.dataset.sceneAction==='activate'&&!scene.archivedAt)switchScene(scene.id);
+    if(b.dataset.sceneAction==='archive')archiveScene(scene.id);
+    if(b.dataset.sceneAction==='restore'&&scene.archivedAt){scene.archivedAt=null;refreshSceneUI();persist();msg('Restored "'+scene.name+'".')}
+    if(b.dataset.sceneAction==='purge'&&scene.archivedAt&&confirm('Permanently delete "'+scene.name+'"? Export a backup first if needed.')){collection.scenes=collection.scenes.filter(s=>s.id!==scene.id);refreshSceneUI();persist();msg('Permanently deleted "'+scene.name+'".')}
+  });
+  $('scene-metadata-save')?.addEventListener('click',saveMetadata);
+  for(const id of ['scene-folder-name','scene-private-notes'])$(id)?.addEventListener('change',saveMetadata);
+  $('scene-activate')?.addEventListener('click',()=>{if(ready&&isGM()&&isPreparing()){saveMetadata();switchScene(collection.activeSceneId)}});
+  $('scene-return')?.addEventListener('click',()=>{if(ready&&isGM()&&isPreparing()){saveMetadata();switchScene(collection.liveSceneId)}});
   function exportCollection(){
     saveActiveScene(false);
     const payload={format:COLLECTION_FORMAT,version:1,exportedAt:new Date().toISOString(),collection};
@@ -142,63 +219,57 @@
     if(status)status.textContent='Scene collection export started.';
   }
   function importCollection(file){
+    if(isPreparing()){msg("Return to the live scene or activate your prepared scene before replacing the collection.");return}
     if(file.size>100_000_000){if(status)status.textContent='Collection is too large (maximum 100 MB).';return}
     file.text().then(text=>{
+      if(isPreparing())throw Error("Return to the live scene before importing a collection.");
       const payload=JSON.parse(text),incoming=payload?.collection;
       if(payload?.format!==COLLECTION_FORMAT||payload.version!==1||!incoming||!Array.isArray(incoming.scenes)||incoming.scenes.length<1||incoming.scenes.length>200)throw new Error('Unsupported or invalid scene collection.');
       const ids=new Set();
       const scenes=incoming.scenes.map((scene,index)=>{
         if(!scene||typeof scene.id!=='string'||ids.has(scene.id)||typeof scene.name!=='string')throw new Error('Collection contains an invalid or duplicate scene.');
         ids.add(scene.id);validateScene(scene.data);
-        return{id:scene.id,name:scene.name.slice(0,80)||('Scene '+(index+1)),data:scene.data,createdAt:scene.createdAt||new Date().toISOString(),updatedAt:scene.updatedAt||new Date().toISOString()};
+        return{id:scene.id,name:scene.name.slice(0,80)||('Scene '+(index+1)),data:scene.data,...ScenePersistence.sceneMetadata(scene),createdAt:scene.createdAt||new Date().toISOString(),updatedAt:scene.updatedAt||new Date().toISOString()};
       });
       const characters=charactersMap(incoming.characters);
-      const active=scenes.some(s=>s.id===incoming.activeSceneId)?incoming.activeSceneId:scenes[0].id;
+      const open=scenes.filter(s=>!s.archivedAt);if(!open.length)throw Error("Collection must contain at least one unarchived scene.");const preferred=incoming.liveSceneId||incoming.activeSceneId;const active=open.some(s=>s.id===preferred)?preferred:open[0].id;
       if(!confirm('Replace the current scene collection with this backup? Export your existing collection first if you need to keep it.'))return;
       saveActiveScene(false);
-      collection={format:COLLECTION_FORMAT,version:1,activeSceneId:active,scenes,characters,overlayMigrationDone:true};
+      collection={format:COLLECTION_FORMAT,version:1,activeSceneId:active,liveSceneId:active,scenes,characters,overlayMigrationDone:true};
       const current=activeScene();applyScene(current.data,{resetHistory:true});refreshSceneUI();return saveActiveScene(false).then(ok=>{if(ok&&status)status.textContent='Scene collection imported and saved.'});
     }).catch(error=>{if(status)status.textContent='Collection import failed: '+(error.message||'invalid file')});
   }
   function transferToken(tokenIdOverride=null,destinationIdOverride=null){
     if(!isGM()||!ready)return;
-    const tokenId=tokenIdOverride||tokenSelect?.value, destinationId=destinationIdOverride||destinationSelect?.value;
-    const token=state.tokens.find(t=>t.id===tokenId),destination=collection.scenes.find(s=>s.id===destinationId);
-    if(!token||!destination||destination.id===collection.activeSceneId)return;
-    const movingAuras=(state.tacticalOverlays||[]).filter(s=>s.kind==='aura'&&s.tokenId===tokenId).length,otherOverlays=(destination.data.tacticalOverlays||[]).filter(s=>!(s.kind==='aura'&&s.tokenId===tokenId)).length;
-    if(movingAuras+otherOverlays>ScenePersistence.MAX_OVERLAYS){if(status)status.textContent='Destination scene has too many overlays. Remove unused overlays first.';return}
-    if(!confirm('Transfer "'+(token.name||'token')+'" to "'+destination.name+'"? The token will be removed from this scene.'))return;
-    saveActiveScene(false);
-    const source=activeScene(),sourceData=clone(source.data);
-    const moved=sourceData.tokens.find(t=>t.id===tokenId);if(!moved)return;
-    sourceData.tokens=sourceData.tokens.filter(t=>t.id!==tokenId);
-    sourceData.attachments=(sourceData.attachments||[]).filter(edge=>edge.a!=='token:'+tokenId&&edge.b!=='token:'+tokenId);
-    sourceData.selected=sourceData.tokens.some(t=>t.id===sourceData.selected)?sourceData.selected:(sourceData.tokens[0]?.id||null);
-    source.data=sourceData;source.updatedAt=new Date().toISOString();
-    const target=clone(destination.data);
-    target.tokens=target.tokens.filter(t=>t.id!==tokenId);
-    if(moved.combatMovement)moved.combatMovement=window.WoAVTTCombatMovement.reset(moved.combatMovement);
-    if(sourceData.combatTracker?.activeTokenId===tokenId)sourceData.combatTracker.activeTokenId=null;
-    target.tokens.push(clone(moved));
-    ScenePersistence.transferAttachedOverlays(sourceData,target,tokenId);
-    target.selected=tokenId;
-    destination.data=target;destination.updatedAt=new Date().toISOString();
-    collection.characters[tokenId]=defaultCharacterFields(moved);
-    applyScene(source.data,{resetHistory:true});refreshSceneUI();saveActiveScene(false);
-    if(status)status.textContent=(token.name||'Token')+' transferred to "'+destination.name+'". Character information and attached auras were preserved. Scene history reset for the transfer.';
+    const ids=Array.isArray(tokenIdOverride)?[...new Set(tokenIdOverride)]:[tokenIdOverride||tokenSelect?.value];
+    const destination=availableScenes().find(s=>s.id===(destinationIdOverride||destinationSelect?.value));
+    if(!destination||destination.id===collection.activeSceneId||(isPreparing()&&destination.id===collection.liveSceneId)){msg('Choose an available destination scene.');return}
+    const tokens=state.tokens.filter(t=>ids.includes(t.id));if(!tokens.length){msg('Select one or more tokens first.');return}
+    try{
+      const result=ScenePersistence.transferTokens(sceneSnapshot(),destination.data,ids,t=>window.WoAVTTCombatMovement.reset(t));
+      if(!confirm('Transfer '+tokens.map(t=>t.name||'Token').join(', ')+' to "'+destination.name+'"? They will be removed from this scene.'))return;
+      const source=activeScene();source.data=result.source;source.updatedAt=new Date().toISOString();destination.data=result.target;destination.updatedAt=new Date().toISOString();
+      for(const moved of result.moved)collection.characters[moved.id]=defaultCharacterFields(moved);
+      applyScene(source.data,{replaceScene:true,resetHistory:true});refreshSceneUI();saveActiveScene(false);
+      msg(tokens.length+' token(s) transferred to "'+destination.name+'". Character information and attached auras preserved.');
+    }catch(error){msg('Transfer failed: '+error.message)}
   }
   async function initialize(){
     try{
       db=await openDB();const saved=await readStored();
       if(saved&&saved.format===COLLECTION_FORMAT&&Array.isArray(saved.scenes)&&saved.scenes.length){
         collection=saved;collection.characters=charactersMap(collection.characters);
-        if(!collection.scenes.some(s=>s.id===collection.activeSceneId))collection.activeSceneId=collection.scenes[0].id;
+        collection.scenes.forEach(scene=>Object.assign(scene,ScenePersistence.sceneMetadata(scene)));
+        if(!availableScenes().length)collection.scenes[0].archivedAt=null;
+        const preferred=collection.liveSceneId||collection.activeSceneId;
+        collection.activeSceneId=availableScenes().find(s=>s.id===preferred)?.id||availableScenes()[0].id;
+        collection.liveSceneId=collection.activeSceneId;
       }else{
         // Restore the old scene including separately stored map media before migrating.
         const legacy=await readLegacyScene();
         collection={format:COLLECTION_FORMAT,version:1,activeSceneId:null,characters:charactersMap(),scenes:[]};
         const initial=legacy||sceneSnapshot();if(!legacy)delete initial.tacticalOverlays;
-        const first=addScene('Scene 1',initial);refreshSharedCharacters(first.data);
+        const first=addScene('Scene 1',initial);collection.activeSceneId=collection.liveSceneId=first.id;refreshSharedCharacters(first.data);
       }
       ScenePersistence.migrateLegacyOverlays(collection,legacyOverlays());
       const current=activeScene();applyScene(current.data,{resetHistory:true});
@@ -212,41 +283,34 @@
     }
   }
   function refreshSceneUI(){renderSceneControls();const label=$('scene-active-name');if(label)label.textContent=activeScene()?.name||'No scene';}
-  $('scene-new')?.addEventListener('click',()=>{
-    if(!isGM()||!ready)return;
-    const choice=prompt('Create a scene:\n1 = Blank battlefield\n2 = Duplicate current scene','1');
+  function newScene(duplicate=false){
+    if(!ready||!isGM())return;
+    if(collection.scenes.length>=200){msg('Scene collection limit reached (200 scenes, including archived scenes).');return}
+    const choice=prompt(duplicate?'Duplicate scene:\n1 = Entire scene (independent token copies)\n2 = Environment only':'Create a scene:\n1 = Blank battlefield\n2 = Entire scene duplicate\n3 = Environment only','1');
     if(choice===null)return;
-    if(!['1','2'].includes(choice.trim())){if(status)status.textContent='Choose 1 for Blank or 2 for Duplicate.';return}
-    saveActiveScene(false);
-    const source=choice.trim()==='2'?sceneSnapshot():newBlankSnapshot();
-    const name=prompt('Name the new scene:','Scene '+(collection.scenes.length+1));if(name===null)return;
-    const scene=addScene(name,source);applyScene(scene.data);refreshSceneUI();saveActiveScene(false);
-    if(status)status.textContent='Created "'+scene.name+'".';
-  });
-  $('scene-duplicate')?.addEventListener('click',()=>{
-    if(!isGM()||!ready)return;saveActiveScene(false);
-    const name=prompt('Name the duplicated scene:',activeScene().name+' Copy');if(name===null)return;
-    const scene=addScene(name,sceneSnapshot());applyScene(scene.data);refreshSceneUI();saveActiveScene(false);
-  });
+    const mode=choice.trim();if(!(duplicate?['1','2']:['1','2','3']).includes(mode)){msg('Invalid scene type.');return}
+    const name=prompt('Name the new scene:',duplicate?activeScene().name+' Copy':'Scene '+(collection.scenes.length+1));if(name===null)return;
+    saveMetadata();
+    const source=duplicate||mode!=='1'?ScenePersistence.duplicateScene(sceneSnapshot(),duplicate?mode==='2':mode==='3',()=>makeId().replace('scene-','token-')):newBlankSnapshot();
+    const scene=addScene(name,source,{folder:activeScene().folder,notes:duplicate?activeScene().notes:''});
+    beginPreparation(scene.id);
+  }
+  $('scene-new')?.addEventListener('click',()=>newScene(false));
+  $('scene-duplicate')?.addEventListener('click',()=>newScene(true));
   $('scene-rename')?.addEventListener('click',()=>{
     if(!isGM()||!ready)return;const scene=activeScene(),name=prompt('Rename scene:',scene.name);if(name===null)return;
     scene.name=name.trim().slice(0,80)||scene.name;scene.updatedAt=new Date().toISOString();refreshSceneUI();persist();
   });
-  $('scene-delete')?.addEventListener('click',()=>{
-    if(!isGM()||!ready||collection.scenes.length<=1)return;const scene=activeScene();
-    if(!confirm('Delete "'+scene.name+'"? This cannot be undone.'))return;
-    const index=collection.scenes.findIndex(s=>s.id===scene.id);collection.scenes.splice(index,1);
-    const next=collection.scenes[Math.max(0,index-1)];collection.activeSceneId=next.id;applyScene(next.data);refreshSceneUI();saveActiveScene(false);
-    if(status)status.textContent='Deleted "'+scene.name+'".';
-  });
-  activeSelect?.addEventListener('change',()=>{if(ready&&isGM())switchScene(activeSelect.value)});
+  $('scene-delete')?.addEventListener('click',()=>{if(ready&&isGM())archiveScene(collection.activeSceneId)});
+  activeSelect?.addEventListener('change',()=>{if(ready&&isGM()){saveMetadata();switchScene(activeSelect.value)}});
   $('scene-transfer')?.addEventListener('click',()=>transferToken());
+  $('scene-transfer-party')?.addEventListener('click',()=>transferToken(state.selectedTokenIds?.length?state.selectedTokenIds:(state.selected?[state.selected]:[])));
   const objectMenu=$('object-context-menu');
   objectMenu?.addEventListener('click',event=>{
     const button=event.target.closest('[data-token-action="transfer-scene"]');if(!button||!isGM()||!ready)return;
     const token=state.tokens.find(t=>t.id===objectMenu.dataset.objectKey?.slice('token:'.length));
     if(!token)return;
-    const choices=collection.scenes.filter(scene=>scene.id!==collection.activeSceneId);
+    const choices=availableScenes().filter(scene=>scene.id!==collection.activeSceneId&&(!isPreparing()||scene.id!==collection.liveSceneId));
     if(!choices.length){if(status)status.textContent='Create another scene before transferring a token.';return}
     const promptText=choices.map((scene,index)=>(index+1)+'. '+scene.name).join('\n');
     const answer=prompt('Transfer '+(token.name||'token')+' to which scene?\n'+promptText,'1');

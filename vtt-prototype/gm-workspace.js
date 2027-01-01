@@ -197,7 +197,7 @@
     }
     const importFile=$('scene-import-file');if(importFile)backup.append(importFile);
     addGroup('scenes','scene-manager','Active scene & management',scene,true);
-    if(transfer.children.length)addGroup('scenes','transfer','Transfer token between scenes',transfer,false);
+    if(transfer.children.length)addGroup('scenes','transfer','Transfer tokens between scenes',transfer,false);
     if(backup.children.length)addGroup('scenes','backup','Import & export backups',backup,false);
     if(storage)addGroup('scenes','storage','Local storage usage',storage,false);
   }
@@ -311,7 +311,7 @@
     selected.hidden=!gm;
     undo.disabled=!gm||!undoHistory.length;redo.disabled=!gm||!redoHistory.length;
     const sceneSelect=$('scene-active-select');
-    const sceneName=sceneSelect?.selectedOptions[0]?.textContent?.trim()||'Current scene';
+    const sceneName=window.WoAVTTSceneManager?.editingName?.()||sceneSelect?.selectedOptions[0]?.textContent?.trim()||'Current scene';
     setText(sceneLabel,sceneName);sceneLabel.title=sceneName;
     const mp=window.WoAVTTMultiplayer?.getState();
     const pending=gm?(Number(mp?.pendingPlayers)||0)+(Number(mp?.pendingMovementRequests)||0):0;

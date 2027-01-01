@@ -40,5 +40,47 @@ function transferAttachedOverlays(source,target,tokenId){
 function blankScene(snapshot){
  return {...snapshot,terrain:{},walls:[],map:null,fog:{enabled:false,defaultRevealed:false,exceptions:[]},attachments:[],objectGroups:[],gmNotesPins:[],assets:[],tokens:[],tacticalOverlays:[],movementIndicator:null,selected:null,combatTracker:{round:1,turn:0,activeTokenId:null}};
 }
-return Object.freeze({normalizeOverlays,playerOverlays,migrateLegacyOverlays,transferAttachedOverlays,blankScene,MAX_OVERLAYS,LEGACY_OVERLAY_KEY});
+// Collection metadata is GM-local and deliberately never included in a player snapshot.
+function sceneMetadata(scene){return {folder:String(scene?.folder||'').trim().slice(0,80),notes:String(scene?.notes||'').slice(0,10000),archivedAt:typeof scene?.archivedAt==='string'&&scene.archivedAt?scene.archivedAt:null}}
+const copy=v=>JSON.parse(JSON.stringify(v));
+function duplicateScene(snapshot,environmentOnly,makeId){
+ const data=copy(snapshot);
+ const ids=new Map();
+ if(environmentOnly){data.tokens=[];data.selected=null;data.combatTracker={round:1,turn:0,activeTokenId:null};data.movementIndicator=null;data.tacticalOverlays=(data.tacticalOverlays||[]).filter(o=>!o.tokenId);data.attachments=(data.attachments||[]).filter(e=>!e.a.startsWith('token:')&&!e.b.startsWith('token:'));data.objectGroups=(data.objectGroups||[]).map(g=>({...g,members:g.members.filter(k=>!k.startsWith('token:'))})).filter(g=>g.members.length);return data}
+ // New token IDs keep a duplicated encounter independent of its source.
+ for(const t of data.tokens||[]){const id=makeId();ids.set(t.id,id);t.id=id}
+ const key=k=>k.startsWith('token:')?'token:'+(ids.get(k.slice(6))||k.slice(6)):k;
+ for(const t of data.tokens||[])t.runeMarks=(t.runeMarks||[]).map(m=>({...m,assassinId:ids.get(m.assassinId)||m.assassinId}));
+ for(const o of data.tacticalOverlays||[])if(o.tokenId)o.tokenId=ids.get(o.tokenId)||o.tokenId;
+ for(const e of data.attachments||[]){e.a=key(e.a);e.b=key(e.b)}
+ for(const g of data.objectGroups||[])g.members=g.members.map(key);
+ if(data.selected)data.selected=ids.get(data.selected)||null;
+ if(data.combatTracker?.activeTokenId)data.combatTracker.activeTokenId=ids.get(data.combatTracker.activeTokenId)||null;
+ if(data.movementIndicator?.type==='token')data.movementIndicator.tokenId=ids.get(data.movementIndicator.tokenId)||null;
+ return data;
+}
+function transferTokens(sourceInput,targetInput,ids,resetMovement){
+ const source=copy(sourceInput),target=copy(targetInput),selected=new Set(ids),moved=(source.tokens||[]).filter(t=>selected.has(t.id));
+ if(!moved.length||moved.length!==selected.size)throw Error('One or more selected tokens are unavailable.');
+ const targetIds=new Set((target.tokens||[]).map(t=>t.id));
+ if(moved.some(t=>targetIds.has(t.id)))throw Error('Destination already contains a selected character. Remove the duplicate first.');
+ if(targetIds.size+moved.length>500)throw Error('Destination would exceed the 500-token limit.');
+ const auras=(source.tacticalOverlays||[]).filter(s=>s.kind==='aura'&&selected.has(s.tokenId));
+ if((target.tacticalOverlays||[]).length+auras.length>MAX_OVERLAYS)throw Error('Destination has too many overlays.');
+ const moves=k=>k.startsWith('token:')&&selected.has(k.slice(6));
+ const edges=(source.attachments||[]).filter(e=>moves(e.a)&&moves(e.b));
+ source.attachments=(source.attachments||[]).filter(e=>!moves(e.a)&&!moves(e.b));
+ if((target.attachments||[]).length+edges.length>1000)throw Error('Destination has too many attachments.');
+ target.attachments=[...(target.attachments||[]),...edges];
+ source.objectGroups=(source.objectGroups||[]).map(g=>({...g,members:g.members.filter(k=>!moves(k))})).filter(g=>g.members.length);
+ source.tokens=source.tokens.filter(t=>!selected.has(t.id));
+ target.tokens=[...(target.tokens||[]),...moved.map(t=>{if(t.combatMovement)t.combatMovement=resetMovement(t.combatMovement);return t})];
+ for(const t of moved)transferAttachedOverlays(source,target,t.id);
+ if(selected.has(source.selected))source.selected=source.tokens[0]?.id||null;
+ if(selected.has(source.combatTracker?.activeTokenId))source.combatTracker.activeTokenId=null;
+ if(source.movementIndicator?.type==='token'&&selected.has(source.movementIndicator.tokenId))source.movementIndicator=null;
+ target.selected=moved[0].id;
+ return {source,target,moved};
+}
+return Object.freeze({sceneMetadata,duplicateScene,transferTokens,normalizeOverlays,playerOverlays,migrateLegacyOverlays,transferAttachedOverlays,blankScene,MAX_OVERLAYS,LEGACY_OVERLAY_KEY});
 });

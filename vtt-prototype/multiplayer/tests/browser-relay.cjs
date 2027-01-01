@@ -334,6 +334,18 @@ const assert=require('node:assert/strict');
     await gm.locator('#scene-new').click();
     await gm.waitForFunction(()=>state.tokens.length===0&&state.walls.length===0&&state.tacticalOverlays.length===0);
     gm.off('dialog',onScenePrompt);
+    for(const page of [a,b]){
+      await page.waitForSelector('#player-scene-paused');
+      assert.ok(await page.evaluate(()=>state.tokens.some(t=>t.id==='ranger')));
+    }
+    await gm.locator('#scene-folder-name').fill('Campaign Test');
+    await gm.locator('#scene-private-notes').fill('SECRET encounter notes');
+    await gm.locator('#scene-metadata-save').click();
+    assert.ok(await gm.locator('#scene-browser-list').textContent().then(t=>t.includes('Campaign Test')));
+    assert.ok(await gm.evaluate(()=>!JSON.stringify(buildPlayerSceneSnapshot('Ranger')).includes('SECRET encounter notes')));
+    await submit(a,'ranger','private-preparation-move');
+    await invalidated(a);await waitCount(0);
+    await gm.locator('#scene-activate').click();
     for(const page of [a,b])await page.waitForFunction(()=>state.tokens.length===0&&state.walls.length===0&&state.tacticalOverlays.length===0);
     await gm.locator('#scene-active-select').selectOption(originalScene);
     await gm.waitForFunction(({publicAura,privateAura,line})=>state.tacticalOverlays.some(s=>s.id===publicAura)&&state.tacticalOverlays.some(s=>s.id===privateAura)&&state.walls.some(w=>w.id===line&&w.doors.length===3),{publicAura,privateAura,line});
@@ -416,6 +428,44 @@ const assert=require('node:assert/strict');
     assert.ok(await gm.evaluate(()=>state.fog.enabled&&Fog.compile(state.fog).at(-3,2)&&!Fog.compile(state.fog).at(6,4)));
     console.log('Fog of War: browser restart restored enabled fog and revealed squares');
     console.log('Scene persistence: browser restart restored the active scene and private/public overlays');
+    // Feature 7: search/folder recovery, batch transfer, duplicate environment,
+    // preparation persistence and archive/restore without changing the live scene.
+    await gm.locator('#gm-tool-jump').selectOption('scene-manager');
+    await gm.locator('#scene-browser-search').fill('Persistence Test');
+    assert.equal(await gm.locator('.scene-browser-row').count(),1);
+    const draftId=await gm.locator('.scene-browser-row').getAttribute('data-scene-id');
+    await gm.locator('#scene-browser-search').fill('');
+    await gm.evaluate(()=>{state.selectedTokenIds=['ranger','enemy']});
+    await gm.locator('#gm-tool-jump').selectOption('transfer');
+    await gm.locator('#scene-transfer-destination').selectOption(draftId);
+    gm.once('dialog',d=>d.accept());
+    await gm.locator('#scene-transfer-party').click();
+    await gm.waitForFunction(()=>!state.tokens.some(t=>['ranger','enemy'].includes(t.id)));
+    await gm.locator('#gm-tool-jump').selectOption('scene-manager');
+    await gm.locator('#scene-active-select').selectOption(draftId);
+    await gm.waitForFunction(()=>state.tokens.some(t=>t.id==='ranger')&&state.tokens.some(t=>t.id==='enemy'));
+    assert.equal(await gm.locator('#scene-private-notes').inputValue(),'SECRET encounter notes');
+    assert.equal(await gm.locator('#scene-folder-name').inputValue(),'Campaign Test');
+    const dupPrompt=d=>d.accept(d.message().startsWith('Duplicate scene:')?'2':'Environment template');
+    gm.on('dialog',dupPrompt);
+    await gm.locator('#scene-duplicate').click();
+    gm.off('dialog',dupPrompt);
+    await gm.waitForFunction(()=>WoAVTTSceneManager.isPreparing()&&state.tokens.length===0);
+    await gm.locator('#scene-return').click();
+    await gm.waitForFunction(()=>!WoAVTTSceneManager.isPreparing());
+    const template=gm.locator('.scene-browser-row').filter({hasText:'Environment template'});
+    gm.once('dialog',d=>d.accept());
+    await template.getByRole('button',{name:'Archive Environment template'}).click();
+    await gm.locator('#scene-show-archived').check();
+    await gm.getByRole('button',{name:'Restore Environment template'}).click();
+    await gm.locator('#scene-show-archived').uncheck();
+    assert.equal(await template.count(),1);
+    await gm.waitForFunction(()=>/saved on this device/.test(document.getElementById('scene-persistence-status').textContent));
+    await gm.reload();await gm.waitForFunction(()=>WoAVTTSceneManager.isReady());
+    assert.equal(await gm.locator('#scene-active-select').inputValue(),draftId);
+    assert.equal(await gm.locator('#scene-private-notes').inputValue(),'SECRET encounter notes');
+    console.log('Scene management: private preparation, paused remote movement, explicit activation, folders, notes, search, batch transfer, environment duplication, archive, restore and reload passed');
+
     console.log('Three-browser relay: GM workspace tabs, roster, status edits, width, mobile, request notifications, GM panel collapse/restore, player isolation, join, movement and altitude approval/rejection, camera/ping, local-channel isolation, retry/reapproval and session end passed');
   } finally {await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

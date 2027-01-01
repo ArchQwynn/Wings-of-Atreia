@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <title>Wings of Atreia VTT — Prototype</title>
-  <link rel="stylesheet" href="style.css?v=20261231-player-roster-1">
+  <link rel="stylesheet" href="style.css?v=20270101-scene-management-1">
 <style>.multiplayer-panel{border:1px solid var(--line,#354150);border-radius:10px;padding:12px;margin:12px 0}.multiplayer-panel input{width:100%;max-width:100%}.multiplayer-join-queue{display:grid;gap:8px;margin:10px 0}.multiplayer-request{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line,#354150);border-radius:8px}.multiplayer-request span{flex:1 1 100%}.multiplayer-panel [hidden]{display:none!important}#multiplayer-status[data-state="good"]{color:#248b54}#multiplayer-status[data-state="error"]{color:#b44}#multiplayer-cancel-join[hidden]{display:none!important}#multiplayer-player-state[data-state="error"]{color:#f6adad}#multiplayer-player-state[data-state="good"]{color:#a7e9bc}</style>
 </head>
 <body>
@@ -156,6 +156,7 @@
       </div>
       <div class="hud bottom-left" id="selection">Select a standee</div>
       <div id="player-token-info" class="player-token-info" hidden aria-live="polite"></div>
+      <div id="player-scene-paused" class="player-scene-paused" role="status" hidden>GM is preparing another scene. Movement requests are paused.</div>
       <div id="remote-sync-warning" role="status" hidden style="position:absolute;top:14px;right:14px;z-index:31;max-width:min(420px,calc(100% - 28px));padding:9px 13px;border:1px solid #e59b9b;border-radius:8px;background:#27181d;color:#ffe1e1;font-size:.8rem;pointer-events:none"></div>
       <div class="hud movement-readout" id="movement-readout">Horizontal movement: — · Adjust altitude separately</div>
       <div class="altitude" id="altitude">Altitude: —</div>
@@ -581,26 +582,39 @@
       <section>
         <div class="eyebrow">SCENE MANAGER</div>
         <div class="token-editor">
-          <label>Active Scene<select id="scene-active-select" aria-label="Active scene"></select></label>
+          <div id="scene-live-summary" class="scene-live-summary" role="status">Loading scenes…</div>
+          <label>Switch live scene<select id="scene-active-select" aria-label="Active scene"></select></label>
+          <div class="editor-row"><button type="button" id="scene-activate">Activate edited scene</button><button type="button" id="scene-return">Return to live scene</button></div>
+          <div class="scene-browser-controls">
+            <input type="search" id="scene-browser-search" placeholder="Search scenes…" aria-label="Search scenes">
+            <select id="scene-folder-filter" aria-label="Filter by folder"><option value="">All folders</option></select>
+            <label><input type="checkbox" id="scene-show-archived"> Show archived scenes</label>
+          </div>
+          <div id="scene-browser-list" class="scene-browser-list" aria-label="Saved scenes"></div>
           <div class="editor-row">
             <button type="button" id="scene-new">New Scene</button>
             <button type="button" id="scene-duplicate">Duplicate</button>
           </div>
           <div class="editor-row">
             <button type="button" id="scene-rename">Rename</button>
-            <button type="button" id="scene-delete">Delete</button>
+            <button type="button" id="scene-delete">Archive</button>
           </div>
+          <label>Scene folder<input type="text" id="scene-folder-name" maxlength="80" placeholder="Unfiled"></label>
+          <label>Private scene notes<textarea id="scene-private-notes" rows="4" maxlength="10000" placeholder="Encounter instructions, reminders…"></textarea></label>
+          <button type="button" id="scene-metadata-save">Save folder &amp; notes</button>
           <div class="eyebrow">TRANSFER TOKEN</div>
           <label>Token<select id="scene-transfer-token" aria-label="Token to transfer"></select></label>
           <label>Destination Scene<select id="scene-transfer-destination" aria-label="Destination scene"></select></label>
           <button type="button" id="scene-transfer" class="wide">Transfer Token to Scene</button>
+          <button type="button" id="scene-transfer-party" class="wide">Transfer selected tokens</button>
+          <p class="note" id="scene-transfer-summary">Ctrl+drag to select multiple tokens.</p>
           <div class="eyebrow">SCENE COLLECTION BACKUP</div>
           <div class="editor-row">
             <button type="button" id="scene-export-collection">Export Collection</button>
             <button type="button" id="scene-import-collection">Import Collection</button>
           </div>
           <input id="scene-collection-file" type="file" accept="application/json,.json" hidden>
-          <p class="note">Scenes, character records and tactical overlays are saved on this device. Switching scenes saves the current battlefield automatically. Undo and redo apply to the active scene in this browser session. Export the collection regularly as a backup.</p>
+          <p class="note">Scenes and notes are saved on this device. Export the collection regularly as a backup.</p>
         </div>
         <div class="control-grid" style="margin-top:10px">
           <button data-action="save-scene">Save Scene</button>
@@ -669,18 +683,18 @@
   <script src="multiplayer/protocol.js?v=20261222-stability-1"></script>
   <script src="multiplayer/authority.js?v=20261109-live-scene-sync-1"></script>
   <script src="multiplayer/lifecycle.js?v=20261109-live-scene-sync-1"></script>
-  <script src="multiplayer/vtt-adapter.js?v=20261231-player-roster-1"></script>
+  <script src="multiplayer/vtt-adapter.js?v=20270101-scene-management-1"></script>
   <script src="combat-movement.js?v=20261231-combat-movement-1"></script>
   <script src="dungeon-structures.js?v=20261231-dungeon-structures-1"></script>
-  <script src="scene-persistence.js?v=20261231-fog-1"></script>
+  <script src="scene-persistence.js?v=20270101-scene-management-1"></script>
   <script src="fog-of-war.js?v=20261231-fog-1"></script>
-  <script src="app.js?v=20261231-fog-1"></script>
+  <script src="app.js?v=20270101-scene-management-1"></script>
   <script src="fog-ui.js?v=20261231-fog-1"></script>
-  <script src="multi-scenes.js?v=20261231-scene-persistence-1"></script>
+  <script src="multi-scenes.js?v=20270101-scene-management-1"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
-  <script src="overlay.js?v=20261231-fog-1"></script>
+  <script src="overlay.js?v=20270101-scene-management-1"></script>
 
-  <script src="gm-workspace.js?v=20261231-fog-1"></script>
+  <script src="gm-workspace.js?v=20270101-scene-management-1"></script>
 </body>
 </html>

@@ -298,7 +298,7 @@
   if(measurementChannel){
     measurementChannel.onmessage=e=>{
       const message=e.data;
-      if(!gm()||message?.type!=="player-measurement")return;
+      if(!gm()||message?.type!=="player-measurement"||window.WoAVTTSceneManager?.isPreparing?.())return;
       sharedMeasurement=message.measurement&&message.measurement.start&&message.measurement.end?message.measurement:null;
     };
   }
