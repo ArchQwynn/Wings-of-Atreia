@@ -46,13 +46,14 @@ const copy=v=>JSON.parse(JSON.stringify(v));
 function duplicateScene(snapshot,environmentOnly,makeId){
  const data=copy(snapshot);
  const ids=new Map();
- if(environmentOnly){data.tokens=[];data.selected=null;data.combatTracker={round:1,turn:0,activeTokenId:null};data.movementIndicator=null;data.tacticalOverlays=(data.tacticalOverlays||[]).filter(o=>!o.tokenId);data.attachments=(data.attachments||[]).filter(e=>!e.a.startsWith('token:')&&!e.b.startsWith('token:'));data.objectGroups=(data.objectGroups||[]).map(g=>({...g,members:g.members.filter(k=>!k.startsWith('token:'))})).filter(g=>g.members.length);return data}
+ if(environmentOnly){data.tokens=[];data.selected=null;data.combatTracker={round:1,turn:0,activeTokenId:null};data.movementIndicator=null;data.tacticalOverlays=(data.tacticalOverlays||[]).filter(o=>!o.tokenId);data.attachments=(data.attachments||[]).filter(e=>!e.a.startsWith('token:')&&!e.b.startsWith('token:'));data.objectGroups=(data.objectGroups||[]).map(g=>({...g,members:g.members.filter(k=>!k.startsWith('token:'))})).filter(g=>g.members.length);for(const a of data.assets||[])if(a.advanced?.relation?.parent.startsWith('token:'))delete a.advanced.relation;return data}
  // New token IDs keep a duplicated encounter independent of its source.
  for(const t of data.tokens||[]){const id=makeId();ids.set(t.id,id);t.id=id}
  const key=k=>k.startsWith('token:')?'token:'+(ids.get(k.slice(6))||k.slice(6)):k;
  for(const t of data.tokens||[])t.runeMarks=(t.runeMarks||[]).map(m=>({...m,assassinId:ids.get(m.assassinId)||m.assassinId}));
  for(const o of data.tacticalOverlays||[])if(o.tokenId)o.tokenId=ids.get(o.tokenId)||o.tokenId;
  for(const e of data.attachments||[]){e.a=key(e.a);e.b=key(e.b)}
+ for(const o of [...(data.tokens||[]),...(data.assets||[])])if(o.advanced?.relation)o.advanced.relation.parent=key(o.advanced.relation.parent);
  for(const g of data.objectGroups||[])g.members=g.members.map(key);
  if(data.selected)data.selected=ids.get(data.selected)||null;
  if(data.combatTracker?.activeTokenId)data.combatTracker.activeTokenId=ids.get(data.combatTracker.activeTokenId)||null;
@@ -73,6 +74,7 @@ function transferTokens(sourceInput,targetInput,ids,resetMovement){
  if((target.attachments||[]).length+edges.length>1000)throw Error('Destination has too many attachments.');
  target.attachments=[...(target.attachments||[]),...edges];
  source.objectGroups=(source.objectGroups||[]).map(g=>({...g,members:g.members.filter(k=>!moves(k))})).filter(g=>g.members.length);
+ for(const o of [...(source.tokens||[]),...(source.assets||[])]){const r=o.advanced?.relation;if(r&&moves(r.parent)!==(selected.has(o.id)&&source.tokens.includes(o)))delete o.advanced.relation}
  source.tokens=source.tokens.filter(t=>!selected.has(t.id));
  target.tokens=[...(target.tokens||[]),...moved.map(t=>{if(t.combatMovement)t.combatMovement=resetMovement(t.combatMovement);return t})];
  for(const t of moved)transferAttachedOverlays(source,target,t.id);

@@ -166,6 +166,7 @@
   addGroup('objects','object-list','Scene object browser',take('SCENE OBJECTS · GM'),true);
   addGroup('objects','token-editor','Create & edit tokens',tokenSection,false);
   addGroup('objects','asset-editor','Create & edit props',assetSection,false);
+  addGroup('objects','advanced-objects','Advanced object tools',document.getElementById('advanced-object-tools'),false);
   addGroup('objects','groups','Object groups',take('OBJECT GROUPS · GM'),false);
   addGroup('objects','library','Asset library',library,false);
   addGroup('map','map-image','Battlefield map',take('BATTLEFIELD MAP · GM'),true);
