@@ -1,9 +1,133 @@
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
+
+// Real CDP multi-touch inputs in a fresh room, separate from the desktop
+// regression below. No synthetic application movement requests in this check.
+async function testMobilePlayer(browser,url){
+ const gmContext=await browser.newContext({viewport:{width:1280,height:800}});
+ const playerContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true});
+ try{
+  const gm=await gmContext.newPage(),player=await playerContext.newPage();
+  player.on('pageerror',e=>console.log('MOBILE PAGE ERROR',e.message));
+  const cdp=await playerContext.newCDPSession(player);
+  const action=(name)=>player.locator('[data-mobile-action="'+name+'"]:visible');
+  const point=async id=>player.evaluate(id=>{const t=state.tokens.find(t=>t.id===id);if(!t?._screen)throw Error('Token not rendered: '+id);const r=canvas.getBoundingClientRect();return{x:t._screen.x+r.left,y:t._screen.y+r.top,id:1}},id);
+  const touch=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(p=>({x:p.x,y:p.y,id:p.id||1}))});
+  const tapPoint=async id=>{const p=await point(id);await player.touchscreen.tap(p.x,p.y)};
+  const hold=async id=>{const p=await point(id);await touch('touchStart',[p]);await player.locator('#mobile-altitude-panel').waitFor({state:'visible'});await touch('touchEnd')};
+  const read=page=>page.evaluate(()=>{const t=state.tokens.find(t=>t.id==='ranger');return{x:t.x,y:t.y,z:t.z}});
+  const queue=()=>gm.evaluate(()=>WoAVTTMultiplayer.getState().pendingMovementRequests);
+  await gm.goto(url);await gm.waitForFunction(()=>WoAVTTSceneManager?.isReady());
+  await gm.evaluate(()=>{
+   const t=state.tokens.find(t=>t.id==='ranger'),enemy=state.tokens.find(t=>t.id==='enemy');
+   Object.assign(t,{x:-2,y:1,z:0,assignment:'specific',visibility:'players',players:['Mobile Tester'],description:'Owner details '+('extended information '.repeat(30)),specificPlayerInfo:{name:true,appearance:true,description:false,altitude:false}});
+   Object.assign(enemy,{x:2,y:1,z:0,assignment:'unassigned',visibility:'players',description:'Private opponent data',playerInfo:{name:true,appearance:true,description:false,altitude:false}});
+   document.getElementById('player-camera-sync').checked=false;state.fog=Fog.normalize(null);broadcastPlayerScene();
+  });
+  await gm.locator('#gm-session-summary').click();await gm.locator('#multiplayer-start-host').click();
+  await gm.waitForFunction(()=>document.getElementById('multiplayer-invite').value.includes('session='));
+  await player.goto(await gm.locator('#multiplayer-invite').inputValue());
+  await player.waitForFunction(()=>window.WoAVTTMobilePlayer);
+  assert.ok(await player.locator('#player-join-gate').isVisible());
+  await player.locator('#multiplayer-display-name').fill('Mobile Tester');
+  await player.locator('#multiplayer-request-join').tap();
+  await gm.waitForFunction(()=>WoAVTTMultiplayer.getState().pendingPlayers===1);
+  await gm.locator('#multiplayer-join-queue button').first().click();
+  await player.waitForFunction(()=>!document.body.classList.contains('player-join-gate'));
+  await player.locator('#mobile-player-toolbar').waitFor({state:'visible'});
+  const layoutCheck=()=>player.evaluate(()=>{
+   const s=document.querySelector('.stage-card').getBoundingClientRect(),dock=document.getElementById('mobile-player-toolbar').getBoundingClientRect();
+   const buttons=[...document.querySelectorAll('#mobile-player-toolbar button')].map(b=>b.getBoundingClientRect());
+   return Math.abs(s.height-innerHeight)<3&&Math.abs(s.width-innerWidth)<3&&dock.left>=0&&dock.right<=innerWidth+1&&dock.bottom<=innerHeight+1&&buttons.every(b=>b.height>=44&&b.width>=40)&&canvas.width<=Math.ceil(s.width*1.5)+1;
+  });
+  await player.waitForFunction(()=>canvas.width>100&&canvas.height>100);
+  assert.ok(await layoutCheck(),'Portrait player battlefield, touch targets and mobile backing resolution');
+  assert.ok(await player.locator('#gm-controls-panel').isHidden());
+  assert.ok(await player.locator('#multiplayer-player-sync').isVisible());
+  await action('view').tap();
+  await player.waitForFunction(()=>state.view2d&&state.tokens.find(t=>t.id==='ranger')?._screen);
+  await tapPoint('ranger');
+  assert.equal(await player.evaluate(()=>state.selected),'ranger');
+  await player.locator('#player-token-info').waitFor({state:'visible'});
+  assert.ok(await player.locator('#player-token-details').isHidden(),'Fresh mobile player starts with details collapsed');
+  await player.locator('#player-token-info-toggle').tap();
+  assert.match(await player.locator('#player-token-details').textContent(),/Owner details/);
+  assert.ok(await player.locator('#player-token-details').evaluate(el=>el.clientHeight<=innerHeight*.25+8));
+  await player.locator('#player-token-info-toggle').tap();
+
+  // Long press opens the player-safe altitude sheet; changes are local until GM approval.
+  const base=await read(gm);
+  await hold('ranger');await action('altitude-up').tap();
+  await player.waitForFunction(()=>pendingMoveProposal?.proposed.z===5);
+  assert.deepEqual(await read(gm),base);assert.equal(await queue(),0);
+  await player.locator('[data-move-cancel]').tap();
+  await player.waitForFunction(()=>!pendingMoveProposal);
+  assert.deepEqual(await read(player),base);
+  await player.locator('[data-move-dismiss]').tap();
+  await hold('ranger');await action('altitude-up').tap();
+  await player.locator('[data-move-submit]').tap();
+  await gm.waitForFunction(()=>WoAVTTMultiplayer.getState().pendingMovementRequests===1);
+  await gm.locator('#multiplayer-movement-queue button').first().click();
+  await player.waitForFunction(()=>!pendingMoveProposal&&state.tokens.find(t=>t.id==='ranger').z===5);
+  assert.equal((await read(gm)).z,5);
+  await player.locator('[data-move-dismiss]').tap();
+  const approved=await read(gm);
+
+  // Drag and cancel from a real touch. A second finger must restore an
+  // in-progress preview instead of leaving a ghost token or submitting it.
+  let p=await point('ranger');
+  await touch('touchStart',[p]);await touch('touchMove',[{...p,x:p.x+42}]);await touch('touchEnd');
+  await player.waitForFunction(()=>pendingMoveProposal?.proposed.x===1+pendingMoveProposal?.base.x);
+  assert.deepEqual(await read(gm),approved);
+  await player.locator('[data-move-cancel]').tap();await player.locator('[data-move-dismiss]').tap();
+  p=await point('ranger');
+  await touch('touchStart',[p]);await touch('touchMove',[{...p,x:p.x+42}]);
+  await player.waitForFunction(()=>!!state.movingToken);
+  const q={x:p.x+100,y:p.y+100,id:2};
+  await touch('touchStart',[{...p,x:p.x+42},q]);
+  await player.waitForFunction(()=>state.pointers.size===2&&!state.movingToken);
+  const before=await player.evaluate(()=>({zoom:state.camera.zoom,panX:state.camera.panX,panY:state.camera.panY}));
+  await touch('touchMove',[{...p,x:p.x+18}, {...q,x:q.x+32,y:q.y+30}]);
+  await touch('touchEnd');
+  await player.waitForFunction(()=>state.pointers.size===0);
+  assert.ok(await player.evaluate(before=>state.camera.zoom>before.zoom&&(state.camera.panX!==before.panX||state.camera.panY!==before.panY),before),'Two-finger zoom and pan both update camera');
+  assert.equal(await player.evaluate(()=>pendingMoveProposal),null);
+  assert.equal(await player.evaluate(()=>('_dragX' in state.tokens.find(t=>t.id==='ranger'))),false);
+  assert.deepEqual(await read(player),approved);assert.equal(await queue(),0);
+  // Cancel a real touch drag and verify no approval request.
+  await action('camera').tap();await action('reset-camera').tap();await action('close-sheet').tap();
+  p=await point('ranger');await touch('touchStart',[p]);await touch('touchMove',[{...p,x:p.x+42}]);await touch('touchCancel');
+  await player.waitForFunction(()=>state.pointers.size===0&&!state.movingToken&&!pendingMoveProposal);
+  assert.equal(await player.evaluate(()=>pendingMoveProposal),null);
+  assert.deepEqual(await read(player),approved);
+  assert.equal(await queue(),0);
+
+  await tapPoint('enemy');assert.equal(await player.evaluate(()=>state.selected),'enemy');assert.ok(await action('altitude').isDisabled());
+  await player.locator('#player-token-info-toggle').tap();assert.doesNotMatch(await player.locator('#player-token-details').textContent(),/Private opponent data/);
+  await player.locator('#player-token-info-toggle').tap();
+  await action('measure').tap();await tapPoint('ranger');await tapPoint('enemy');
+  await player.locator('.player-measurement-readout').waitFor({state:'visible'});
+  assert.match(await player.locator('.player-measurement-readout').textContent(),/H 20 ft/);
+  assert.equal(await queue(),0);
+  await action('view').tap();await player.waitForFunction(()=>!state.view2d);
+  await action('camera').tap();const yaw=await player.evaluate(()=>state.camera.yaw);await action('rotate-right').tap();
+  assert.ok(await player.evaluate(y=>state.camera.yaw>y,yaw));await action('close-sheet').tap();
+  await player.setViewportSize({width:844,height:390});
+  await player.waitForFunction(()=>Math.abs(document.querySelector('.stage-card').getBoundingClientRect().height-innerHeight)<3);
+  assert.ok(await layoutCheck(),'Landscape player battlefield and toolbar fit');
+  await player.locator('#multiplayer-resync-player').tap();
+  await player.waitForFunction(()=>document.getElementById('multiplayer-sync-text').textContent.includes('Connected'));
+  await gm.locator('#multiplayer-end-session').click();
+  await player.waitForFunction(()=>document.body.classList.contains('player-join-gate'));
+  assert.ok(await player.locator('#player-join-gate').isVisible());
+  console.log('Mobile Player Screen: portrait/landscape, DPR cap, real touch taps, long press altitude, GM approval, movement cancellation, pinch/pan interruption, touch cancel, redaction, measure, 3D camera and relay resync passed');
+ }finally{await playerContext.close();await gmContext.close()}
+}
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
   try {
     const url='http://127.0.0.1:8000/vtt-prototype/';
+    await testMobilePlayer(browser,url);
     const pages=[];
     for(let i=0;i<3;i++){
       const context=await browser.newContext();

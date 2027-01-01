@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <title>Wings of Atreia VTT — Prototype</title>
-  <link rel="stylesheet" href="style.css?v=20270101-multiplayer-9">
+  <link rel="stylesheet" href="style.css?v=20270101-mobile-10">
 <style>.multiplayer-panel{border:1px solid var(--line,#354150);border-radius:10px;padding:12px;margin:12px 0}.multiplayer-panel input{width:100%;max-width:100%}.multiplayer-join-queue{display:grid;gap:8px;margin:10px 0}.multiplayer-request{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line,#354150);border-radius:8px}.multiplayer-request span{flex:1 1 100%}.multiplayer-panel [hidden]{display:none!important}#multiplayer-status[data-state="good"]{color:#248b54}#multiplayer-status[data-state="error"]{color:#b44}#multiplayer-cancel-join[hidden]{display:none!important}#multiplayer-player-state[data-state="error"]{color:#f6adad}#multiplayer-player-state[data-state="good"]{color:#a7e9bc}</style>
 </head>
 <body>
@@ -161,6 +161,32 @@
           <button type="button" id="player-token-info-toggle" aria-controls="player-token-details" aria-expanded="true">Hide details</button>
         </div>
         <div id="player-token-details" class="player-token-detail-body" aria-live="polite" tabindex="0"></div>
+      </div>
+      <div id="player-mobile-bottom" hidden>
+        <section id="mobile-camera-panel" class="mobile-player-sheet" hidden aria-label="Camera controls">
+          <div class="mobile-sheet-header"><strong>Camera</strong><button type="button" data-mobile-action="close-sheet">Close</button></div>
+          <div class="mobile-camera-actions">
+            <button type="button" data-mobile-action="rotate-left" aria-label="Rotate camera left">↶ Left</button>
+            <button type="button" data-mobile-action="rotate-right" aria-label="Rotate camera right">↷ Right</button>
+            <button type="button" data-mobile-action="tilt-up" aria-label="Tilt camera up">▲ Up</button>
+            <button type="button" data-mobile-action="tilt-down" aria-label="Tilt camera down">▼ Down</button>
+            <button type="button" data-mobile-action="reset-camera">Reset</button>
+          </div>
+        </section>
+        <section id="mobile-altitude-panel" class="mobile-player-sheet" hidden aria-label="Request altitude adjustment">
+          <div class="mobile-sheet-header"><strong id="mobile-altitude-name">Altitude</strong><button type="button" data-mobile-action="close-sheet">Close</button></div>
+          <label for="mobile-altitude-slider">Height above terrain <output id="mobile-altitude-value">0 ft</output></label>
+          <div class="mobile-altitude-actions"><button type="button" data-mobile-action="altitude-down" aria-label="Decrease altitude by 5 feet">−5 ft</button><input type="range" id="mobile-altitude-slider" min="0" max="120" step="5" value="0" aria-label="Proposed altitude in 5-foot increments"><button type="button" data-mobile-action="altitude-up" aria-label="Increase altitude by 5 feet">+5 ft</button></div>
+          <small>Submit the movement request for GM approval.</small>
+        </section>
+        <nav id="mobile-player-toolbar" aria-label="Mobile tabletop controls">
+          <button type="button" data-mobile-action="view" aria-label="Toggle 2D or 3D view" aria-pressed="false">3D</button>
+          <button type="button" data-mobile-action="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" data-mobile-action="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" data-mobile-action="camera" aria-expanded="false" aria-controls="mobile-camera-panel">Camera</button>
+          <button type="button" data-mobile-action="measure" aria-pressed="false">Measure</button>
+          <button type="button" data-mobile-action="altitude" aria-expanded="false" aria-controls="mobile-altitude-panel" disabled>Altitude</button>
+        </nav>
       </div>
       <div id="player-scene-paused" class="player-scene-paused" role="status" hidden>GM is preparing another scene. Movement requests are paused.</div>
       <div id="multiplayer-player-sync" hidden><span id="multiplayer-sync-text" role="status">Connecting…</span><button type="button" id="multiplayer-resync-player">Resync Scene</button></div>
@@ -701,13 +727,14 @@
   <script src="dungeon-structures.js?v=20261231-dungeon-structures-1"></script>
   <script src="scene-persistence.js?v=20270101-scene-management-1"></script>
   <script src="fog-of-war.js?v=20261231-fog-1"></script>
-  <script src="app.js?v=20270101-multiplayer-9"></script>
+  <script src="app.js?v=20270101-mobile-10"></script>
   <script src="fog-ui.js?v=20261231-fog-1"></script>
   <script src="multi-scenes.js?v=20270101-scene-management-1"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
-  <script src="overlay.js?v=20270101-scene-management-1"></script>
+  <script src="overlay.js?v=20270101-mobile-10"></script>
 
+  <script src="mobile-player.js?v=20270101-mobile-10"></script>
   <script src="gm-workspace.js?v=20270101-scene-management-1"></script>
 </body>
 </html>
