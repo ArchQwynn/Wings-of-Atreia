@@ -292,6 +292,7 @@ function handleMovementAction(conn,p){
  }
  const reject=(message,position)=>{if(entry.syncV2)rememberRequest(conn,requestId);return send(conn,'ACTION_RESULT',{requestId,ok:false,state:'rejected',message,...(position?{position}:{})})};
  if(existing){if(existing.connection!==conn)reject('Invalid or duplicate movement request ID.');return}
+ if(root.WoAVTTSceneManager?.isPreparing?.()){reject('The GM is preparing another scene. Movement is paused until the live scene resumes.');return}
  if(entry.syncV2&&(entry.completedRequests.has(requestId)||p.sceneEpoch!==(root.WoAVTTMultiplayerHooks?.getSceneEpoch?.()??0))){reject('Stale or already processed movement request. Resync and submit a new request.');return}
  const objectType=p.objectType||(p.action==='MOVE_TOKEN'?'token':''),objectId=p.objectId||p.tokenId;
  if((p.action!=='MOVE_OBJECT'&&p.action!=='MOVE_TOKEN')||!['token','asset'].includes(objectType)||typeof objectId!=='string'||!objectId||objectId.length>200||!p.base||!p.proposed||![p.base.x,p.base.y,p.base.z,p.proposed.x,p.proposed.y,p.proposed.z].every(Number.isFinite)){reject('Invalid movement request.');return}

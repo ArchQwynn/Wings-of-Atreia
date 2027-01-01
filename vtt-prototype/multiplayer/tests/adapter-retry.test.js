@@ -615,3 +615,12 @@ test('identical GM scene source keys skip expensive per-player snapshot construc
  for(let i=0;i<5;i++){h.x.sandbox.WoAVTTMultiplayer.publishScene({data:{}},'key');h.x.tick(180)}
  assert.equal(calls,1);h.x.sandbox.WoAVTTMultiplayer.publishScene({data:{}},'new-key');h.x.tick(180);assert.equal(calls,2);
 });
+
+test('private scene preparation takes precedence over stale movement epoch and reveals no coordinates',()=>{
+ const h=advancedHost(),a=h.join('Alice');h.approve();
+ h.x.sandbox.WoAVTTSceneManager={isPreparing:()=>true};
+ h.x.sandbox.WoAVTTMultiplayerHooks.getSceneEpoch=()=>7;
+ h.x.sendTo(a,'ACTION_REQUEST',{action:'MOVE_OBJECT',requestId:'paused',objectId:'ranger',objectType:'token',base:{x:0,y:0,z:0},proposed:{x:1,y:0,z:0},sceneEpoch:6});
+ assert.match(a.sent.at(-1).payload.message,/preparing another scene/i);assert.equal(a.sent.at(-1).payload.position,undefined);
+ assert.equal(h.x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,0);
+});
