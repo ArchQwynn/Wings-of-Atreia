@@ -285,7 +285,7 @@
     document.querySelector(".stage-card")?.appendChild(playerMeasureButton);
     playerMeasureButton.addEventListener("click",()=>{if(tool==="measure"){measurement=null;tool="select";refreshToolButtons();publishMeasurement(null);status.textContent="Measurement cancelled.";}else choose("measure");refreshPlayerMeasureButton();});
   }
-  function refreshPlayerMeasureButton(){if(!playerMeasureButton)return;const activeMeasure=tool==="measure";playerMeasureButton.textContent=activeMeasure?"Cancel Measure":"Measure Distance";playerMeasureButton.setAttribute("aria-pressed",String(activeMeasure));}
+  function refreshPlayerMeasureButton(){if(!playerMeasureButton)return;const activeMeasure=tool==="measure";playerMeasureButton.textContent=activeMeasure?"Cancel Measure":"Measure Distance";playerMeasureButton.setAttribute("aria-pressed",String(activeMeasure));const mobile=document.querySelector("[data-mobile-action=measure]");if(mobile){mobile.textContent=activeMeasure?"Cancel":"Measure";mobile.setAttribute("aria-pressed",String(activeMeasure))}}
   function publishMeasurement(value){if(gm())return;const payload=value?{start:value.start,end:value.end,complete:!!value.complete,mode:value.mode||$("overlay-measure-mode").value}:null;if(remote){window.WoAVTTMultiplayer?.publishMeasurement?.(payload);return}measurementChannel?.postMessage({type:"player-measurement",measurement:payload});}
   selectedVisibility.addEventListener("change",()=>{
     if(!gm())return;
@@ -309,14 +309,9 @@
   $("overlay-opacity").addEventListener("change",()=>editSelected({opacity:opacity()}));
   $("overlay-delete").addEventListener("click",()=>{if(!gm()||playerScreenMode)return;const i=shapes.findIndex(s=>s.id===selected);if(i>=0){recordUndo();shapes.splice(i,1);selected=null;save();refreshSelectedVisibility();}});
   $("overlay-clear").addEventListener("click",()=>{if(!gm()||playerScreenMode||!shapes.length)return;if(confirm("Delete every tactical overlay in this scene?")){recordUndo();shapes.length=0;selected=null;save();}});
-  canvas.addEventListener("pointerdown",e=>{
-    // Measurement is available to everyone; editing tactical overlays remains GM-only.
-    if(tool!=="measure"&&!gm())return;
-    // Only primary-button presses interact with the canvas; right-click must never place objects.
-    if(e.button!==0)return;
-    if(tool==="measure"){
-      e.preventDefault();e.stopImmediatePropagation();
-      const object=measuredObjectAt(e.clientX,e.clientY);
+  function measureAt(clientX,clientY){
+    if(tool!=="measure")return;
+      const object=measuredObjectAt(clientX,clientY);
       if(!object){status.textContent="Click directly on a token, prop, or asset to choose a measurement endpoint.";return;}
       const endpoint=object;
       if(!measurement||measurement.complete){measurement={start:endpoint,end:endpoint,complete:false,mode:$("overlay-measure-mode").value};publishMeasurement(measurement);status.textContent="Point A: "+(object.name||"object")+". Click a token, prop, or asset for point B.";}
@@ -326,6 +321,19 @@
         tool="select";overlaySelectEnabled=false;refreshToolButtons();refreshPlayerMeasureButton();
         status.textContent="Horizontal: "+v.horizontal+" ft; vertical: "+(v.vertical>0?"+":"")+v.vertical+" ft"+(v.mode==="3d"?"; combined 3D distance: "+v.total+" ft":"")+". Choose Measure Distance to measure again.";
       }
+  }
+  window.WoAVTTOverlayHooks.isMeasuring=()=>tool==="measure";
+  window.WoAVTTOverlayHooks.measureAt=measureAt;
+  canvas.addEventListener("pointerdown",e=>{
+    // Player touch taps are resolved on release by the mobile gesture controller.
+    if(playerMobileLayout()&&e.pointerType==="touch")return;
+    // Measurement is available to everyone; editing tactical overlays remains GM-only.
+    if(tool!=="measure"&&!gm())return;
+    // Only primary-button presses interact with the canvas; right-click must never place objects.
+    if(e.button!==0)return;
+    if(tool==="measure"){
+      e.preventDefault();e.stopImmediatePropagation();
+      measureAt(e.clientX,e.clientY);
       return;
     }
     if(tool==="select"){
@@ -373,7 +381,7 @@
     if(drawing.kind==="circle"||drawing.kind==="cube")drawing.range=Math.max(1,Math.hypot(drawing.endX-drawing.x,drawing.endY-drawing.y));
     recordUndo();shapes.push(drawing);selected=drawing.id;drawing=null;save();choose("select");
   },true);
-  canvas.addEventListener("pointercancel",()=>{drawing=null;dragging=null;overlayPointerSelecting=false;setOverlaySelection(false,"Select Overlay is OFF. Tokens and props can be clicked normally.");},true);
+  canvas.addEventListener("pointercancel",e=>{if(playerMobileLayout()&&e.pointerType==="touch")return;drawing=null;dragging=null;overlayPointerSelecting=false;setOverlaySelection(false,"Select Overlay is OFF. Tokens and props can be clicked normally.");},true);
   $("overlay-range").addEventListener("change",()=>editSelected({range:range()}));
   $("overlay-width").addEventListener("change",()=>editSelected({width:width()}));
   $("overlay-color").addEventListener("change",()=>editSelected({color:$("overlay-color").value}));
