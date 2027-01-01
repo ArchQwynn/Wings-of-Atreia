@@ -702,7 +702,7 @@ function ground(t){
 function drawAsset(a){
  const width=Math.max(1,Number(a.width)||1),depth=Math.max(1,Number(a.depth)||1),centerX=a.x+(width-1)/2,centerY=a.y+(depth-1)/2,centerTerrainZ=terrainHeightAt(centerX,centerY),terrainZ=assetTerrainBase(a),terrainLift=terrainZ-centerTerrainZ,altitude=Math.max(0,Math.min(MAX_ALTITUDE,Number(a.z)||0));
  const groundPoint=project(centerX,centerY,terrainZ),elevatedPoint=project(centerX,centerY,terrainZ+altitude);
- const standee=state.view2d||a.displayStyle!=='flat',p=standee?elevatedPoint:groundPoint;
+ const standee=state.view2d||a.displayStyle!=='flat',mountAltitude=a.advanced?.mount?.enabled?altitude:0,p=standee||mountAltitude?elevatedPoint:groundPoint;
  if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.depth<=NEAR||groundPoint.depth<=NEAR)return;
  const img=getAssetImage(a.image);if(!img||!img.complete||!img.naturalWidth){if(playerScreenMode&&a.playerInfo?.appearance===false){const scale=state.view2d?CELL_PX*state.camera.zoom:Math.max(4,groundPoint.scale*CELL_PX),w=width*scale,h=depth*scale;ctx.save();if(altitude>0&&a.playerInfo?.altitude){ctx.strokeStyle='rgba(143,211,255,.9)';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(groundPoint.x,groundPoint.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#e6f0fa';ctx.font='700 10px system-ui';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText(altitude+' ft',groundPoint.x,groundPoint.y-7)}ctx.translate(p.x,p.y);ctx.rotate((Number(a.rotation)||0)*Math.PI/180);ctx.fillStyle='rgba(123,135,148,.72)';ctx.strokeStyle='rgba(220,228,236,.9)';ctx.lineWidth=2;ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeRect(-w/2,-h/2,w,h);ctx.restore();a._screen={x:p.x,y:p.y,width:w,height:h,hitWidth:w,hitHeight:h,rotation:Number(a.rotation)||0};}return;}
  const scale=state.view2d?CELL_PX*state.camera.zoom:Math.max(4,groundPoint.scale*CELL_PX),rotation=(Number(a.rotation)||0)*Math.PI/180;
@@ -735,7 +735,7 @@ function drawAsset(a){
   projected[j]=[];
   for(let i=0;i<=divisions;i++){
    const lx=(i/divisions-.5)*width,ly=(.5-j/divisions)*depth;
-   const wx=centerX+lx*cos-ly*sin,wy=centerY+lx*sin+ly*cos,wz=terrainHeightAt(wx,wy)+terrainLift;
+   const wx=centerX+lx*cos-ly*sin,wy=centerY+lx*sin+ly*cos,wz=terrainHeightAt(wx,wy)+terrainLift+mountAltitude;
    projected[j][i]=project(wx,wy,wz);
   }
  }
@@ -757,7 +757,7 @@ function drawAsset(a){
   if([p00,p10,p11,p01].some(q=>!Number.isFinite(q.x)||!Number.isFinite(q.y)||q.depth<=NEAR))continue;
   triangle([s00,s10,s11],[p00,p10,p11]);triangle([s00,s11,s01],[p00,p11,p01]);
  }
- a._screen={x:groundPoint.x,y:groundPoint.y,width:width*scale,height:depth*scale,hitWidth:width*scale+12,hitHeight:depth*scale+12,rotation:Number(a.rotation)||0};
+ a._screen={x:p.x,y:p.y,width:width*scale,height:depth*scale,hitWidth:width*scale+12,hitHeight:depth*scale+12,rotation:Number(a.rotation)||0};
 }
 function getAssetImage(src){if(!src)return null;let img=assetImageCache.get(src);if(!img){img=new Image();img.onload=()=>{};img.src=src;assetImageCache.set(src,img)}return img}
 function syncAssetEditor(a){
@@ -878,12 +878,12 @@ function locateSceneObject(type,id){
 document.getElementById('scene-object-search')?.addEventListener('input',()=>updateSceneObjectBrowser(true));
 document.getElementById('scene-object-filter')?.addEventListener('change',()=>updateSceneObjectBrowser(true));
 
-function render(){if(state.tokens.some(t=>t.advanced?.relation)||state.assets.some(a=>a.advanced?.relation))WoAVTTAdvanced.reconcile(state);const{w,h}=size();if(!imageFramingActive&&!playerScreenMode&&isGM()){const now=performance.now();if(now-lastPlayerBroadcast>120){lastPlayerBroadcast=now;broadcastPlayerScene()}}updateSelectionInfo();if(playerMobileLayout()){window.WoAVTTMobilePlayer?.refresh?.()}else{updateCombatMovementPanel();updateConditionsPanel(state.tokens.find(t=>t.id===state.selected));updateSceneObjectBrowser()}ctx.clearRect(0,0,w,h);ctx.fillStyle='#101927';ctx.fillRect(0,0,w,h);grid();drawFogGround();const terrainRender=drawTerrain();if(state.view2d)terrainRender.triangles.forEach(drawTerrainTriangle);terrainRender.labels.forEach(drawTerrainLabel);state.assets.filter(canSeeAsset).filter(a=>a.displayStyle==='flat'&&!(a.advanced?.layer>0)).sort((a,b)=>(a.advanced?.layer||0)-(b.advanced?.layer||0)).forEach(drawAsset);if(typeof window.drawTacticalOverlays==='function')window.drawTacticalOverlays();const depthItems=[
+function render(){if(state.tokens.some(t=>t.advanced?.relation)||state.assets.some(a=>a.advanced?.relation))WoAVTTAdvanced.reconcile(state);const{w,h}=size();if(!imageFramingActive&&!playerScreenMode&&isGM()){const now=performance.now();if(now-lastPlayerBroadcast>120){lastPlayerBroadcast=now;broadcastPlayerScene()}}updateSelectionInfo();if(playerMobileLayout()){window.WoAVTTMobilePlayer?.refresh?.()}else{updateCombatMovementPanel();updateConditionsPanel(state.tokens.find(t=>t.id===state.selected));updateSceneObjectBrowser()}ctx.clearRect(0,0,w,h);ctx.fillStyle='#101927';ctx.fillRect(0,0,w,h);grid();drawFogGround();const terrainRender=drawTerrain();if(state.view2d)terrainRender.triangles.forEach(drawTerrainTriangle);terrainRender.labels.forEach(drawTerrainLabel);state.assets.filter(canSeeAsset).filter(a=>a.displayStyle==='flat'&&!(a.advanced?.layer>0)&&!(a.advanced?.mount?.enabled&&a.z>0)).sort((a,b)=>(a.advanced?.layer||0)-(b.advanced?.layer||0)).forEach(drawAsset);if(typeof window.drawTacticalOverlays==='function')window.drawTacticalOverlays();const depthItems=[
  ...(!state.view2d?terrainRender.triangles.map(tri=>({type:'terrain',item:tri,depth:tri.depth})):[]),
  ...(!state.view2d?state.assets.filter(canSeeAsset).map(a=>{const width=Math.max(1,Number(a.width)||1),depth=Math.max(1,Number(a.depth)||1),x=a.x+(width-1)/2,y=a.y+(depth-1)/2;return{type:'footprint',item:{x,y,width,depth,rotation:(Number(a.rotation)||0)*Math.PI/180,selected:(state.selectedAssetIds||[]).includes(a.id)||a.id===state.selectedAsset},depth:project(x,y,assetTerrainBase(a)).depth}}):[]),
  ...(!state.view2d?visibleTokens().map(t=>{const world=tokenWorld(t),f=Math.max(1,Number(t.footprint)||1);return{type:'footprint',item:{x:world.x,y:world.y,width:f,depth:f,rotation:0,selected:t.id===state.selected||(state.selectedTokenIds||[]).includes(t.id)},depth:project(world.x,world.y,tokenTerrainBase(t)).depth}}):[]),
  ...((!isGM()&&!playerScreenMode&&state.fog?.enabled)?Fog.walls(Fog.compile(state.fog),state.walls,DungeonStructures):(state.walls||[])).flatMap(wallRenderItems),
- ...state.assets.filter(canSeeAsset).filter(a=>a.displayStyle!=='flat'||a.advanced?.layer>0).map(a=>{const x=a.x+(Math.max(1,Number(a.width)||1)-1)/2,y=a.y+(Math.max(1,Number(a.depth)||1)-1)/2,z=assetTerrainBase(a)+Math.max(0,Math.min(MAX_ALTITUDE,Number(a.z)||0));return{type:'asset',item:a,depth:project(x,y,z).depth}}),
+ ...state.assets.filter(canSeeAsset).filter(a=>a.displayStyle!=='flat'||a.advanced?.layer>0||(a.advanced?.mount?.enabled&&a.z>0)).map(a=>{const x=a.x+(Math.max(1,Number(a.width)||1)-1)/2,y=a.y+(Math.max(1,Number(a.depth)||1)-1)/2,z=assetTerrainBase(a)+Math.max(0,Math.min(MAX_ALTITUDE,Number(a.z)||0));return{type:'asset',item:a,depth:project(x,y,z).depth}}),
  ...visibleTokens().map(t=>({type:'token',item:t,depth:tokenProject(t).depth}))
 ].filter(entry=>Number.isFinite(entry.depth)).sort((a,b)=>{
  // Keep the supporting terrain top face behind an object standing on that tile.
