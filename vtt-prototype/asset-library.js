@@ -104,7 +104,7 @@
   }
 
   function makeTemplate(kind, object) {
-    const payload = clone(object);
+    const payload = window.WoAVTTAdvanced.template(object);
     delete payload.id;
     delete payload.x;
     delete payload.y;
@@ -198,12 +198,28 @@
     }
   }
 
+  // Device-local library organization; does not change shared item IDs or payloads.
+  const metadataKey = 'woa-vtt-library-organization-v1';
+  let metadata = {};
+  try { metadata = JSON.parse(localStorage.getItem(metadataKey) || '{}') || {}; } catch {}
+  const metaFor = id => Object.prototype.hasOwnProperty.call(metadata,id) ? metadata[id] : {};
+  const saveMetadata = () => { try { localStorage.setItem(metadataKey,JSON.stringify(metadata)); } catch {setStatus('Could not save local library organization.',true)} };
+  const favoriteOnly = document.createElement('input');favoriteOnly.type='checkbox';
+  const favoriteLabel = document.createElement('label');favoriteLabel.append(favoriteOnly,document.createTextNode(' Favorites only'));
+  const category = document.createElement('select');category.setAttribute('aria-label','Asset category');
+  search?.insertAdjacentElement('afterend',category);category.after(favoriteLabel);
+  favoriteOnly.addEventListener('change',render);category.addEventListener('change',render);
   function render() {
     if (!host || !count) return;
     const query = (search?.value || '').trim().toLocaleLowerCase();
     const kind = filter?.value || 'all';
+    const currentCategory=category.value;
+    category.replaceChildren(new Option('All categories',''));
+    for(const c of [...new Set(items.map(i=>metaFor(i.id).category).filter(Boolean))].sort())category.add(new Option(c,c));
+    category.value=[...category.options].some(o=>o.value===currentCategory)?currentCategory:'';
+
     const visible = items
-      .filter(item => (kind === 'all' || item.kind === kind) && String(item.name || '').toLocaleLowerCase().includes(query))
+      .filter(item => (kind === 'all' || item.kind === kind) && (!favoriteOnly.checked||metaFor(item.id).favorite)&&(!category.value||metaFor(item.id).category===category.value)&&[item.name,metaFor(item.id).category,...(metaFor(item.id).tags||[])].join(' ').toLocaleLowerCase().includes(query))
       .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
 
     count.textContent = visible.length + ' of ' + items.length + ' saved item' + (items.length === 1 ? '' : 's');
@@ -254,7 +270,13 @@
       remove.disabled = !token;
       remove.addEventListener('click', () => deleteFromLibrary(item.id));
 
-      actions.append(add, remove);
+      const org=metaFor(item.id);
+      if(org.category||org.tags?.length)meta.textContent+=' · '+[org.category,...(org.tags||[])].filter(Boolean).join(' / ');
+      const star=document.createElement('button');star.type='button';star.textContent=org.favorite?'★ Favorite':'☆ Favorite';star.setAttribute('aria-pressed',String(!!org.favorite));
+      star.onclick=()=>{metadata[item.id]={...org,favorite:!org.favorite};saveMetadata();render()};
+      const organize=document.createElement('button');organize.type='button';organize.textContent='Category / tags';
+      organize.onclick=()=>{const cat=prompt('Category (e.g. Mounts, scenery, monsters)',org.category||'');if(cat===null)return;const tags=prompt('Tags (comma-separated)',(org.tags||[]).join(', '));if(tags===null)return;metadata[item.id]={...org,category:cat.trim().slice(0,60),tags:tags.split(',').map(s=>s.trim().slice(0,40)).filter(Boolean).slice(0,15)};saveMetadata();render()};
+      actions.append(add, star, organize, remove);
       details.append(name, meta, actions);
       entry.append(thumb, details);
       host.append(entry);

@@ -129,10 +129,42 @@ async function testMobilePlayer(browser,url){
   console.log('Mobile Player Screen: portrait/landscape, DPR cap, real touch taps, long press altitude, GM approval, movement cancellation, pinch/pan interruption, touch cancel, redaction, measure, 3D camera and relay resync passed');
  }finally{await playerContext.close();await gmContext.close()}
 }
+async function testAdvancedObjects(browser,url){
+ const gc=await browser.newContext({viewport:{width:1280,height:800}}),pc=await browser.newContext({viewport:{width:1280,height:800}});
+ try{
+  const gm=await gc.newPage(),player=await pc.newPage();
+  gm.on('pageerror',e=>console.log('ADVANCED GM ERROR',e.message));player.on('pageerror',e=>console.log('ADVANCED PLAYER ERROR',e.message));
+  await gm.goto(url);await gm.waitForFunction(()=>WoAVTTSceneManager?.isReady());
+  await gm.evaluate(()=>{const t=state.tokens.find(t=>t.id==='ranger');Object.assign(t,{x:0,y:0,z:0,visibility:'players',assignment:'specific',players:['Mount Tester']});state.fog=Fog.normalize(null);const c=document.createElement('canvas');c.width=c.height=24;const ctx=c.getContext('2d');ctx.fillStyle='gold';ctx.fillRect(0,0,24,24);state.assets.push({id:'mount-test',name:'Test mount',image:c.toDataURL('image/png'),x:0,y:1,z:0,width:2,depth:2,rotation:0,assignment:'specific',players:['Mount Tester'],visibility:'players',displayStyle:'flat'});state.selectedAsset='mount-test';state.selectedAssetIds=['mount-test'];state.selected=null;state.selectedTokenIds=[];});
+  await gm.locator('#gm-tool-jump').selectOption('advanced-objects');
+  const mount=gm.locator('#advanced-object-tools details').first();await mount.locator('summary').click();
+  await mount.getByLabel('Mountable prop').selectOption('yes');await mount.getByLabel('Rider capacity').fill('2');await mount.getByLabel('Visual seat height (ft)').fill('5');await mount.getByRole('button',{name:'Save mount settings'}).click();
+  await gm.waitForFunction(()=>state.assets.find(a=>a.id==='mount-test')?.advanced?.mount?.capacity===2);
+  await gm.evaluate(()=>{state.assets.find(a=>a.id==='mount-test').advanced.control='inherit';saveSceneToBrowser();});
+  await gm.locator('#gm-session-summary').click();await gm.locator('#multiplayer-start-host').click();
+  await gm.waitForFunction(()=>document.getElementById('multiplayer-invite').value.includes('session='));
+  await player.goto(await gm.locator('#multiplayer-invite').inputValue());await player.locator('#multiplayer-display-name').fill('Mount Tester');await player.locator('#multiplayer-request-join').click();await gm.waitForFunction(()=>WoAVTTMultiplayer.getState().pendingPlayers===1);await gm.locator('#multiplayer-join-queue button').first().click();
+  await player.waitForFunction(()=>!document.body.classList.contains('player-join-gate')&&state.assets.some(a=>a.id==='mount-test'));
+  await player.evaluate(()=>{state.selected='ranger';state.selectedAsset=null;updateSelectionInfo();});
+  await player.locator('#player-mount-action').click();await player.getByRole('button',{name:'Request approval'}).click();
+  await gm.waitForFunction(()=>WoAVTTMultiplayer.getState().pendingMovementRequests===1);assert.match(await gm.locator('#multiplayer-movement-queue').textContent(),/mount.*Test mount/i);
+  await gm.locator('#multiplayer-movement-queue').getByRole('button',{name:'Approve',exact:true}).click();
+  await player.waitForFunction(()=>state.tokens.find(t=>t.id==='ranger')?.advanced?.relation?.type==='mount');
+  assert.equal(await player.evaluate(()=>canControlToken(state.tokens.find(t=>t.id==='ranger'))),false);
+  await gm.evaluate(()=>{const p=state.assets.find(a=>a.id==='mount-test');p.x+=3;p.z=15;p.rotation=90;saveSceneToBrowser();broadcastPlayerScene()});
+  await player.waitForFunction(()=>state.tokens.find(t=>t.id==='ranger').z===15);
+  assert.equal(await player.evaluate(()=>state.tokens.find(t=>t.id==='ranger').status.hpCurrent),await gm.evaluate(()=>state.tokens.find(t=>t.id==='ranger').status.hpCurrent));
+  await player.evaluate(()=>{state.selected='ranger';state.selectedAsset=null;updateSelectionInfo()});
+  await player.locator('#player-mount-action').click();await player.getByRole('button',{name:'Request approval'}).click();await gm.waitForFunction(()=>WoAVTTMultiplayer.getState().pendingMovementRequests===1);await gm.locator('#multiplayer-movement-queue').getByRole('button',{name:'Approve',exact:true}).click();await player.waitForFunction(()=>!state.tokens.find(t=>t.id==='ranger').advanced?.relation);
+  await gm.locator('#multiplayer-end-session').evaluate(el=>el.click());await gm.reload();await gm.waitForFunction(()=>WoAVTTSceneManager?.isReady());await gm.waitForFunction(()=>state.assets.find(a=>a.id==='mount-test')?.advanced?.mount?.capacity===2);
+  console.log('Advanced objects: GM mount configuration, remote mount/dismount approval, rider motion/altitude, independent control and save/reload passed');
+ }finally{await pc.close();await gc.close()}
+}
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
   try {
     const url='http://127.0.0.1:8000/vtt-prototype/';
+    await testAdvancedObjects(browser,url);
     await testMobilePlayer(browser,url);
     const pages=[];
     for(let i=0;i<3;i++){

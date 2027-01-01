@@ -182,13 +182,14 @@ function pruneInvalidMovementRequests(){
 function movementQueueRender(){if(!ui.moveQueue)return;ui.moveQueue.replaceChildren();if(!s.movementRequests.size){ui.moveQueue.textContent='No pending movement requests.';return}s.movementRequests.forEach((request,requestId)=>{
  const row=document.createElement('div');row.className='multiplayer-request';
  const label=document.createElement('span');label.textContent=request.playerName+' · '+(request.objectType==='asset'?'Asset: ':'Token: ')+(request.objectName||request.objectId||request.tokenId)+' · X '+request.base.x+' → '+request.proposed.x+', Y '+request.base.y+' → '+request.proposed.y+', Z '+request.base.z+' → '+request.proposed.z+' ft';
+ if(request.operation)label.textContent=request.playerName+' · '+request.operation+' · '+(request.objectName||request.objectId)+' · '+(request.mountName||'mount')+' · Seat '+(request.seat+1);
  const advisory=root.WoAVTTMultiplayerHooks?.movementAdvisory?.(request);if(advisory)label.textContent+=' · '+advisory;
  const free=document.createElement('input');free.type='checkbox';free.checked=false;
- const freeLabel=document.createElement('label');freeLabel.className='movement-free-label';const freeText=document.createElement('span');freeText.textContent='Approve without spending movement';freeLabel.append(free,freeText);
+ const freeLabel=document.createElement('label');freeLabel.className='movement-free-label';const freeText=document.createElement('span');freeText.textContent='Approve without spending movement';freeLabel.append(free,freeText);if(request.operation)freeLabel.hidden=true;
  const yes=document.createElement('button');yes.type='button';yes.textContent='Approve';
  yes.onclick=()=>{
   if(s.movementRequests.get(requestId)!==request||!s.approved.has(request.connection))return;
-  request.countMovement=!free.checked;
+  request.countMovement=!request.operation&&!free.checked;
   let result;try{const apply=()=>root.WoAVTTMultiplayerHooks?.applyApprovedMovement?.(request);result=root.WoAVTTActivity?.withApprovedMovement?root.WoAVTTActivity.withApprovedMovement(request,apply):apply()}catch(e){result={ok:false,message:'Movement could not be applied.'}}
   if(!result?.ok){const message=result?.message||'Movement could not be applied.';resolvePending(requestId,request,'invalidated',message,result?.position);status(message,'error');return}
   s.movementRequests.delete(requestId);rememberRequest(request.connection,requestId);logMove(request,'approved',result.position);movementQueueRender();s.revision++;
@@ -304,14 +305,16 @@ function handleMovementAction(conn,p){
  const objectType=p.objectType||(p.action==='MOVE_TOKEN'?'token':''),objectId=p.objectId||p.tokenId;
  if((p.action!=='MOVE_OBJECT'&&p.action!=='MOVE_TOKEN')||!['token','asset'].includes(objectType)||typeof objectId!=='string'||!objectId||objectId.length>200||!p.base||!p.proposed||![p.base.x,p.base.y,p.base.z,p.proposed.x,p.proposed.y,p.proposed.z].every(Number.isFinite)){reject('Invalid movement request.');return}
  const request={requestId,objectType,objectId,tokenId:objectType==='token'?objectId:undefined,base:{x:p.base.x,y:p.base.y,z:p.base.z},proposed:{x:p.proposed.x,y:p.proposed.y,z:p.proposed.z},playerName:entry.name,connection:conn,createdAt:Date.now()};
+ if(p.operation!==undefined){if(!['mount','dismount'].includes(p.operation)||objectType!=='token'||typeof p.mountId!=='string'||p.mountId.length>200||!Number.isInteger(p.seat)||p.seat<0||p.seat>11){reject('Invalid mount request.');return}Object.assign(request,{operation:p.operation,mountId:p.mountId,seat:p.seat})}
  const valid=checkMovement(request);if(!valid.ok){reject(valid.message||'The movement request was not permitted.',valid.position);return}
  // Remove stale reservations first, then reserve the object without changing its position.
  pruneInvalidMovementRequests();
  if([...s.movementRequests.values()].some(r=>r.objectType===objectType&&r.objectId===objectId)){reject('Another player already has a pending request for this object.',valid.position);return}
  if([...s.movementRequests.values()].some(r=>r.connection===conn)){reject('You already have a pending movement request. Resolve or cancel it first.',valid.position);return}
  if(valid.accessKey!==undefined)request.accessKey=valid.accessKey;
+ if(valid.mountName)request.mountName=valid.mountName;
  if(valid.obj?.name)request.objectName=String(valid.obj.name).slice(0,120);
- s.movementRequests.set(requestId,request);rememberRequest(conn,requestId);root.WoAVTTMultiplayerHooks?.setPendingMovement?.(request);movementQueueRender();status(entry.name+' submitted a movement request.');
+ s.movementRequests.set(requestId,request);rememberRequest(conn,requestId);if(!request.operation)root.WoAVTTMultiplayerHooks?.setPendingMovement?.(request);movementQueueRender();status(entry.name+' submitted a movement request.');
 }
 function acceptConnection(conn,peer=s.peer){conn.on('data',raw=>{if(s.peer!==peer||s.role!=='host')return;const v=F.validateMessage(raw);if(!v.ok){send(conn,'ERROR',{message:v.error});return}const m=v.message;if(m.hostGeneration!==s.generation)return;if(m.type==='JOIN_REQUEST'){if(s.approved.has(conn)||s.pending.has(conn))return;const name=String(m.payload.characterName||m.payload.displayName||'').trim().slice(0,40);if(!name||s.pending.size+s.approved.size>=25){send(conn,'JOIN_REJECTED',{reason:name?'Session is full.':'A display name is required.'});return}const token=proofValid(m.payload.rejoinToken)?m.payload.rejoinToken:null,known=token?s.credentials.get(token):null;
  if(known&&(known.revoked||known.name!==name||[...s.approved.values(),...s.pending.values()].some(entry=>entry.proof===token))){send(conn,'JOIN_REJECTED',{reason:'Returning access is invalid, revoked, or already connected.'});return}

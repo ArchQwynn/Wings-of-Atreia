@@ -7,6 +7,7 @@ const vm=require('node:vm');
 const DungeonStructures=require('../../dungeon-structures.js');
 const ScenePersistence=require('../../scene-persistence.js');
 const Fog=require('../../fog-of-war.js');
+const WoAVTTAdvanced=require('../../advanced-objects.js');
 const app=readFileSync(path.join(__dirname,'../../app.js'),'utf8');
 const overlays=readFileSync(path.join(__dirname,'../../overlay.js'),'utf8');
 const extract=(from,to,source=app)=>{
@@ -35,7 +36,7 @@ test('player snapshots preserve public token visibility but redact non-owner pri
   assets:[{id:'secret-prop',assignment:'all',visibility:'gm',image:'secret'}],
   tacticalOverlays:[{id:'shown',kind:'circle',x:0,y:0,visibility:'players'},{id:'secret',kind:'circle',x:0,y:0,visibility:'gm'},{id:'hidden-aura',kind:'aura',x:0,y:0,visibility:'players',tokenId:'gm'}],attachments:[{a:'token:specific',b:'token:gm'}],gmNotesPins:[{note:'secret'}],selected:'gm'
  };
- const context={DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm',sceneRestoreEpoch:4},window:{},console};
+ const context={WoAVTTAdvanced,DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>structuredClone(scene),state:{selected:'gm',sceneRestoreEpoch:4},window:{},console};
  vm.createContext(context);
  vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob'),local=context.snapshot('');
@@ -141,7 +142,7 @@ test('fogged player snapshots withhold concealed positions, attachments, terrain
  const fog=Fog.stroke({...Fog.normalize(null),enabled:true},{x:0,y:0},{x:0,y:0},1,true);
  const base={visibility:'players',assignment:'all',name:'Unit',footprint:1,x:0,y:0,z:120,status:{hpCurrent:10},playerInfo:{name:true,appearance:true}};
  const scene={tokens:[{...base,id:'seen'},{...base,id:'concealed',x:4},{...base,id:'owner',x:4,assignment:'specific',players:['Alice']},{...base,id:'gm',assignment:'gm'}],assets:[{id:'secret',x:5,y:0,visibility:'players',assignment:'all',width:1,depth:1}],terrain:{'0,0':{height:10},'4,0':{height:20}},walls:[{id:'hidden-wall',x1:4,y1:0,x2:5,y2:0}],tacticalOverlays:[{id:'hidden-overlay',kind:'aura',x:4,y:0,range:1,visibility:'players'}],attachments:[{a:'token:seen',b:'token:concealed'}],gmNotesPins:[{}],combatTracker:{activeTokenId:'concealed'},movementIndicator:{type:'token',tokenId:'seen',from:{x:4,y:0},to:{x:0,y:0}},map:{image:'unredacted'}};
- const context={DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>structuredClone(scene),state:{fog,selected:'concealed',sceneRestoreEpoch:1},maskFogMap:()=>({image:'redacted'}),tokenTerrainBase:()=>20,window:{},console};
+ const context={WoAVTTAdvanced,DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>structuredClone(scene),state:{fog,selected:'concealed',sceneRestoreEpoch:1},maskFogMap:()=>({image:'redacted'}),tokenTerrainBase:()=>20,window:{},console};
  vm.createContext(context);vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob');
  assert.equal(alice.tokens.map(t=>t.id).join(','),'seen,owner');assert.equal(alice.tokens[1].fogGround,20);assert.equal(bob.tokens.map(t=>t.id).join(','),'seen');
@@ -152,7 +153,7 @@ test('private preparation filters the frozen live snapshot, not the GM draft, fo
  const fog=Fog.stroke({...Fog.normalize(null),enabled:true},{x:0,y:0},{x:0,y:0},1,true);
  const base={visibility:'players',assignment:'all',name:'Unit',footprint:1,x:0,y:0,z:0,status:{hpCurrent:10}};
  const frozen={fog,tokens:[{...base,id:'live'},{...base,id:'secret-live',x:4},{...base,id:'owner',x:4,assignment:'specific',players:['Alice']}],assets:[],terrain:{'0,0':{height:5},'4,0':{height:20}},walls:[],tacticalOverlays:[],attachments:[],gmNotesPins:[{note:'private'}],map:{image:'live-map'},selected:'live',sceneRestoreEpoch:5};
- const context={DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>{throw Error('draft must not be read')},state:{fog:Fog.normalize(null),sceneRestoreEpoch:99},maskFogMap:(m,f)=>{assert.equal(m.image,'live-map');assert.equal(f.enabled,true);return {image:'redacted-live-map'}},footprintTerrainBase:(x,y,w,d,r,terrain)=>terrain['4,0'].height,window:{WoAVTTSceneManager:{frozenPlayerScene:()=>frozen}},console};
+ const context={WoAVTTAdvanced,DungeonStructures,ScenePersistence,Fog,sceneSnapshot:()=>{throw Error('draft must not be read')},state:{fog:Fog.normalize(null),sceneRestoreEpoch:99},maskFogMap:(m,f)=>{assert.equal(m.image,'live-map');assert.equal(f.enabled,true);return {image:'redacted-live-map'}},footprintTerrainBase:(x,y,w,d,r,terrain)=>terrain['4,0'].height,window:{WoAVTTSceneManager:{frozenPlayerScene:()=>frozen}},console};
  vm.createContext(context);vm.runInContext(extract('function normalizeTokenPlayerInfo','function playerSceneMetadata')+'\nthis.snapshot=buildPlayerSceneSnapshot;',context);
  const alice=context.snapshot('Alice'),bob=context.snapshot('Bob');
  assert.equal(alice.tokens.map(t=>t.id).join(','),'live,owner');assert.equal(alice.tokens[1].fogGround,20);
