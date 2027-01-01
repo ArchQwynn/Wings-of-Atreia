@@ -17,7 +17,7 @@
   const liveScene=()=>collection?.scenes.find(s=>s.id===collection.liveSceneId&&!s.archivedAt)||activeScene();
   const availableScenes=()=>collection.scenes.filter(s=>!s.archivedAt);
   const msg=message=>{if(status)status.textContent=message};
-  window.WoAVTTSceneManager=Object.freeze({isReady:()=>ready,activeSceneId:()=>collection?.activeSceneId||null,editingName:()=>activeScene()?.name||null,isPreparing,frozenPlayerScene:()=>frozenScene,frozenPlayerMetadata:()=>frozenMeta});
+  window.WoAVTTSceneManager=Object.freeze({isReady:()=>ready,activeSceneId:()=>collection?.activeSceneId||null,editingName:()=>activeScene()?.name||null,liveName:()=>liveScene()?.name||null,liveSceneId:()=>collection?.liveSceneId||null,isPreparing,frozenPlayerScene:()=>frozenScene,frozenPlayerMetadata:()=>frozenMeta});
   const storageMessage=(message,error=false)=>{if(storageStatus){storageStatus.textContent=message;storageStatus.dataset.error=String(error)}};
   const charactersMap=value=>Object.assign(Object.create(null),value&&typeof value==='object'&&!Array.isArray(value)?value:{});
   const legacyOverlays=()=>{try{return JSON.parse(localStorage.getItem(ScenePersistence.LEGACY_OVERLAY_KEY)||'[]')}catch{return []}};
@@ -102,9 +102,13 @@
     if(!collection)return;
     const scenes=availableScenes();
     if(activeSelect){
-      activeSelect.replaceChildren();
-      scenes.forEach(scene=>{const option=document.createElement('option');option.value=scene.id;option.textContent=scene.name;activeSelect.append(option)});
-      activeSelect.value=collection.activeSceneId;
+      const optionsKey=JSON.stringify(scenes.map(scene=>[scene.id,scene.name,scene.id===collection.liveSceneId]));
+      if(activeSelect.dataset.optionsKey!==optionsKey){
+        activeSelect.replaceChildren();
+        scenes.forEach(scene=>{const option=document.createElement('option');option.value=scene.id;option.textContent=scene.name+(scene.id===collection.liveSceneId?' (players viewing)':'');activeSelect.append(option)});
+        activeSelect.dataset.optionsKey=optionsKey;
+      }
+      activeSelect.value=collection.activeSceneId;activeSelect.disabled=!isGM();
     }
     if(destinationSelect){
       const previous=destinationSelect.value;destinationSelect.replaceChildren();
@@ -128,7 +132,13 @@
     $('scene-transfer-party')?.toggleAttribute('disabled',!isGM()||!destinationSelect||destinationSelect.disabled||!state.tokens.length);
     $('scene-activate')?.toggleAttribute('disabled',!isGM()||!isPreparing());
     $('scene-return')?.toggleAttribute('disabled',!isGM()||!isPreparing());
-    const summary=$('scene-live-summary');if(summary)summary.textContent=isPreparing()?'Preparing: '+activeScene().name+' · Live: '+liveScene().name+' (movement paused)':'Live: '+liveScene().name;
+    const editing=activeScene().name,viewing=liveScene().name,privateEditing=isPreparing();
+    const setText=(id,value)=>{const node=$(id);if(node&&node.textContent!==value)node.textContent=value};
+    setText('scene-editing-name',editing);setText('scene-player-name',viewing);
+    setText('scene-view-state',privateEditing?'GM-only editing · Players stay on their scene; movement requests are paused.':'GM and players are on the same scene.');
+    const summary=$('scene-live-summary');if(summary)summary.dataset.private=String(privateEditing);
+    const banner=$('gm-scene-private-banner');
+    if(banner){banner.hidden=!privateEditing||!isGM();if(privateEditing&&isGM())setText('gm-scene-private-banner','GM-only: '+editing+' · Players viewing: '+viewing);else banner.textContent=''}
     if(metadataSceneId!==collection.activeSceneId){metadataSceneId=collection.activeSceneId;$('scene-folder-name').value=activeScene().folder||'';$('scene-private-notes').value=activeScene().notes||''}
     renderBrowser();
   }
@@ -143,7 +153,7 @@
     const folders=[...new Set(collection.scenes.map(s=>s.folder).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
     const folderKey=JSON.stringify(folders);if(filter.dataset.key!==folderKey){filter.dataset.key=folderKey;filter.replaceChildren(new Option('All folders',''),new Option('Unfiled','__unfiled__'),...folders.map(f=>new Option(f,f)));filter.value=[...filter.options].some(o=>o.value===currentFilter)?currentFilter:''}
     const visible=collection.scenes.filter(s=>!!s.archivedAt===archived&&(!filter.value||(filter.value==='__unfiled__'?!s.folder:s.folder===filter.value))&&(s.name+' '+(s.folder||'')).toLowerCase().includes(search));
-    const key=JSON.stringify([collection.activeSceneId,collection.liveSceneId,visible.map(s=>[s.id,s.name,s.folder,s.archivedAt,s.data.tokens?.length,s.data.map?.image?.length,s.data.map?.image?.slice(-80)])]);
+    const key=JSON.stringify([collection.activeSceneId,collection.liveSceneId,isGM(),visible.map(s=>[s.id,s.name,s.folder,s.archivedAt,s.data.tokens?.length,s.data.map?.image?.length,s.data.map?.image?.slice(-80)])]);
     if(lastBrowserKey===key)return;lastBrowserKey=key;
     const list=$('scene-browser-list');list.replaceChildren();
     if(!visible.length){const empty=document.createElement('p');empty.className='note';empty.textContent=archived?'No archived scenes match.':'No scenes match.';list.append(empty);return}
@@ -151,10 +161,15 @@
       const row=document.createElement('div');row.className='scene-browser-row';row.dataset.sceneId=scene.id;
       const thumb=document.createElement('div');thumb.className='scene-thumb';const image=scene.data.map?.image;
       if(typeof image==='string'&&/^data:image\/(png|jpeg|webp);base64,/.test(image)){const img=document.createElement('img');img.src=image;img.alt='';img.loading='lazy';thumb.append(img)}else thumb.textContent='Grid';
-      const info=document.createElement('div');info.className='scene-browser-info';const title=document.createElement('strong');title.textContent=scene.name;const detail=document.createElement('small');detail.textContent=(scene.folder||'Unfiled')+' · '+(scene.data.tokens?.length||0)+' tokens';const badge=document.createElement('span');badge.className='scene-browser-badge';badge.textContent=scene.archivedAt?'Archived':scene.id===collection.liveSceneId?'Live':scene.id===collection.activeSceneId?'Preparing':'Ready';badge.dataset.state=badge.textContent.toLowerCase();info.append(title,detail,badge);
+      const info=document.createElement('div');info.className='scene-browser-info';const title=document.createElement('strong');title.textContent=scene.name;const detail=document.createElement('small');detail.textContent=(scene.folder||'Unfiled')+' · '+(scene.data.tokens?.length||0)+' tokens';const badges=document.createElement('div');badges.className='scene-browser-badges';
+      const badge=(label,state)=>{const b=document.createElement('span');b.className='scene-browser-badge';b.textContent=label;b.dataset.state=state;badges.append(b)};
+      if(scene.archivedAt)badge('Archived','archived');
+      else{if(scene.id===collection.activeSceneId)badge('GM editing',scene.id===collection.liveSceneId?'editing':'preparing');if(scene.id===collection.liveSceneId)badge('Players viewing','live');if(scene.id!==collection.activeSceneId&&scene.id!==collection.liveSceneId)badge('Saved','ready')}
+      info.append(title,detail,badges);
       const actions=document.createElement('div');actions.className='scene-browser-actions';
       const button=(label,action,disabled=false)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.sceneAction=action;b.disabled=disabled||!isGM();b.setAttribute('aria-label',label+' '+scene.name);actions.append(b)};
-      if(archived){button('Restore','restore');button('Delete permanently','purge')}else{button('Prepare','prepare',scene.id===collection.activeSceneId||scene.id===collection.liveSceneId);button('Activate','activate',scene.id===collection.liveSceneId&&!isPreparing());button('Archive','archive',scene.id===collection.liveSceneId)}
+      if(archived){button('Restore','restore');button('Delete permanently','purge')}
+      else{button(scene.id===collection.activeSceneId?'Currently open':scene.id===collection.liveSceneId?'Return GM here':'Open for GM','open',scene.id===collection.activeSceneId);if(scene.id!==collection.liveSceneId)button('Archive','archive')}
       row.append(thumb,info,actions);list.append(row);
     }
   }
@@ -169,7 +184,14 @@
       frozenMeta={cameraSync:playerSceneMetadata().cameraSync,gmPing:null};
     }
     collection.activeSceneId=next.id;applyScene(next.data,{replaceScene:true,resetHistory:true});refreshSceneUI();saveActiveScene(false);
-    msg('Preparing "'+next.name+'" privately. Players remain on "'+liveScene().name+'".');
+    msg('GM is editing "'+next.name+'" privately. Players remain on "'+liveScene().name+'".');
+  }
+  // Selecting a scene is always a GM editor operation. Only the dedicated
+  // publish action may select a different live scene.
+  function openForGM(id){
+    if(!ready||!isGM()||id===collection.activeSceneId)return;
+    if(id===collection.liveSceneId)switchScene(id);
+    else beginPreparation(id);
   }
   function switchScene(id){
     const next=availableScenes().find(s=>s.id===id);if(!next||(!isPreparing()&&next.id===collection.liveSceneId))return;
@@ -181,7 +203,7 @@
     collection.activeSceneId=next.id;collection.liveSceneId=next.id;frozenScene=null;frozenMeta=null;state.gmPing=null;
     applyScene(next.data,{replaceScene:wasPreparing||sameEditor,resetHistory:true});
     refreshSceneUI();saveActiveScene(false);
-    msg('Activated "'+next.name+'" for all players.'+(previousLive===next.id?' Live scene resumed.':''));
+    msg(previousLive===next.id?'GM returned to "'+next.name+'". Player scene unchanged; movement resumed.':'Players are now viewing "'+next.name+'".');
   }
   function archiveScene(id){
     const scene=availableScenes().find(s=>s.id===id);if(!scene||scene.id===collection.liveSceneId||availableScenes().length<=1)return;
@@ -201,8 +223,7 @@
     const b=event.target.closest('[data-scene-action]');if(!b||!ready||!isGM())return;
     const scene=collection.scenes.find(s=>s.id===b.closest('[data-scene-id]')?.dataset.sceneId);if(!scene)return;
     saveMetadata();
-    if(b.dataset.sceneAction==='prepare')beginPreparation(scene.id);
-    if(b.dataset.sceneAction==='activate'&&!scene.archivedAt)switchScene(scene.id);
+    if(b.dataset.sceneAction==='open')openForGM(scene.id);
     if(b.dataset.sceneAction==='archive')archiveScene(scene.id);
     if(b.dataset.sceneAction==='restore'&&scene.archivedAt){scene.archivedAt=null;refreshSceneUI();persist();msg('Restored "'+scene.name+'".')}
     if(b.dataset.sceneAction==='purge'&&scene.archivedAt&&confirm('Permanently delete "'+scene.name+'"? Export a backup first if needed.')){collection.scenes=collection.scenes.filter(s=>s.id!==scene.id);refreshSceneUI();persist();msg('Permanently deleted "'+scene.name+'".')}
@@ -303,7 +324,7 @@
     scene.name=name.trim().slice(0,80)||scene.name;scene.updatedAt=new Date().toISOString();refreshSceneUI();persist();
   });
   $('scene-delete')?.addEventListener('click',()=>{if(ready&&isGM())archiveScene(collection.activeSceneId)});
-  activeSelect?.addEventListener('change',()=>{if(ready&&isGM()){saveMetadata();switchScene(activeSelect.value)}});
+  activeSelect?.addEventListener('change',()=>{if(ready&&isGM()){const target=activeSelect.value;saveMetadata();openForGM(target)}});
   $('scene-transfer')?.addEventListener('click',()=>transferToken());
   // The legacy app assigns a generic onclick handler to every static button.
   // Its list() call selects just one token, so prevent it from collapsing a

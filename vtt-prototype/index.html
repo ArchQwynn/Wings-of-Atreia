@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1020">
   <title>Wings of Atreia VTT — Prototype</title>
-  <link rel="stylesheet" href="style.css?v=20270101-activity-11">
+  <link rel="stylesheet" href="style.css?v=20270101-gm-scene-switch">
 <style>.multiplayer-panel{border:1px solid var(--line,#354150);border-radius:10px;padding:12px;margin:12px 0}.multiplayer-panel input{width:100%;max-width:100%}.multiplayer-join-queue{display:grid;gap:8px;margin:10px 0}.multiplayer-request{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px;border:1px solid var(--line,#354150);border-radius:8px}.multiplayer-request span{flex:1 1 100%}.multiplayer-panel [hidden]{display:none!important}#multiplayer-status[data-state="good"]{color:#248b54}#multiplayer-status[data-state="error"]{color:#b44}#multiplayer-cancel-join[hidden]{display:none!important}#multiplayer-player-state[data-state="error"]{color:#f6adad}#multiplayer-player-state[data-state="good"]{color:#a7e9bc}</style>
 </head>
 <body>
@@ -189,6 +189,7 @@
           <button type="button" data-mobile-action="altitude" aria-expanded="false" aria-controls="mobile-altitude-panel" disabled>Altitude</button>
         </nav>
       </div>
+      <div id="gm-scene-private-banner" class="gm-scene-private-banner" role="status" hidden></div>
       <div id="player-scene-paused" class="player-scene-paused" role="status" hidden>GM is preparing another scene. Movement requests are paused.</div>
       <div id="multiplayer-player-sync" hidden><span id="multiplayer-sync-text" role="status">Connecting…</span><button type="button" id="multiplayer-resync-player">Resync Scene</button></div>
       <div id="remote-sync-warning" role="status" hidden style="position:absolute;top:14px;right:14px;z-index:31;max-width:min(420px,calc(100% - 28px));padding:9px 13px;border:1px solid #e59b9b;border-radius:8px;background:#27181d;color:#ffe1e1;font-size:.8rem;pointer-events:none"></div>
@@ -622,9 +623,14 @@
       <section>
         <div class="eyebrow">SCENE MANAGER</div>
         <div class="token-editor">
-          <div id="scene-live-summary" class="scene-live-summary" role="status">Loading scenes…</div>
-          <label>Switch live scene<select id="scene-active-select" aria-label="Active scene"></select></label>
-          <div class="editor-row"><button type="button" id="scene-activate">Activate edited scene</button><button type="button" id="scene-return">Return to live scene</button></div>
+          <div id="scene-live-summary" class="scene-live-summary" role="status">
+            <div class="scene-view-line"><span>GM editing</span><strong id="scene-editing-name">Loading…</strong></div>
+            <div class="scene-view-line"><span>Players viewing</span><strong id="scene-player-name">Loading…</strong></div>
+            <p id="scene-view-state" class="scene-view-state"></p>
+          </div>
+          <label>Switch GM scene<select id="scene-active-select" aria-label="Switch GM scene" aria-describedby="scene-switch-hint"></select></label>
+          <p id="scene-switch-hint" class="note">Switching the GM scene does not switch your players' scene.</p>
+          <div class="scene-view-actions"><button type="button" id="scene-activate" disabled>Show this scene to players</button><button type="button" id="scene-return" disabled>Return GM to player scene</button></div>
           <div class="scene-browser-controls">
             <input type="search" id="scene-browser-search" placeholder="Search scenes…" aria-label="Search scenes">
             <select id="scene-folder-filter" aria-label="Filter by folder"><option value="">All folders</option></select>
@@ -752,12 +758,12 @@
   <script src="fog-of-war.js?v=20261231-fog-1"></script>
   <script src="app.js?v=20270101-activity-11"></script>
   <script src="fog-ui.js?v=20261231-fog-1"></script>
-  <script src="multi-scenes.js?v=20270101-activity-11"></script>
+  <script src="multi-scenes.js?v=20270101-gm-scene-switch"></script>
   <script src="storage-usage.js?v=20261108-storage-usage-1"></script>
   <script src="asset-library.js?v=20261106-cloud-r2-1"></script>
   <script src="overlay.js?v=20270101-mobile-10"></script>
 
   <script src="mobile-player.js?v=20270101-activity-11"></script>
-  <script src="gm-workspace.js?v=20270101-activity-11"></script>
+  <script src="gm-workspace.js?v=20270101-gm-scene-switch"></script>
 </body>
 </html>
