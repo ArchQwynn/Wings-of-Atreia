@@ -44,6 +44,11 @@ async function testMobilePlayer(browser,url){
   assert.ok(await layoutCheck(),'Portrait player battlefield, touch targets and mobile backing resolution');
   assert.ok(await player.locator('#gm-controls-panel').isHidden());
   assert.ok(await player.locator('#multiplayer-player-sync').isVisible());
+  // Player notices originate from the personalized authoritative scene, not a log broadcast.
+  await gm.evaluate(()=>beginCombatantTurn(state.tokens.find(t=>t.id==='ranger')));
+  await player.waitForFunction(()=>document.getElementById('player-activity-notice').textContent==='Turn started: Ranger');
+  assert.ok(await player.locator('#player-activity-notice').isVisible());
+  await gm.evaluate(()=>{state.activeCombatantId=null;saveSceneToBrowser();broadcastPlayerScene()});
   await action('view').tap();
   await player.waitForFunction(()=>state.view2d&&state.tokens.find(t=>t.id==='ranger')?._screen);
   await tapPoint('ranger');
@@ -70,6 +75,7 @@ async function testMobilePlayer(browser,url){
   await gm.locator('#multiplayer-movement-queue button').first().click();
   await player.waitForFunction(()=>!pendingMoveProposal&&state.tokens.find(t=>t.id==='ranger').z===5);
   assert.equal((await read(gm)).z,5);
+  await player.waitForFunction(()=>document.getElementById('player-activity-notice').textContent==='Movement approved.');
   await player.locator('[data-move-dismiss]').tap();
   const approved=await read(gm);
 
@@ -139,6 +145,7 @@ async function testMobilePlayer(browser,url){
     await gm.goto(url);
     await gm.waitForFunction(()=>window.WoAVTTMultiplayerHooks && window.WoARelayPeer);
     await gm.waitForSelector('#gm-workspace-tabs');
+    await gm.waitForFunction(()=>WoAVTTSceneManager?.isReady());
     assert.equal(await gm.locator('#gm-workspace-tabs [role=tab]').count(),5);
     assert.equal(await gm.locator('#gm-tab-play').getAttribute('aria-selected'),'true');
     assert.equal(await gm.locator('#gm-selected-name').textContent(),'Ranger');
@@ -320,6 +327,36 @@ async function testMobilePlayer(browser,url){
     await gm.locator('#multiplayer-movement-queue button').nth(1).evaluate(el=>el.click());
     await a.waitForFunction(()=>pendingMoveProposal===null);
     for(const page of pages)assert.deepEqual(await read(page),proposed);
+    // Feature 11: actual approved / rejected requests, GM-private history and export.
+    const log=()=>gm.evaluate(()=>JSON.parse(sessionStorage.getItem('woa-vtt-activity-v1')||'{}').entries||[]);
+    let activity=await log();
+    assert.equal(activity.filter(e=>e.category==='movement'&&e.message.startsWith('Movement approved · Player A')).length,1);
+    assert.equal(activity.filter(e=>e.category==='movement'&&e.message.startsWith('Movement rejected · Player A')).length,1);
+    assert.ok(activity.some(e=>e.category==='combat'&&e.message==='HP · 0 → 12'));
+    await gm.locator('#gm-tool-jump').selectOption('activity');
+    await gm.locator('#activity-search').fill('Player A');
+    await gm.locator('#activity-category').selectOption('movement');
+    await gm.waitForFunction(()=>document.querySelectorAll('#activity-list .activity-event').length===2);
+    await gm.locator('#activity-search').fill('');
+    await gm.locator('#activity-category').selectOption('note');
+    await gm.locator('#activity-note').fill('GM-PRIVATE-SESSION-NOTE');
+    await gm.locator('#activity-add-note').click();
+    await gm.locator('#activity-list').getByText('GM-PRIVATE-SESSION-NOTE',{exact:true}).waitFor();
+    activity=await log();assert.ok(activity.some(e=>e.category==='note'&&e.message==='GM-PRIVATE-SESSION-NOTE'));
+    assert.ok(await gm.evaluate(()=>!JSON.stringify(sceneSnapshot()).includes('GM-PRIVATE-SESSION-NOTE')&&!JSON.stringify(buildPlayerSceneSnapshot('Player A')).includes('GM-PRIVATE-SESSION-NOTE')));
+    for(const page of [a,b]){
+      assert.ok(await page.locator('#activity-gm-section').isHidden());
+      assert.equal(await page.evaluate(()=>sessionStorage.getItem('woa-vtt-activity-v1')),null);
+      assert.ok(await page.evaluate(()=>!document.body.textContent.includes('GM-PRIVATE-SESSION-NOTE')));
+    }
+    const downloadPromise=gm.waitForEvent('download');
+    await gm.locator('#activity-export').click();
+    const downloaded=await downloadPromise;
+    const exported=JSON.parse(require('node:fs').readFileSync(await downloaded.path(),'utf8'));
+    assert.equal(exported.visibility,'gm-only');assert.equal(exported.entries.length,activity.length);
+    await gm.locator('#activity-category').selectOption('');
+    await gm.locator('#gm-tool-jump').selectOption('multiplayer');
+    console.log('Session activity: combat diff, one approval/rejection per request, search/filter, private note, actual JSON export, and no player history leakage passed');
     // Feature 2: exercise the actual movement controls and queue in three browsers.
     const count=()=>gm.evaluate(()=>window.WoAVTTMultiplayer.getState().pendingMovementRequests);
     const waitCount=n=>gm.waitForFunction(n=>window.WoAVTTMultiplayer.getState().pendingMovementRequests===n,n);
@@ -584,6 +621,7 @@ async function testMobilePlayer(browser,url){
     await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().players.every(r=>r.status==='connected'));
     await gm.reload();
     await gm.waitForFunction(()=>window.WoAVTTSceneManager?.isReady()&&window.WoAVTTMultiplayer);
+    assert.ok((await log()).some(e=>e.message==='GM-PRIVATE-SESSION-NOTE'),'GM tab refresh preserves activity history');
     await gm.locator('#gm-session-summary').click();
     await gm.locator('#multiplayer-resume-host').click();
     await gm.waitForFunction(()=>document.getElementById('multiplayer-invite').value.includes('session='));

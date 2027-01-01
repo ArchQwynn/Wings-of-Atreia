@@ -73,7 +73,7 @@ function layout(){
  const mobile=playerMobileLayout(),changed=mode!==mobile;if(changed&&mode)cancelInteraction();mode=mobile;
  document.body.classList.toggle('mobile-player-mode',mobile);dock.hidden=!mobile;
  const request=document.querySelector('.player-movement-request');
- for(const el of [info,request])if(el&&el.parentElement!==(mobile?dock:stage))(mobile?dock:stage).append(el);
+ for(const el of [info,request,$("player-activity-notice")])if(el&&el.parentElement!==(mobile?dock:stage))(mobile?dock:stage).append(el);
  if(request){assignText(request.querySelector('[data-move-submit]'),mobile?'Submit':'Submit Movement Request');assignText(request.querySelector('[data-move-cancel]'),mobile?'Cancel':'Cancel Request')}
  if(changed){if(!mobile)closeSheet();resize();refresh()}
 }

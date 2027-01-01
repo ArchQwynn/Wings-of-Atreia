@@ -81,6 +81,7 @@
     if(!ready||!collection||!isGM())return Promise.resolve(false);
     const scene=activeScene();if(!scene)return Promise.resolve(false);
     const snapshot=sceneSnapshot();
+    captureSessionActivity(snapshot);
     if(!isPreparing())refreshSharedCharacters(snapshot);
     scene.data=snapshot;scene.updatedAt=new Date().toISOString();renderBrowser();
     const message='Saving "'+scene.name+'"…';
@@ -279,7 +280,7 @@
       if(savedOk&&status)status.textContent='Scene collection ready · '+collection.scenes.length+' scene(s) stored on this device.';
     }catch(error){
       ready=false;initializing=false;collection=null;storageMessage('Multi-scene storage unavailable. Single-scene fallback is available; export a backup.',true);
-      await restoreSceneOnStartup();if(status)status.textContent='Multi-scene storage could not start: '+(error.message||'IndexedDB unavailable')+'. Existing single-scene controls remain available.';
+      await restoreSceneOnStartup();captureSessionActivity();if(status)status.textContent='Multi-scene storage could not start: '+(error.message||'IndexedDB unavailable')+'. Existing single-scene controls remain available.';
     }
   }
   function refreshSceneUI(){renderSceneControls();const label=$('scene-active-name');if(label)label.textContent=activeScene()?.name||'No scene';}
