@@ -1162,3 +1162,23 @@ body.mobile-player-mode .player-join-card button{min-height:44px}
  body.mobile-player-mode .player-join-card p,body.mobile-player-mode .player-join-card label{margin:5px 0;font-size:.8rem}
  body.mobile-player-mode .player-join-card button{margin-top:6px}
 }
+
+/* Feature 11: GM-only session history; player notices use an independent,
+   transient live region and never contain the GM log. */
+.activity-controls{display:grid;gap:8px;min-width:0}
+.activity-controls>label,.activity-filter-row>label,#activity-note-form{display:grid;gap:4px;min-width:0;font-size:.78rem;color:var(--muted)}
+.activity-controls input,.activity-controls select,.activity-controls textarea{width:100%;min-width:0;max-width:100%}
+.activity-filter-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:7px}
+.activity-list{list-style:none;margin:0;padding:0;max-height:min(43vh,440px);overflow:auto;overscroll-behavior:contain;display:grid;gap:5px}
+.activity-event,.activity-empty{border:1px solid var(--line);border-left:3px solid #7895ae;border-radius:6px;padding:7px 8px;background:rgba(8,14,23,.55);overflow-wrap:anywhere;font-size:.76rem;color:var(--text)}
+.activity-event[data-category="combat"]{border-left-color:#d7a35b}.activity-event[data-category="movement"]{border-left-color:#77bce5}.activity-event[data-category="note"]{border-left-color:#b6a0df}
+.activity-event-heading{display:flex;gap:8px;align-items:baseline;justify-content:space-between;margin-bottom:3px}
+.activity-event-heading strong{min-width:0}.activity-event-heading time{white-space:nowrap;font-size:.66rem;color:var(--muted)}
+.activity-event small{display:block;color:var(--muted);font-size:.67rem;margin-top:4px}
+.activity-actions{display:flex;gap:6px;flex-wrap:wrap}.activity-actions button{flex:1}
+#activity-note{resize:vertical;min-height:55px}
+#activity-more[hidden],#player-activity-notice[hidden]{display:none!important}
+#player-activity-notice{display:none}
+body.player-screen-mode #player-activity-notice:not([hidden]){display:block;position:absolute;z-index:27;top:56px;left:50%;transform:translateX(-50%);max-width:min(360px,66vw);width:max-content;padding:6px 10px;border:1px solid #47637c;border-radius:7px;background:rgba(13,24,39,.94);color:#e0ecfa;font-size:.78rem;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+body.mobile-player-mode #player-mobile-bottom #player-activity-notice:not([hidden]){position:static;transform:none;max-width:100%;width:max-content;order:-2;padding:4px 8px;font-size:.72rem;align-self:center}
+#gm-tool-activity[hidden]{display:none!important}

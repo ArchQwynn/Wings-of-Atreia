@@ -206,6 +206,7 @@
     const joinQueue=$('multiplayer-join-queue');if(joinQueue)joinQueue.before(el('div','eyebrow gm-queue-heading','JOIN REQUESTS'));
     addGroup('session','multiplayer','Multiplayer session',session,true);
   }
+  const activityGroup=addGroup('session','activity','Session activity & combat log',take('SESSION ACTIVITY'),false);
   addGroup('session','preview','Local GM / player preview',take('LOCAL PLAYER / GM PREVIEW'),true);
   // Obsolete prototype checklist and explanatory footer note are not runtime controls.
   const oldChecklist=byHeading.get('TEST STATUS');if(oldChecklist)oldChecklist.remove();
@@ -308,6 +309,7 @@
       if(!gm)showTab('session',{remember:false});
       else showTab(prefs.tab,{remember:false});
     }
+    if(activityGroup)activityGroup.hidden=!gm;
     selected.hidden=!gm;
     undo.disabled=!gm||!undoHistory.length;redo.disabled=!gm||!redoHistory.length;
     const transferSummary=$('scene-transfer-summary');if(transferSummary){const n=state.selectedTokenIds?.length||(state.selected?1:0);setText(transferSummary,n+' token(s) selected · Ctrl+drag to select multiple.')}
