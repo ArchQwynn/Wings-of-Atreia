@@ -451,6 +451,7 @@ const assert=require('node:assert/strict');
     assert.match(await gm.locator('#multiplayer-roster-summary').textContent(),/2 online.*0 disconnected/);
     console.log('GM session roster: named pending, acknowledged connected, disconnected, other player continuity, same-row reapproval and counts passed');
     // Feature 9: exercise tab-local GM recovery and genuine relay reconnects.
+    await gm.locator('#gm-session-summary').click();
     await gm.locator('#multiplayer-auto-returning').check();
     await gm.locator('#multiplayer-allow-new').uncheck();
     assert.equal(await a.locator('#multiplayer-player-sync').isVisible(),true);
@@ -459,7 +460,7 @@ const assert=require('node:assert/strict');
     await gm.waitForFunction(()=>window.WoAVTTMultiplayer.getState().players.every(r=>r.status==='connected'));
     await gm.reload();
     await gm.waitForFunction(()=>window.WoAVTTSceneManager?.isReady()&&window.WoAVTTMultiplayer);
-    await gm.locator('#gm-tab-session').click();
+    await gm.locator('#gm-session-summary').click();
     await gm.locator('#multiplayer-resume-host').click();
     await gm.waitForFunction(()=>document.getElementById('multiplayer-invite').value.includes('session='));
     assert.equal(await gm.locator('#multiplayer-invite').inputValue(),invite);
