@@ -310,6 +310,7 @@
     }
     selected.hidden=!gm;
     undo.disabled=!gm||!undoHistory.length;redo.disabled=!gm||!redoHistory.length;
+    const transferSummary=$('scene-transfer-summary');if(transferSummary){const n=state.selectedTokenIds?.length||(state.selected?1:0);setText(transferSummary,n+' token(s) selected · Ctrl+drag to select multiple.')}
     const sceneSelect=$('scene-active-select');
     const sceneName=window.WoAVTTSceneManager?.editingName?.()||sceneSelect?.selectedOptions[0]?.textContent?.trim()||'Current scene';
     setText(sceneLabel,sceneName);sceneLabel.title=sceneName;

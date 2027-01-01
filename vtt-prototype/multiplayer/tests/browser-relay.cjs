@@ -442,6 +442,7 @@ const assert=require('node:assert/strict');
     await gm.locator('#scene-transfer-destination').selectOption(draftId);
     gm.once('dialog',d=>d.accept());
     await gm.locator('#scene-transfer-party').click();
+    assert.match(await gm.locator('#scene-save-status').textContent(),/2 token\(s\) transferred/);
     await gm.waitForFunction(()=>!state.tokens.some(t=>['ranger','enemy'].includes(t.id)));
     await gm.locator('#gm-tool-jump').selectOption('scene-manager');
     await gm.locator('#scene-active-select').selectOption(draftId);

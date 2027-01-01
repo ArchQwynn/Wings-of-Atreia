@@ -304,6 +304,10 @@
   $('scene-delete')?.addEventListener('click',()=>{if(ready&&isGM())archiveScene(collection.activeSceneId)});
   activeSelect?.addEventListener('change',()=>{if(ready&&isGM()){saveMetadata();switchScene(activeSelect.value)}});
   $('scene-transfer')?.addEventListener('click',()=>transferToken());
+  // The legacy app assigns a generic onclick handler to every static button.
+  // Its list() call selects just one token, so prevent it from collapsing a
+  // multi-selection before the dedicated transfer handler runs.
+  for(const id of ['scene-new','scene-duplicate','scene-rename','scene-delete','scene-transfer','scene-transfer-party','scene-activate','scene-return','scene-metadata-save','scene-export-collection','scene-import-collection'])if($(id))$(id).onclick=null;
   $('scene-transfer-party')?.addEventListener('click',()=>transferToken(state.selectedTokenIds?.length?state.selectedTokenIds:(state.selected?[state.selected]:[])));
   const objectMenu=$('object-context-menu');
   objectMenu?.addEventListener('click',event=>{
