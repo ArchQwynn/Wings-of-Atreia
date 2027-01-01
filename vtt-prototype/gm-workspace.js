@@ -196,7 +196,7 @@
       if(exportImport.children.length)backup.append(exportImport);
     }
     const importFile=$('scene-import-file');if(importFile)backup.append(importFile);
-    addGroup('scenes','scene-manager','Active scene & management',scene,true);
+    addGroup('scenes','scene-manager','Switch GM scene & player view',scene,true);
     if(transfer.children.length)addGroup('scenes','transfer','Transfer tokens between scenes',transfer,false);
     if(backup.children.length)addGroup('scenes','backup','Import & export backups',backup,false);
     if(storage)addGroup('scenes','storage','Local storage usage',storage,false);
@@ -315,7 +315,8 @@
     const transferSummary=$('scene-transfer-summary');if(transferSummary){const n=state.selectedTokenIds?.length||(state.selected?1:0);setText(transferSummary,n+' token(s) selected · Ctrl+drag to select multiple.')}
     const sceneSelect=$('scene-active-select');
     const sceneName=window.WoAVTTSceneManager?.editingName?.()||sceneSelect?.selectedOptions[0]?.textContent?.trim()||'Current scene';
-    setText(sceneLabel,sceneName);sceneLabel.title=sceneName;
+    const privateEditing=!!window.WoAVTTSceneManager?.isPreparing?.();
+    setText(sceneLabel,privateEditing?'GM only: '+sceneName:sceneName);sceneLabel.title=privateEditing?'GM editing: '+sceneName+' · Players viewing: '+(window.WoAVTTSceneManager?.liveName?.()||'Live scene'):sceneName;
     const mp=window.WoAVTTMultiplayer?.getState();
     const pending=gm?(Number(mp?.pendingPlayers)||0)+(Number(mp?.pendingMovementRequests)||0):0;
     const online=Number(mp?.connectedPlayers)||0;

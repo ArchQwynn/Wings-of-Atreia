@@ -1182,3 +1182,21 @@ body.mobile-player-mode .player-join-card button{min-height:44px}
 body.player-screen-mode #player-activity-notice:not([hidden]){display:block;position:absolute;z-index:27;top:56px;left:50%;transform:translateX(-50%);max-width:min(360px,66vw);width:max-content;padding:6px 10px;border:1px solid #47637c;border-radius:7px;background:rgba(13,24,39,.94);color:#e0ecfa;font-size:.78rem;text-align:center;overflow-wrap:anywhere;pointer-events:none}
 body.mobile-player-mode #player-mobile-bottom #player-activity-notice:not([hidden]){position:static;transform:none;max-width:100%;width:max-content;order:-2;padding:4px 8px;font-size:.72rem;align-self:center}
 #gm-tool-activity[hidden]{display:none!important}
+
+/* The editor scene and the published scene are deliberately separate. */
+.scene-live-summary{display:grid;gap:5px;padding:9px;background:#152332}
+.scene-view-line{display:grid;grid-template-columns:minmax(80px,auto) minmax(0,1fr);gap:8px;align-items:baseline}
+.scene-view-line span{color:#b9c9d9;font-size:.73rem;font-weight:500}
+.scene-view-line strong{overflow-wrap:anywhere;min-width:0;font-size:.83rem;text-align:right;color:#deeaf7}
+.scene-view-line:nth-child(2) strong{color:#a6e9c5}
+.scene-live-summary[data-private=true]{border-color:#9c753a}
+.scene-live-summary[data-private=true] .scene-view-line:first-child strong{color:#f2d19a}
+.scene-view-state{font-size:.71rem;font-weight:400;line-height:1.35;color:#b9c9d9;margin:3px 0 0}
+.scene-view-actions{display:grid;gap:6px}
+.scene-view-actions button{width:100%;white-space:normal}
+#scene-activate:not(:disabled){background:#235c47;border-color:#56a47f;color:#e6f7ec;font-weight:700}
+.scene-browser-badges{display:flex;gap:4px;flex-wrap:wrap}
+.scene-browser-actions button[data-scene-action=open]{flex:2 1 125px}
+.scene-browser-actions button[data-scene-action=archive]{flex:1 1 65px;background:#182431;color:#aebbcb}
+.gm-scene-private-banner{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:25;width:max-content;max-width:min(56%,520px);padding:6px 10px;border-radius:6px;border:1px solid #a78349;background:#302817;color:#f9dfa8;font-size:.75rem;overflow-wrap:anywhere;text-align:center;pointer-events:none}
+.gm-scene-private-banner[hidden],body.player-screen-mode .gm-scene-private-banner{display:none!important}

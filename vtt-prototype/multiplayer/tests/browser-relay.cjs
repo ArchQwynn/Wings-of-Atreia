@@ -535,7 +535,44 @@ async function testMobilePlayer(browser,url){
     await gm.locator('#scene-folder-name').fill('Campaign Test');
     await gm.locator('#scene-private-notes').fill('SECRET encounter notes');
     await gm.locator('#scene-metadata-save').click();
+    const firstDraft=await gm.locator('#scene-active-select').inputValue();
+    assert.match(await gm.locator('#scene-editing-name').textContent(),/Persistence Test/);
+    assert.notEqual(await gm.locator('#scene-player-name').textContent(),'Persistence Test');
+    assert.ok(await gm.locator('#gm-scene-private-banner').isVisible());
+    assert.match(await gm.locator('#scene-live-summary').textContent(),/GM-only editing/);
     assert.ok(await gm.locator('#scene-browser-list').textContent().then(t=>t.includes('Campaign Test')));
+    // Switch between three scenes without publishing the private editor.
+    const secondPrompt=dialog=>dialog.accept(dialog.message().startsWith('Create a scene:')?'1':'Second GM Draft');
+    gm.on('dialog',secondPrompt);await gm.locator('#scene-new').click();gm.off('dialog',secondPrompt);
+    await gm.waitForFunction(()=>WoAVTTSceneManager.editingName()==='Second GM Draft');
+    const secondDraft=await gm.locator('#scene-active-select').inputValue();
+    assert.notEqual(firstDraft,secondDraft);
+    await gm.evaluate(()=>{const draft=structuredClone(WoAVTTSceneManager.frozenPlayerScene().tokens[0]);state.tokens.push({...draft,id:'private-draft-only',name:'DRAFT EXCLUSIVE',x:1,y:1,z:0,footprint:1,hidden:false,assignment:'all',players:[],visibility:'players',glyph:'D',color:'#ffddaa'});saveSceneToBrowser();broadcastPlayerScene()});
+    for(const page of [a,b]){
+      assert.ok(await page.evaluate(()=>state.tokens.some(t=>t.id==='ranger')&&!state.tokens.some(t=>t.id==='private-draft-only')));
+      assert.ok(await page.locator('#gm-scene-private-banner').isHidden());
+    }
+    assert.equal(await gm.evaluate(()=>WoAVTTSceneManager.liveSceneId()),originalScene);
+    assert.ok(await gm.evaluate(()=>!JSON.stringify(buildPlayerSceneSnapshot('Player A')).includes('DRAFT EXCLUSIVE')));
+    await gm.locator('#scene-browser-list').getByRole('button',{name:'Open for GM Persistence Test',exact:true}).click();
+    await gm.waitForFunction(()=>WoAVTTSceneManager.editingName()==='Persistence Test'&&state.tokens.length===0);
+    assert.equal(await gm.locator('#scene-private-notes').inputValue(),'SECRET encounter notes');
+    await gm.locator('#scene-active-select').selectOption(secondDraft);
+    await gm.waitForFunction(()=>state.tokens.some(t=>t.id==='private-draft-only'));
+    assert.equal(await gm.evaluate(()=>WoAVTTSceneManager.liveSceneId()),originalScene);
+    await gm.locator('#scene-active-select').selectOption(firstDraft);
+    await gm.waitForFunction(()=>state.tokens.length===0&&WoAVTTSceneManager.editingName()==='Persistence Test');
+    // Return the editor to the unchanged live view, then privately reopen.
+    await gm.locator('#scene-return').click();
+    await gm.waitForFunction(()=>!WoAVTTSceneManager.isPreparing());
+    await gm.waitForFunction(()=>state.tokens.some(t=>t.id==='ranger'));
+    for(const page of [a,b])await page.waitForFunction(()=>state.tokens.some(t=>t.id==='ranger')&&document.getElementById('player-scene-paused').hidden);
+    assert.ok(await gm.locator('#scene-activate').isDisabled());
+    assert.ok(await gm.locator('#gm-scene-private-banner').isHidden());
+    await gm.locator('#scene-active-select').selectOption(firstDraft);
+    await gm.waitForFunction(()=>WoAVTTSceneManager.isPreparing()&&state.tokens.length===0);
+    for(const page of [a,b])await page.waitForFunction(()=>state.tokens.some(t=>t.id==='ranger')&&!document.getElementById('player-scene-paused').hidden);
+    console.log('GM scene switch: dropdown and list open only the GM editor; two private drafts retained edits, player view stayed frozen, returning to player scene resumed it');
     assert.ok(await gm.evaluate(()=>!JSON.stringify(buildPlayerSceneSnapshot('Ranger')).includes('SECRET encounter notes')));
     const pausedMove=await submit(a,'ranger','private-preparation-move');
     await a.waitForFunction(()=>pendingMoveProposal===null&&document.querySelector('[data-move-request-status]')?.dataset.state==='rejected');
@@ -545,6 +582,9 @@ async function testMobilePlayer(browser,url){
     for(const page of [a,b])await page.waitForFunction(()=>state.tokens.length===0&&state.walls.length===0&&state.tacticalOverlays.length===0);
     await gm.locator('#scene-active-select').selectOption(originalScene);
     await gm.waitForFunction(({publicAura,privateAura,line})=>state.tacticalOverlays.some(s=>s.id===publicAura)&&state.tacticalOverlays.some(s=>s.id===privateAura)&&state.walls.some(w=>w.id===line&&w.doors.length===3),{publicAura,privateAura,line});
+    for(const page of [a,b])await page.waitForFunction(()=>state.tokens.length===0&&!document.getElementById('player-scene-paused').hidden);
+    assert.equal(await gm.evaluate(()=>WoAVTTSceneManager.liveSceneId()),firstDraft);
+    await gm.locator('#scene-activate').click();
     for(const page of pages)await waitPosition(page,'ranger',proposed);
     for(const page of [a,b])await page.waitForFunction(({publicAura,privateAura})=>state.tacticalOverlays.some(s=>s.id===publicAura)&&!state.tacticalOverlays.some(s=>s.id===privateAura),{publicAura,privateAura});
     assert.equal(await gm.evaluate(()=>state.tokens.find(t=>t.id==='ranger').combatMovement.slotsCurrent),2);
@@ -669,6 +709,9 @@ async function testMobilePlayer(browser,url){
     await gm.locator('#gm-tool-jump').selectOption('scene-manager');
     await gm.locator('#scene-active-select').selectOption(draftId);
     await gm.waitForFunction(()=>state.tokens.some(t=>t.id==='ranger')&&state.tokens.some(t=>t.id==='enemy'));
+    assert.equal(await gm.evaluate(()=>WoAVTTSceneManager.isPreparing()),true);
+    await gm.locator('#scene-activate').click();
+    assert.equal(await gm.evaluate(()=>WoAVTTSceneManager.liveSceneId()),draftId);
     assert.equal(await gm.locator('#scene-private-notes').inputValue(),'SECRET encounter notes');
     assert.equal(await gm.locator('#scene-folder-name').inputValue(),'Campaign Test');
     const dupPrompt=d=>d.accept(d.message().startsWith('Duplicate scene:')?'2':'Environment template');
