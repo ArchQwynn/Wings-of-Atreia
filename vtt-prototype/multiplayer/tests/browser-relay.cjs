@@ -10,7 +10,7 @@ async function testMobilePlayer(browser,url){
   const gm=await gmContext.newPage(),player=await playerContext.newPage();
   player.on('pageerror',e=>console.log('MOBILE PAGE ERROR',e.message));
   const cdp=await playerContext.newCDPSession(player);
-  const action=(name)=>player.locator('[data-mobile-action="'+name+'"]');
+  const action=(name)=>player.locator('[data-mobile-action="'+name+'"]:visible');
   const point=async id=>player.evaluate(id=>{const t=state.tokens.find(t=>t.id===id);if(!t?._screen)throw Error('Token not rendered: '+id);const r=canvas.getBoundingClientRect();return{x:t._screen.x+r.left,y:t._screen.y+r.top,id:1}},id);
   const touch=(type,points=[])=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points.map(p=>({x:p.x,y:p.y,id:p.id||1}))});
   const tapPoint=async id=>{const p=await point(id);await player.touchscreen.tap(p.x,p.y)};
