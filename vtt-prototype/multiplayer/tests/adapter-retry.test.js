@@ -10,7 +10,7 @@ const { EventEmitter } = require('node:events');
 const protocol = readFileSync(path.join(__dirname, '../protocol.js'), 'utf8');
 const adapter = readFileSync(path.join(__dirname, '../vtt-adapter.js'), 'utf8');
 
-function setup(mode = 'remote') {
+function setup(mode = 'remote', advanced = false, storage = new Map()) {
   let now = 0, nextTimer = 0;
   const timers = new Map(), peers = [], elements = new Map(), classes = new Set();
   const received = [], lost = [];
@@ -42,11 +42,12 @@ function setup(mode = 'remote') {
     close() { this.closed = true; this.open = false; this.emit('close'); }
   }
   class Peer extends EventEmitter {
-    constructor() { super(); this.destroyed = false; peers.push(this); }
+    constructor(options) { super(); this.destroyed = false; this.options=options; peers.push(this); }
+    recoveryCredential() {return advanced&&mode==='host'?{room:'a'.repeat(32),secret:'b'.repeat(64)}:null}
     connect() { this.conn = new Connection(); return this.conn; }
     destroy() { this.destroyed = true; if (this.conn && !this.conn.closed) this.conn.close(); this.emit('disconnected'); }
   }
-  const search = mode === 'remote' ? '?mode=player&session=gm-test' : mode === 'local' ? '?mode=player' : '';
+  const search = mode === 'remote' ? '?mode=player&session='+(advanced?'a'.repeat(32):'gm-test') : mode === 'local' ? '?mode=player' : '';
   const sandbox = {
     console, URL, URLSearchParams, TextEncoder, location: {search, href: 'https://example.com/vtt/' + search},
     Peer, setTimeout(fn, ms) { const id = ++nextTimer; timers.set(id, {fn, at: now + ms}); return id; },
@@ -62,6 +63,7 @@ function setup(mode = 'remote') {
       validateMovementRequest: () => ({ok:true,accessKey:'test-access'})
     }
   };
+  if(advanced){sandbox.WoARelayPeer=Peer;sandbox.crypto=require('node:crypto').webcrypto;sandbox.sessionStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)}}
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   vm.runInContext(protocol, sandbox);
@@ -547,4 +549,69 @@ test('player negotiates scene ACK, sends it only after successful initial scene,
  x.sendTo(conn,'STATE_UPDATE',{transferId:'initial-ack',index:0,total:1,data:'{"tokens":[]}'});
  assert.equal(conn.sent.at(-1).type,'STATE_SNAPSHOT_REQUEST');assert.equal(conn.sent.at(-1).payload.rosterAck,'initial-ack');
  conn.close();const retry=x.open();assert.equal(retry.conn.sent[0].payload.rosterClientId,id);
+});
+
+function advancedHost(storage=new Map(),resume=false){
+ const x=setup('host',true,storage);x.get(resume?'multiplayer-resume-host':'multiplayer-start-host').click();const peer=x.peers[0];peer.emit('open','a'.repeat(32));
+ const join=(name,token)=>{const c=new x.Connection();c.connect();peer.emit('connection',c);x.sendTo(c,'JOIN_REQUEST',{characterName:name,rosterClientId:'same-client',rosterAck:true,syncV2:true,rejoinV1:true,...(token?{rejoinToken:token}:{})});return c};
+ const approve=()=>x.get('multiplayer-join-queue').children[0].children[1].click();
+ const change=(key,value)=>{const el=x.get(key);el.checked=value;el.onchange()};
+ return {x,peer,join,approve,change,storage};
+}
+const returningToken=c=>c.sent.find(m=>m.type==='JOIN_ACCEPTED')?.payload.rejoinToken;
+test('verified returning identity is distinct from display name; auto approval is opt-in and join lock accepts only known returning credentials',()=>{
+ const {x,join,approve,change}=advancedHost();const a=join('Alice');approve();const token=returningToken(a);assert.match(token,/^[a-f0-9]{64}$/);
+ a.close();const r=join('Alice',token);assert.equal(x.sandbox.WoAVTTMultiplayer.getState().pendingPlayers,1);approve();r.close();
+ change('multiplayer-auto-returning',true);change('multiplayer-allow-new',false);
+ const spoof=join('Alice');assert.equal(spoof.sent.at(-1).type,'JOIN_REJECTED');
+ const wrong=join('Bob',token);assert.equal(wrong.sent.at(-1).type,'JOIN_REJECTED');
+ const verified=join('Alice',token);assert.equal(returningToken(verified),token);
+ const duplicate=join('Alice',token);assert.equal(duplicate.sent.at(-1).type,'JOIN_REJECTED');
+});
+test('GM can resume room and restore policies and returning identity, revoke access and force a fresh scene',()=>{
+ const storage=new Map();let h=advancedHost(storage);const a=h.join('Alice');h.approve();const token=returningToken(a);h.change('multiplayer-auto-returning',true);h.change('multiplayer-allow-new',false);
+ h=advancedHost(storage,true);assert.equal(h.peer.options.resume.room,'a'.repeat(32));assert.equal(h.x.get('multiplayer-auto-returning').checked,true);assert.equal(h.x.get('multiplayer-allow-new').checked,false);
+ const r=h.join('Alice',token);assert.equal(returningToken(r),token);
+ const count=r.sent.filter(m=>m.type==='STATE_SNAPSHOT').length;h.x.get('multiplayer-resync-all').click();assert.equal(r.sent.filter(m=>m.type==='STATE_SNAPSHOT').length,count+1);
+ const row=h.x.get('multiplayer-player-roster').children[0];row.children[3].children.find(e=>e.textContent==='Revoke access').click();
+ assert.equal(r.open,false);assert.equal(r.sent.at(-1).type,'SESSION_CLOSED');
+ assert.equal(h.join('Alice',token).sent.at(-1).type,'JOIN_REJECTED');
+ assert.equal(h.join('New').sent.at(-1).type,'JOIN_REJECTED');
+ h.x.get('multiplayer-end-session').click();assert.equal(storage.has('woa-vtt-host-recovery-v1'),false);
+});
+test('approved players automatically retry transient failures using the original proof, but explicit removal stops retries',()=>{
+ const x=setup('remote',true),{conn}=x.open(),token='c'.repeat(64);
+ x.sendTo(conn,'JOIN_ACCEPTED',{rosterAck:true,syncV2:true,rejoinToken:token});
+ x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'one',total:1});
+ x.sendTo(conn,'STATE_UPDATE',{transferId:'one',index:0,total:1,data:'{"tokens":[],"sceneRestoreEpoch":4}'});
+ assert.equal(x.sandbox.WoAVTTMultiplayer.requestMovement({requestId:'move-test'}),true);assert.equal(conn.sent.at(-1).payload.sceneEpoch,4);
+ conn.emit('error',{type:'network',message:'network down'});assert.match(x.playerState.textContent,/Reconnecting automatically/);x.tick(1500);
+ const retry=x.peers.at(-1);retry.emit('open','player');retry.conn.connect();assert.equal(retry.conn.sent[0].payload.rejoinToken,token);
+ x.sendTo(retry.conn,'SESSION_CLOSED',{reason:'The GM revoked your access.',retainCredential:true});
+ x.tick(60000);assert.equal(x.peers.length,2);assert.match(x.playerState.textContent,/revoked/);
+});
+test('incomplete scene transfer triggers bounded resync and a fresh scene is acknowledged',()=>{
+ const x=setup('remote',true),{conn}=x.open();x.sendTo(conn,'JOIN_ACCEPTED',{rosterAck:true,syncV2:true});
+ x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'partial',total:2});x.sendTo(conn,'STATE_UPDATE',{transferId:'partial',index:0,total:2,data:'{'});
+ x.tick(15000);assert.equal(conn.sent.at(-1).payload.resync,true);
+ x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'fresh',total:1},2);x.sendTo(conn,'STATE_UPDATE',{transferId:'fresh',index:0,total:1,data:'{"tokens":[]}'},2);
+ assert.equal(conn.sent.at(-1).payload.rosterAck,'fresh');assert.equal(x.received.length,1);assert.equal(x.classes.has('player-join-gate'),false);
+ x.sendTo(conn,'STATE_SNAPSHOT',{transferId:'next',total:1},3);x.sendTo(conn,'STATE_UPDATE',{transferId:'next',index:0,total:1,data:'{"tokens":[]}'},3);
+ assert.equal(conn.sent.at(-1).payload.rosterAck,'next');
+});
+test('stale scene epoch and replayed movement cannot enter queue; reconnect carries replay history',()=>{
+ const h=advancedHost();const a=h.join('Alice');h.approve();const token=returningToken(a);
+ h.x.sandbox.WoAVTTMultiplayerHooks.getSceneEpoch=()=>7;
+ const move={action:'MOVE_OBJECT',objectId:'ranger',objectType:'token',base:{x:0,y:0,z:0},proposed:{x:1,y:0,z:0}};
+ h.x.sendTo(a,'ACTION_REQUEST',{...move,requestId:'stale',sceneEpoch:6});assert.match(a.sent.at(-1).payload.message,/Stale/);
+ h.x.sendTo(a,'ACTION_REQUEST',{...move,requestId:'valid',sceneEpoch:7});assert.equal(h.x.sandbox.WoAVTTMultiplayer.getState().pendingMovementRequests,1);
+ h.x.sendTo(a,'ACTION_REQUEST',{action:'CANCEL_MOVE',requestId:'valid'});
+ h.x.sendTo(a,'ACTION_REQUEST',{...move,requestId:'valid',sceneEpoch:7});assert.match(a.sent.at(-1).payload.message,/already processed/);
+ a.close();const r=h.join('Alice',token);h.approve();
+ h.x.sendTo(r,'ACTION_REQUEST',{...move,requestId:'valid',sceneEpoch:7});assert.match(r.sent.at(-1).payload.message,/already processed/);
+});
+test('identical GM scene source keys skip expensive per-player snapshot construction',()=>{
+ const h=advancedHost();const a=h.join('Alice');h.approve();let calls=0;h.x.sandbox.WoAVTTMultiplayerHooks.buildPlayerSnapshot=()=>{calls++;return {tokens:[]}};
+ for(let i=0;i<5;i++){h.x.sandbox.WoAVTTMultiplayer.publishScene({data:{}},'key');h.x.tick(180)}
+ assert.equal(calls,1);h.x.sandbox.WoAVTTMultiplayer.publishScene({data:{}},'new-key');h.x.tick(180);assert.equal(calls,2);
 });

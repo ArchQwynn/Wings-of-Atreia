@@ -1092,3 +1092,15 @@ canvas.fog-painting {cursor: crosshair !important;touch-action:none;}
 .player-token-info.is-collapsed{padding:5px 8px;max-width:min(300px,calc(100vw - 32px))}
 .stage-card:has(.player-movement-request:not([hidden])) .player-token-info{bottom:90px}
 @media(max-width:520px){.player-token-info{max-width:calc(100vw - 124px);padding:6px 8px}.player-token-info.is-collapsed{max-width:calc(100vw - 124px)}.player-info-header{gap:6px}#player-token-info-toggle{font-size:.73rem;padding:5px 7px;min-height:34px}.player-token-detail-body{max-height:28vh}.player-info-row{font-size:.8rem;gap:8px}.player-info-header .player-info-title{font-size:.86rem}.stage-card:has(.player-movement-request:not([hidden])) .player-token-info{bottom:100px}}
+
+/* Remote multiplayer controls and a small, independent player sync indicator. */
+.multiplayer-session-options{display:grid;gap:7px;margin:10px 0;padding:8px;border:1px solid var(--line);border-radius:7px}
+.multiplayer-session-options label{display:flex;align-items:center;gap:7px;font-size:.75rem;color:var(--text)}
+.multiplayer-panel .multiplayer-session-options input[type=checkbox]{width:16px;height:16px;flex:0 0 16px}
+.multiplayer-roster-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.multiplayer-roster-actions button{font-size:.65rem!important;padding:4px 6px!important;min-height:26px}
+#multiplayer-player-sync{position:absolute;top:14px;right:14px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:rgba(15,25,39,.94);border:1px solid #47637c;border-radius:8px;padding:5px 7px;font-size:.7rem;color:#c7e0f3;max-width:min(340px,64%)}
+#multiplayer-player-sync[hidden]{display:none!important}
+#multiplayer-player-sync button{font-size:.68rem;padding:4px 7px;min-height:25px}
+body.player-screen-mode #remote-sync-warning{top:55px!important}
+@media(max-width:520px){#multiplayer-player-sync{top:8px;right:8px;max-width:53%;gap:3px;font-size:.62rem}#multiplayer-player-sync button{font-size:.62rem}}

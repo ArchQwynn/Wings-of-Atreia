@@ -7,7 +7,7 @@ const local=['localhost','127.0.0.1'].includes(location.hostname);
 const BASE=local?'http://127.0.0.1:8787':PROD;
 const ROOM=/^[a-f0-9]{32}$/;
 const TOKEN=/^[a-f0-9]{64}$/;
-const HEARTBEAT=20000,IDLE_LIMIT=55000,HOST_RECONNECT_MS=20000;
+const HEARTBEAT=20000,IDLE_LIMIT=55000,HOST_RECONNECT_MS=90000;
 class Events{
  constructor(){this.events=new Map();}
  on(name,fn){if(!this.events.has(name))this.events.set(name,[]);this.events.get(name).push(fn);return this;}
@@ -21,12 +21,12 @@ class Connection extends Events{
  finish(){if(this.closed)return;this.closed=true;this.open=false;this.emit('close');}
 }
 class RelayPeer extends Events{
- constructor(){
+ constructor({resume}={}){
   super();this.role=new URLSearchParams(location.search).get('mode')==='player'?'player':'host';
   this.destroyed=false;this.socket=null;this.connections=new Map();this.connection=null;this.room=null;this.secret=null;
   this.everReady=false;this.ready=false;this.reconnectStarted=0;this.reconnectTimer=null;this.heartbeat=null;this.handshakeTimer=null;this.lastReceived=0;
   this.abort=new AbortController();
-  queueMicrotask(()=>{if(this.destroyed)return;if(this.role==='host')this.create();else this.emit('open','relay-player');});
+  queueMicrotask(()=>{if(this.destroyed)return;if(this.role==='host'){if(resume&&ROOM.test(resume.room)&&TOKEN.test(resume.secret)){this.room=resume.room;this.secret=resume.secret;this.openSocket()}else this.create();}else this.emit('open','relay-player');});
  }
  async create(){
   try{
@@ -77,7 +77,7 @@ class RelayPeer extends Events{
    if(!current())return;this.lastReceived=Date.now();if(event.data==='pong')return;
    let m;try{m=JSON.parse(event.data)}catch{return;}
    if(m.type==='error'){
-    failure=err(m.message||'The room service rejected this connection.','relay');
+    failure=err(m.message||'The room service rejected this connection.',/^GM (is not connected|disconnected)/.test(m.message||'')?'host-offline':'relay');
     if(this.role==='player')this.connection?.emit('error',failure);else if(!this.everReady)this.emit('error',failure);
     try{ws.close()}catch{}return;
    }
@@ -87,6 +87,7 @@ class RelayPeer extends Events{
     else if(this.connection&&!this.connection.closed){this.connection.open=true;this.connection.emit('open');}
     return;
    }
+   if(this.role==='player'&&(m.type==='host-offline'||m.type==='session-ended')){failure=err(m.type==='session-ended'?'The GM ended this session.':'The GM connection was interrupted.',m.type);this.connection?.emit('error',failure);try{ws.close()}catch{}return;}
    if(!this.ready)return;
    if(this.role==='host'){
     if(m.type==='participant'&&!this.connections.has(m.id)){
@@ -95,19 +96,19 @@ class RelayPeer extends Events{
      const c=this.connections.get(m.id);this.connections.delete(m.id);c?.finish();
     }else if(m.type==='data')this.connections.get(m.id)?.emit('data',m.packet);
    }else if(m.type==='data')this.connection?.emit('data',m.packet);
-   else if(m.type==='host-offline'||m.type==='session-ended'){
-    failure=err(m.type==='session-ended'?'The GM ended this session.':'The GM connection was interrupted. Retry the same invitation when the GM is ready.','relay');
-    this.connection?.emit('error',failure);try{ws.close()}catch{}
-   }
+   
   };
   ws.onerror=()=>{if(current())failure=err('Could not connect to the VTT room service. Check the internet connection and retry.');};
-  ws.onclose=()=>{
+  ws.onclose=event=>{
    if(!current())return;this.stopHeartbeat();this.clearHandshake();this.socket=null;this.ready=false;
    if(this.role==='player'){
+    if(!failure&&["Session ended","Room expired","Connection closed by GM"].includes(event.reason))failure=err(event.reason,"session-ended");
     if(failure)this.connection?.emit('error',failure);
     this.connection?.finish();return;
    }
    for(const c of this.connections.values())c.finish();this.connections.clear();
+   if(event.reason==='GM reconnected'){this.emit('disconnected','replaced');return;}
+   if(failure?.type==='relay'){this.emit('disconnected','terminal');return;}
    if(!this.everReady){this.emit('error',failure||err('The GM relay connection closed before the session was ready.'));return;}
    if(!this.reconnectStarted){this.reconnectStarted=Date.now();this.emit('reconnecting');}
    if(Date.now()-this.reconnectStarted<HOST_RECONNECT_MS){
@@ -115,10 +116,11 @@ class RelayPeer extends Events{
    }else this.emit('disconnected');
   };
  }
- destroy(){
+ recoveryCredential(){return this.role==='host'&&this.room&&this.secret?{room:this.room,secret:this.secret}:null;}
+ destroy({endSession=true}={}){
   if(this.destroyed)return;this.destroyed=true;this.abort.abort();
   if(this.reconnectTimer!==null)clearTimeout(this.reconnectTimer);this.reconnectTimer=null;
-  if(this.role==='host'&&this.ready)try{this.write({type:'end'})}catch{}
+  if(endSession&&this.role==='host'&&this.ready)try{this.write({type:'end'})}catch{}
   for(const c of this.connections.values())c.finish();this.connections.clear();
   this.connection?.finish();this.shutdownSocket();this.secret=null;
  }
